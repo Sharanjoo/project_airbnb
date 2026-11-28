@@ -5,7 +5,18 @@ REST microservices joined by Kafka, with MySQL, MongoDB, Redis and a multi-agent
 AI recommendation service. The API design (Deliverable A) is the source of truth
 for every endpoint and event in this repo.
 
-**Who owns what and what to do first: see [TEAM.md](TEAM.md).**
+| Slice | Owner | Design note |
+| --- | --- | --- |
+| 1. Users, auth, gateway, messaging | Farzaan | [messaging](docs/slice1-messaging.md), [account deletion](docs/slice1-account-deletion.md), [admin account](docs/slice1-admin-account.md) |
+| 2. Properties, search, availability, cache | Sharan | [docs/slice2-properties-search.md](docs/slice2-properties-search.md) |
+| 3. Bookings and reliability | Prajeet | [docs/slice3-bookings.md](docs/slice3-bookings.md) |
+| 4. Reviews, analytics, real time, load tests | Timothy | [docs/slice4-reviews-analytics-realtime.md](docs/slice4-reviews-analytics-realtime.md) |
+| 5. AI agent service | Kavan | pending; code in [services/ai-service](services/ai-service) |
+
+- Performance report (spec §9, Deliverable D): [docs/performance-report.md](docs/performance-report.md)
+- Who built what, with commits and reviews (spec §12): [docs/CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md)
+- Demo order, commands and what to point at: [docs/demo-run-sheet.md](docs/demo-run-sheet.md)
+- Team working rules: [TEAM.md](TEAM.md)
 
 ## Stack
 
@@ -43,6 +54,8 @@ npm run dev:property         # property API
 npm run dev:property-worker  # cache invalidation, ratings, Mongo read model
 npm run dev:messaging        # messaging API (threads, messages)
 npm run dev:messaging-worker # booking.requested -> conversation + first message
+npm run dev:review           # reviews
+npm run dev:analytics        # dashboard endpoints and traces
 npm run dev:notify           # WebSocket pushes (live Messages page)
 npm run dev:client           # http://localhost:5173
 ```
@@ -50,13 +63,28 @@ npm run dev:client           # http://localhost:5173
 or run everything in Docker:
 
 ```bash
-docker compose up -d --build
-npm run smoke                # health checks + one booking through Kafka
-npm run smoke:auth           # sign up, log in, list a property and book with real tokens
-npm run smoke:ai             # AI debate end to end (needs npm run gen:properties); add -- --timeout to stop one agent
+docker compose up -d --build   # every service, worker and AI agent; kafka-init creates the topics
+npm run gen:properties         # the 200-property pool the AI ranks (once per database)
+npm run smoke                  # health checks + one booking through Kafka
+npm run smoke:auth             # sign up, log in, list a property and book with real tokens
+npm run smoke:messaging        # booking note -> conversation, replay safety, access rules
+npm run smoke:ai               # AI debate end to end; add -- --timeout to stop one agent
 ```
 
+After pulling a change that adds a Kafka topic, run `docker compose up -d kafka-init`
+once: topics are not created automatically.
+
 Kafka UI is at http://localhost:8090 for topics, messages, consumer groups and lag.
+
+**Admin account (Platform and AI dashboards).** Run this once on each database, including the
+demo database, before anyone opens `/dashboards/platform`:
+
+```bash
+npm run admin:create         # asks for the password without showing it; safe to run again
+```
+
+Then log in on the Login page with **Host** selected (default email `admin@staybook.test`, or
+`ADMIN_EMAIL`). Details: [docs/slice1-admin-account.md](docs/slice1-admin-account.md).
 
 ## Ports
 
@@ -89,9 +117,11 @@ services/<name>-service/   src/index.js (API), src/routes.js, src/models/ (data 
                            src/worker.js (Kafka consumer, separate process), test/
 services/notification-gateway/  Kafka events -> WebSocket pushes
 services/ai-service/       FastAPI app/ + agents/ (one process per agent) + tests/
-client/                    React pages, one placeholder per screen with its owner and endpoints
-scripts/smoke.js           end-to-end check
-tests/load/                JMeter plans and results (Deliverable D)
+client/                    React pages: search, listing, trips, requests, messages, AI match,
+                           guest / host / platform dashboards
+scripts/                   smoke:* end-to-end checks, demo:* feature demos, data generators
+tests/load/                JMeter plans, load scripts and result summaries (Deliverable D)
+docs/                      design notes per slice, performance report, contributions, demo run sheet
 ```
 
 ## How a request flows
@@ -102,8 +132,16 @@ React -> gateway :8080 -> Booking API :8003 -> Kafka booking.requested
       -> notification-gateway -> WebSocket -> React
 ```
 
+```
+React -> gateway -> AI API :8007 -> Kafka ai.requests -> parser -> matching / risk / fairness
+      -> Chair (debate rounds, votes, availability check) -> ai.results -> WebSocket stream -> React
+      -> guest approves -> normal POST /bookings/request
+```
+
 `trace_id` is created at the gateway (or by the client) and carried in the
 `X-Trace-Id` header and every Kafka envelope, so one journey can be followed end to end.
+Every consumer records a trace step in MongoDB, and the admin trace view
+(`GET /api/v1/analytics/traces/{trace_id}`) shows the whole path with each service's latency.
 
 ## Conventions (from the API doc)
 
@@ -121,12 +159,16 @@ React -> gateway :8080 -> Booking API :8003 -> Kafka booking.requested
 npm run gen:properties                       # the fixed 200-property pool (AI benchmark "active-pool-v1")
 npm run gen:properties -- --count 10000 --mongo   # bigger dataset + MongoDB read model for search experiments
 npm run bench:search -- --strategy mysql --cache off   # search benchmark, results in tests/load/results/
+npm run demo:booking                         # 13.1 demo: ten guests race for the same nights, exactly one wins
+npm run demo:recovery                        # 13.2 demo: worker stopped and restarted, no lost or duplicate booking
 cd services/ai-service && python -m bench.run          # AI 50-request benchmark + labelling (services/ai-service/bench/README.md)
-cd services/ai-service && python -m bench.demo concurrent   # AI demos: concurrent | faults | cache (docs/slice5-ai-agents.md)
+cd services/ai-service && python -m bench.demo faults # AI demos: concurrent | faults | cache (docs/slice5-ai-agents.md)
 npm run demo:cache                           # 13.9 demo: MISS, HIT, price change, fresh MISS
+npm run demo:realtime                        # 13.4 demo: live 'dates no longer available' push and its latency
+npm run demo:activity                        # real activity for the dashboards (-- --cleanup removes it)
 ```
 
-Design notes for properties, search, availability and caching: [docs/slice2-properties-search.md](docs/slice2-properties-search.md).
+Load tests and how to rerun every experiment in the performance report: [tests/load/README.md](tests/load/README.md).
 
 ## Tests
 
@@ -136,34 +178,36 @@ npm test -w services/booking-service       # one service
 npm run test:db -w services/booking-service  # double-booking + duplicate-event test, needs MySQL running
 npm run test:db -w services/property-service # property SQL, concurrent updates, cache invalidation; needs MySQL + Redis
 npm run test:db -w services/user-service   # sign-up race, login, seed accounts, user foreign keys; needs MySQL
+npm run test:db -w services/messaging-service # threads and messages; needs MySQL + MongoDB
+npm test -w client                         # AI page stream and debate logic
 cd services/ai-service && pip install -r requirements.txt && pytest
 ```
 
 Every service has a `routes.test.js` that fails if an endpoint from the API doc
-is missing. Add behaviour tests next to it as you implement each endpoint.
+is missing. Wait for MySQL to accept connections before `test:db`
+(`docker compose ps` shows it healthy): right after `infra:up` the first tests
+fail with "Connection lost".
 
-## Status of the skeleton
+**Seed accounts** (password `password123`): guest `ana@example.com`, host
+`maya.host@example.com`. The admin is created separately with `npm run admin:create`.
 
-Working and tested:
+## What is built
 
-- Shared envelope validation (Node and Python use the same schema file)
-- Kafka consumer logic: malformed or invalid messages go to DLQ, transient errors retry with backoff, permanent errors skip retries
-- Gateway: JWT (HS256 only), spoofed identity headers dropped, trace id, 503 when a service is down; a stale token on a public route continues anonymously, protected routes still answer 401; rate limit keyed on the verified user or IP
-- Users and auth (Slice 1, phase 1): guest and host sign-up (bcrypt, 409 on duplicate email, publishes `user.created`), login returning `{ token, expires_at, user_id, role }`, Login page with session handling and role-aware menu. Admin comes only from `hosts.access_level = 'admin'` set in the database
-- User profiles (Slice 1, phase 2): guests get / update / soft-delete and admin search, hosts get (public view for others) / update; owner-or-admin checks, optimistic `version` (409 `VERSION_CONFLICT`), `user.updated` with changed field names only. `user-worker` (group `user-cg`): `booking.confirmed` adds 1 to the guest's `booking_count` once per reservation (claimed in `processed_events`), `property.saved` recomputes `saved_properties_count` from `saved_properties`. **`booking_count` is the guest's lifetime number of unique confirmed reservations: it never goes down, and cancelling a confirmed booking does not reduce it.** `saved_properties_count` is the current number of saved listings and drops on unsave. Deleting an account stops its outstanding tokens at the gateway (MySQL `is_deleted` is the source of truth, a Redis marker makes it immediate): [docs/slice1-account-deletion.md](docs/slice1-account-deletion.md)
-- Messaging (Slice 1, phase 3): all six endpoints on MongoDB, participant-only access (non-participants get 404, admins included), one thread per guest/host/listing, a booking request opens the thread with the guest's note as the first message (`messaging-worker`, group `messaging-cg`, safe to redeliver or replay), send dedupe on `client_message_id`, cursor-paginated history, read status, `message.sent` with ids only (never message text), Messages page with live updates. `npm run smoke:messaging` checks it end to end. Design, API shapes and the notification-gateway fix needed in slice 4: [docs/slice1-messaging.md](docs/slice1-messaging.md)
-- Properties (Slice 2): create, get, update, delete, save, search with two strategies and a Redis cache, availability with conflict detection, property worker, client search/detail/host pages
-- `POST /bookings/request`: validation, Idempotency-Key replay, capacity check, publishes `booking.requested`
-- Booking worker: claims nights in one transaction; tested with 10 concurrent requests for the same nights (exactly one wins) and a duplicate delivery (applied once)
-- Notification gateway WebSocket push by channel
-- AI service (Slice 5): MongoDB task store, request parser (optional Ollama via `LLM_PROVIDER`, model routing and a semantic cache, both off by default), matching / risk / fairness agents, Chair with challenges, votes, decision rule, timeouts and `ai.results`, live WebSocket stream, approval, feedback, config versions with matching weights, AI match page. `npm run smoke:ai` checks it end to end. Benchmark results, before-and-after for matcher-v2, cases, fairness test and demo transcripts are in `services/ai-service/bench/`; design note in `docs/slice5-ai-agents.md`. The two human labellers' sheets are still to be filled in
+Every endpoint in the API doc is implemented; none answers `501` any more.
 
-Stubs that return `501 NOT_IMPLEMENTED` until their owner fills them in: every
-other endpoint, and all client pages.
+| Slice | Highlights | Mandatory features |
+| --- | --- | --- |
+| 1 | Guest and host sign-up and login (bcrypt, JWT), gateway that drops stale tokens on public routes and refuses deleted accounts, profiles with optimistic locking, Kafka-driven guest counters, messaging on MongoDB with the booking-to-thread worker, admin account setup | 13.12 live change request readiness (status to confirm) |
+| 2 | Listings, search with two strategies (MySQL, MongoDB read model), availability with version checks, Redis cache with version-counter invalidation, property worker, search events for the geo report | 13.3 availability conflicts, 13.8 search strategy comparison, 13.9 cache invalidation |
+| 3 | Booking request, approve, decline, cancel; the worker claims nights in one transaction (unique night key), refuses host-blocked dates and deleted guests; Idempotency-Key replay; scheduler for expiry and completion | 13.1 no double booking, 13.2 consumer failure and recovery |
+| 4 | Reviews, analytics and traces from live data, guest / host / platform / AI dashboards, notification channel rules and 13.4 latency, trace step per consumed event, JMeter load tests and the performance report | 13.4 real-time updates, Deliverable C, Deliverable D |
+| 5 | FastAPI AI service: parser, matching / risk / fairness agents, Chair with challenges, votes and a final availability check, live WebSocket stream, human approval, feedback, config versions with matching weights (before-and-after for matcher-v2), optional model routing and semantic cache, AI match page; 50-request benchmark with baseline, cases and fairness test ([docs/slice5-ai-agents.md](docs/slice5-ai-agents.md)) | 13.10 agent timeout, 13.11 three concurrent debates |
 
-Known gaps:
+## Known limitations
 
-- The Docker images for the services have not been built yet. Run `docker compose up --build` once and fix anything that fails before splitting work.
-- Consumer retries are in-process. The API doc also mentions `<topic>.retry.N` topics; Slice 3 decides whether to add them.
-- AI match ranks the fixed 200-property pool file, so run `npm run gen:properties` first: without those rows in MySQL, listing links and booking answer 404 and availability stays unverified.
-- AI tests run offline; set `TEST_MONGO_URL=mongodb://localhost:27018` to also run the MongoDB store tests.
+- **Events after a committed write are best effort.** A service saves first, then publishes; if Kafka is down the write stands and the event is logged as failed. A transactional outbox would close this; it is named as future work in the slice notes.
+- **Consumer retries are in-process** (bounded, with backoff), then the event goes to `<topic>.dlq`. There are no separate retry topics. Replaying a DLQ is a manual step: [tests/load/README.md](tests/load/README.md).
+- **AI match ranks the fixed 200-property pool**, so run `npm run gen:properties` first: without those rows in MySQL, listing links and booking answer 404 and availability stays unverified.
+- **The AI task stream checks the token but not account deletion** (the API gateway and the notification gateway do).
+- **AI tests run offline**; set `TEST_MONGO_URL=mongodb://localhost:27018` to also run the MongoDB store tests.
+- **AI benchmark human labels are not in yet:** the two labellers' sheets are in `services/ai-service/bench/labels/eval_det_1/`; approval rate and kappa follow from `python -m bench.agree` once they are filled in.

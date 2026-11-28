@@ -1,19 +1,23 @@
 // Notification gateway: turns Kafka events into WebSocket pushes (13.4).
 // Client connects to ws://host:8009/ws?token=<JWT> and sends
 //   { "subscribe": ["user:gst_0001", "property:prp_0001"] }
-// Every Kafka event is pushed to channels derived from its payload.
+// Every Kafka event is pushed to channels derived from its payload, as
+//   { type, trace_id, event_at, sent_at, payload }  (event_at = the event's own timestamp)
 //
 // Who may hear what:
 //   user:<id>      only the user whose token has sub = <id>. Gets the full payload.
 //   property:<id>  anyone signed in (listing pages are public). Gets only the public
 //                  fields in PUBLIC_PROPERTY_FIELDS, and only for PROPERTY_EVENTS.
 //   task:<id>      ai.results only reach the task's owner (payload.user_id) or an admin.
-// Subscribing to anything else is ignored.
+// A socket is accepted only for an account that still exists and is not deleted (accountCheck.js).
+// Subscribing to anything else is ignored. One connection holds at most MAX_CHANNELS
+// channels (its own user channel included); further subscribes are ignored too.
 process.env.SERVICE_NAME = process.env.SERVICE_NAME || 'notification-gateway';
 const http = require('http');
 const { WebSocketServer } = require('ws');
 const jwt = require('jsonwebtoken');
 const { EventBus, TOPICS, logger } = require('@airbnb/common');
+const { createAccountCheck } = require('./accountCheck');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'change-me-dev-secret';
 const GROUP = 'notify-cg';
@@ -36,6 +40,11 @@ const PUBLIC_PROPERTY_FIELDS = [
 ];
 
 const CHANNEL_RE = /^(user|property|task):[A-Za-z0-9_-]{1,64}$/;
+
+/** Every push checks each connection's channels, so a connection may not hold thousands of them. */
+const MAX_CHANNELS = Number(process.env.NOTIFY_MAX_CHANNELS || 50);
+/** Largest client frame accepted; a subscribe list within MAX_CHANNELS is far smaller. */
+const MAX_FRAME_BYTES = 16 * 1024;
 
 /** May this signed-in user subscribe to this channel? */
 function canSubscribe(user, channel) {
@@ -68,7 +77,13 @@ function publicPayload(payload) {
   return Object.fromEntries(PUBLIC_PROPERTY_FIELDS.filter((k) => k in p).map((k) => [k, p[k]]));
 }
 
-function createNotifier() {
+/**
+ * checkAccount(userId) -> 'active' | 'revoked' | 'unavailable'. A socket gets its channels
+ * only once its account is confirmed active: a deleted account's token, which is still a
+ * valid JWT until it expires, is closed with 4401 like a bad token (review on #6). If the
+ * check cannot run (MySQL down), the socket is closed with 4503 rather than let through.
+ */
+function createNotifier({ checkAccount = createAccountCheck() } = {}) {
   const server = http.createServer((req, res) => {
     if (req.url === '/health') {
       res.setHeader('Content-Type', 'application/json');
@@ -77,9 +92,12 @@ function createNotifier() {
     res.statusCode = 404;
     res.end();
   });
-  const wss = new WebSocketServer({ server, path: '/ws' });
+  const wss = new WebSocketServer({ server, path: '/ws', maxPayload: MAX_FRAME_BYTES });
 
   wss.on('connection', (ws, req) => {
+    // A bad client frame (too big, invalid) closes that connection; without a listener the
+    // error would be thrown and stop the whole gateway.
+    ws.on('error', (err) => logger.warn('websocket client error', { error: err.message }));
     const token = new URL(req.url, 'http://x').searchParams.get('token');
     try {
       ws.user = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] });
@@ -87,12 +105,26 @@ function createNotifier() {
       return ws.close(4401, 'unauthenticated');
     }
     if (!ws.user || !ws.user.sub) return ws.close(4401, 'unauthenticated');
-    ws.channels = new Set([`user:${ws.user.sub}`]);
-    ws.on('message', (raw) => {
+    // No channels (so no pushes) and no subscribe handling until the account is confirmed.
+    const ready = Promise.resolve()
+      .then(() => checkAccount(String(ws.user.sub)))
+      .catch(() => 'unavailable')
+      .then((state) => {
+        if (state === 'active') {
+          ws.channels = new Set([`user:${ws.user.sub}`]);
+          return true;
+        }
+        if (state === 'revoked') ws.close(4401, 'unauthenticated');
+        else ws.close(4503, 'account check unavailable');
+        return false;
+      });
+    ws.on('message', async (raw) => {
+      if (!(await ready)) return;
       try {
         const msg = JSON.parse(raw);
         // Channels the caller may not join are dropped silently: no frame says whether they exist.
         for (const c of [].concat(msg.subscribe || [])) {
+          if (ws.channels.size >= MAX_CHANNELS) break;
           if (canSubscribe(ws.user, c)) ws.channels.add(c);
         }
         for (const c of [].concat(msg.unsubscribe || [])) {
@@ -105,7 +137,11 @@ function createNotifier() {
   function push(env) {
     const channels = channelsFor(env);
     const p = env.payload || {};
-    const frame = (payload) => JSON.stringify({ type: env.event_type, trace_id: env.trace_id, sent_at: new Date().toISOString(), payload });
+    // event_at is when the producer published the event; sent_at is when this gateway pushed it.
+    // The client measures 13.4 notification latency from event_at (event -> UI update).
+    const frame = (payload) => JSON.stringify({
+      type: env.event_type, trace_id: env.trace_id, event_at: env.timestamp || null, sent_at: new Date().toISOString(), payload,
+    });
     const full = frame(p);
     let pub; // built only if a listing watcher needs it
     let delivered = 0;
@@ -136,4 +172,4 @@ if (require.main === module) {
     .catch((err) => { logger.error('notify consumer failed', { error: err.message }); process.exit(1); });
 }
 
-module.exports = { createNotifier, channelsFor, canSubscribe, publicPayload, PUSHED_TOPICS };
+module.exports = { createNotifier, channelsFor, canSubscribe, publicPayload, PUSHED_TOPICS, MAX_CHANNELS };
