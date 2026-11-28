@@ -223,7 +223,21 @@ def summarize(entries: list[dict]) -> dict:
                          "parsed_mean": _avg(e["metrics"]["parsed_filter_count"] for e in done)},
         "no_match": {"requests": len(no_match), "said_so": sum(e["metrics"]["said_no_exact_match"] for e in no_match)},
         "by_category": by_cat,
+        "llm": llm_summary(entries),
     }
+
+
+def llm_summary(entries: list[dict]) -> dict:
+    """Which parser tier handled each request, cache hits, tokens and cost."""
+    usage = [e["usage"] for e in entries if e.get("usage")]
+    cache = Counter((e.get("cache") or {}).get("status") for e in entries if e.get("cache"))
+    looked = cache["hit"] + cache["miss"]
+    costs = [u["cost_usd"] for u in usage if u.get("cost_usd") is not None]
+    return {"tiers": dict(Counter((e.get("route") or {}).get("tier") for e in entries if e.get("route"))),
+            "cache": dict(cache), "cache_hit_rate": round(cache["hit"] / looked, 3) if looked else None,
+            "llm_calls": len(usage), "prompt_tokens": sum(u.get("prompt_tokens") or 0 for u in usage),
+            "completion_tokens": sum(u.get("completion_tokens") or 0 for u in usage),
+            "cost_usd": round(sum(costs), 6) if costs else 0.0}
 
 
 # ---------------------------------------------------------------- agreement

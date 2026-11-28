@@ -250,3 +250,49 @@ def test_example_labeller_names_are_refused(name):
     with pytest.raises(SystemExit, match="example name"):
         labels.real_name(name)
     assert labels.real_name("Priya Shah") == "Priya Shah"
+
+
+# ------------------------------------------------- cases, fairness, cost, cache demo
+def test_replay_matches_the_debate_and_the_auditor_can_change_it():
+    """The replay in bench/cases.py uses the debate's own functions, so it is exact."""
+    from bench.cases import replay
+    req = {"city": "San Jose", "guests": 2, "price_max": 300, "amenities": []}
+    three, two = replay(req, POOL, ("matching", "risk", "fairness")), replay(req, POOL, ("matching", "risk"))
+    assert three == replay(req, POOL, ("matching", "risk", "fairness"))  # deterministic
+    assert three["mode"] in ("consensus", "majority", "forced") and two["property_id"] in POOL.ids
+
+
+def test_fairness_measure_counts_twins_new_listings_and_cheapest():
+    from bench.fairness import measure
+    eligible = sorted((p for p in POOL.properties if p["city"] == "San Jose"), key=lambda p: p["property_id"])[:12]
+    cheapest = min(eligible, key=lambda p: (p["nightly_price"], p["property_id"]))["property_id"]
+    ranked = [cheapest] + [p["property_id"] for p in eligible if p["property_id"] != cheapest]
+    m = measure([(ranked, eligible)], POOL)
+    assert m["requests"] == 1 and m["cheapest_first"] == "1/1"
+    new = sum(p["rating"] is None for p in eligible) / len(eligible)
+    assert m["new_listing_share"] == round(new, 3)
+
+
+def test_cost_scenarios_rank_frontier_above_routed():
+    from bench.compare import cost
+    def e(text, tier, usage=None, hit=False):
+        return {"request": {"request_text": text}, "route": {"tier": tier}, "usage": usage,
+                "cache": {"status": "hit" if hit else "miss"} if tier != "rules" else None}
+    u = {"model": "llama3.2:3b", "prompt_tokens": 100, "completion_tokens": 60, "cost_usd": 0.0}
+    data = {"entries": {"a": e("a cheap place to cook", "small", u), "b": e("Oakland for 2 under $200", "rules"),
+                        "c": e("a calm cheap place", "small", hit=True), "d": e("long twisty request " * 5, "frontier")}}
+    s = cost(data)["scenarios"]
+    vals = [v["usd"] for v in s.values()]
+    assert vals[0] > vals[2] >= vals[3] and list(s.values())[0]["vs_all_frontier"] == "baseline"
+    assert cost({"entries": {"x": e("no usage", "rules")}}) is None
+
+
+def test_cache_demo_summary_only_counts_the_real_controls():
+    from bench.demo import CACHE_CONTROLS, CACHE_PAIRS, cache_summary
+    rows = [{"group": "first", "text": a, "cache": "miss"} for a, _ in CACHE_PAIRS]
+    rows += [{"group": "reworded", "text": b, "cache": "hit" if i % 2 else "miss", "similarity": 0.95 if i % 2 else 0.0,
+              "seen_after_ms": 300 if i % 2 else 9000} for i, (_, b) in enumerate(CACHE_PAIRS)]
+    rows += [{"group": "control-base", "text": CACHE_CONTROLS[1][0], "cache": "hit", "seen_after_ms": 200},
+             {"group": "control", "text": CACHE_CONTROLS[1][1], "cache": "miss", "seen_after_ms": 9000}]
+    s = cache_summary(rows)
+    assert s["reworded_hits"] == 5 and s["control_hits"] == [] and s["hit_rate_where_original_cached"] == 0.5

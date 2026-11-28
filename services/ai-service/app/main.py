@@ -25,6 +25,8 @@ from .pool import load_pool
 from .store import OPEN_STATUSES, DuplicateTrace, InMemoryTaskStore, MongoTaskStore
 from .stream import install_log_redaction, serve
 
+from agents.scoring import MATCH_WEIGHTS, check_weights
+
 log = logging.getLogger("ai-service")
 
 
@@ -85,6 +87,21 @@ class FeedbackRequest(BaseModel):
     task_id: str = Field(min_length=1, max_length=60)
     label: Literal["correct", "incorrect"]
     note: str | None = Field(default=None, max_length=1000)
+
+
+class VersionRequest(BaseModel):
+    """A candidate config version. Only the matching weights are configurable; everything
+    else about the agents is code, which the version's description should name."""
+    model_config = {"extra": "forbid"}
+    version_id: Annotated[str, StringConstraints(pattern=r"^[a-z0-9][a-z0-9._-]{1,59}$")]
+    parent_version: str = Field(min_length=1, max_length=60)
+    description: str = Field(min_length=5, max_length=500)
+    weights: dict[str, float]
+
+    @model_validator(mode="after")
+    def check(self):
+        self.weights = check_weights(self.weights)
+        return self
 
 
 class PromoteRequest(BaseModel):
@@ -220,10 +237,15 @@ async def create_request(body: AiRequest, request: Request,
         raise ApiError(400, "VALIDATION_ERROR", "Request body is invalid.", [{"field": "config_version", "issue": "unknown version"}])
     current = await store.current_version()
     version = body.config_version or (current["version_id"] if current else config.CONFIG_VERSION)
+    chosen = await store.get_version(version) if version != (current or {}).get("version_id") else current
+    # Snapshot the version's weights: a task keeps the config it started with even if
+    # the version changes or another one is promoted while it runs.
+    weights = (chosen or {}).get("weights") or dict(MATCH_WEIGHTS)
 
     try:
         await store.create({"task_id": task_id, "trace_id": trace_id, "plan_id": plan_id, "user_id": user["id"],
-                            "config_version": version, "request": body.model_dump(mode="json")})
+                            "config_version": version, "config": {"match_weights": weights},
+                            "request": body.model_dump(mode="json")})
     except DuplicateTrace as exc:
         raise ApiError(400, "VALIDATION_ERROR", "Request is invalid.",
                        [{"field": "X-Trace-Id", "issue": "already used by another AI task"}]) from exc
@@ -343,8 +365,8 @@ async def feedback(body: FeedbackRequest, request: Request,
     return {"data": {k: doc[k] for k in ("feedback_id", "trace_id", "label")}, "trace_id": request.state.trace_id}
 
 
-VERSION_FIELDS = ("version_id", "parent_version", "description", "status", "eval_run_id", "precision_at_10", "recall_at_10",
-                  "mean_rank", "approval_rate", "approved_by")
+VERSION_FIELDS = ("version_id", "parent_version", "description", "status", "weights", "eval_run_id", "precision_at_10",
+                  "recall_at_10", "mean_rank", "approval_rate", "approved_by", "changed_at", "evaluated_at")
 
 
 @app.get("/ai/versions")
@@ -352,6 +374,22 @@ async def versions(request: Request, x_user_id: str | None = Header(default=None
     _user(x_user_id, x_user_role, "admin")
     items = [{k: v[k] for k in VERSION_FIELDS if v.get(k) is not None} for v in await store.list_versions()]
     return {"data": {"items": items}, "trace_id": request.state.trace_id}
+
+
+@app.post("/ai/versions", status_code=201)
+async def create_version(body: VersionRequest, request: Request,
+                         x_user_id: str | None = Header(default=None), x_user_role: str | None = Header(default=None)):
+    """Admin only. The new version is a candidate: it can be used per request
+    (config_version) and evaluated, but promote needs an evaluation newer than changed_at."""
+    _user(x_user_id, x_user_role, "admin")
+    if not await store.get_version(body.parent_version):
+        raise ApiError(400, "VALIDATION_ERROR", "Request body is invalid.", [{"field": "parent_version", "issue": "unknown version"}])
+    now = utc_now_iso()
+    doc = {"version_id": body.version_id, "parent_version": body.parent_version, "description": body.description,
+           "weights": body.weights, "status": "candidate", "created_by": x_user_id, "created_at": now, "changed_at": now}
+    if not await store.create_version(doc):
+        raise ApiError(400, "VALIDATION_ERROR", "Request body is invalid.", [{"field": "version_id", "issue": "already exists"}])
+    return {"data": {k: doc[k] for k in VERSION_FIELDS if doc.get(k) is not None}, "trace_id": request.state.trace_id}
 
 
 @app.post("/ai/versions/{version_id}/promote")

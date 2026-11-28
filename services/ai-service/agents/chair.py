@@ -16,7 +16,7 @@ from app.pool import load_pool
 from app.store import ANALYSIS_AGENTS, OPEN_STATUSES
 
 from .base import BaseAgent, PermanentError
-from .debate import (MIN_AGENTS, advance_plan, build_result, build_round1, combined_ranking, count_votes, decide, known_refs,
+from .debate import (MIN_AGENTS, advance_plan, build_result, build_round1, combined_ranking, count_votes, decide, known_refs, weights_of,
                      make_plan, scores_by_property, skip_step, top3)
 from .harness import check_opinion, check_vote
 
@@ -179,7 +179,8 @@ class ChairAgent(BaseAgent):
         parsed = task["parsed_request"]
         await self.store.add_frame(task["task_id"], "parsed", {
             "type": "parser.completed", "requirements": parsed["requirements"], "provider": parsed["provider"], "warnings": parsed["warnings"],
-            "fallback": parsed.get("fallback"), "llm_fields": parsed.get("llm_fields") or []})
+            "fallback": parsed.get("fallback"), "llm_fields": parsed.get("llm_fields") or [],
+            "route": parsed.get("route"), "cache": parsed.get("cache"), "usage": parsed.get("usage")})
         return await self.move(task, "ROUND_0", round=0, timings={**task["timings"], "round0_started": utc_now_iso()},
                                deadlines={**task["deadlines"], "round0": _in(config.ROUND0_DEADLINE_S)})
 
@@ -270,7 +271,7 @@ class ChairAgent(BaseAgent):
         opinions = {a: stored[a] for a in r1["voters"]}
         votes = task["counted_votes"]
         counts, ballots, abstained = count_votes(votes, known_refs(opinions, r1), r1["voters"])
-        decision = decide(ballots, r1, opinions, req, self.pool)
+        decision = decide(ballots, r1, opinions, req, self.pool, weights_of(task))
         limitations = [e["message"] for e in task["errors"] if e["code"] == "AGENT_TIMEOUT"]
         limitations += [f"{a}'s vote counted as an abstention: {why}." for a, why in abstained.items() if a in votes]
         limitations += task["parsed_request"]["warnings"]

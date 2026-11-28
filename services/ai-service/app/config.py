@@ -31,6 +31,20 @@ LLM_PROVIDER = os.getenv("LLM_PROVIDER", "none").strip().lower()
 LLM_MODEL = os.getenv("LLM_MODEL", "llama3.2:3b")
 LLM_BASE_URL = os.getenv("LLM_BASE_URL", "http://localhost:11434")
 LLM_TIMEOUT_S = float(os.getenv("LLM_TIMEOUT_S", "15"))  # on timeout the parser falls back to rules
+LLM_PRICES = os.getenv("LLM_PRICES", "")  # JSON {"model": [usd_in_per_mtok, usd_out_per_mtok]}, adds to app/llm.py PRICES
+
+# Model routing (agents/routing.py): rules only, the small model, or the frontier model,
+# per request. Off = every request goes to LLM_PROVIDER, as before.
+LLM_ROUTING = os.getenv("LLM_ROUTING", "off").strip().lower() == "on"
+LLM_FRONTIER_PROVIDER = os.getenv("LLM_FRONTIER_PROVIDER", "none").strip().lower()
+LLM_FRONTIER_MODEL = os.getenv("LLM_FRONTIER_MODEL", "claude-opus-5-5")
+LLM_FRONTIER_TIMEOUT_S = float(os.getenv("LLM_FRONTIER_TIMEOUT_S", "25"))
+
+# Semantic cache of LLM parses (agents/semantic_cache.py). Only used when an LLM is on.
+SEMANTIC_CACHE = os.getenv("SEMANTIC_CACHE", "off").strip().lower() == "on"
+SEMANTIC_CACHE_THRESHOLD = float(os.getenv("SEMANTIC_CACHE_THRESHOLD", "0.9"))
+# Ollama embedding model; empty = a local hashed bag-of-words vector, no model needed.
+SEMANTIC_CACHE_EMBED_MODEL = os.getenv("SEMANTIC_CACHE_EMBED_MODEL", "")
 
 # contracts/ lives at the repo root locally, /app/contracts in Docker
 CONTRACTS_DIR = Path(os.getenv("CONTRACTS_DIR", Path(__file__).resolve().parents[3] / "contracts"))

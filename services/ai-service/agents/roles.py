@@ -5,14 +5,16 @@ import logging
 import re
 import time
 
-from app.llm import get_provider
+from app import config
+from app.llm import get_frontier, get_provider
 from app.pool import load_pool
 
 from .base import BaseAgent, PermanentError
 from .chair import ChairAgent
-from .debate import answer_and_vote
+from .debate import answer_and_vote, weights_of
 from .harness import check_opinion
 from .parsing import ParseError, parse_request
+from .semantic_cache import make_cache
 from .scoring import RANKERS, checks
 
 log = logging.getLogger("agents")
@@ -28,10 +30,20 @@ class ParserAgent(BaseAgent):
     group = "parser-cg"
     subscribe = ["ai.requests"]
 
-    def __init__(self, store=None, producer=None, *, pool=None, provider=None):
+    def __init__(self, store=None, producer=None, *, pool=None, provider=None, frontier=None, routing=None, cache=None):
         super().__init__(store, producer)
         self.pool = pool or load_pool()
         self.provider = provider or get_provider()
+        self.routing = config.LLM_ROUTING if routing is None else routing
+        self.frontier = frontier or (get_frontier() if self.routing else None)
+        self._cache = cache
+
+    @property
+    def cache(self):
+        """Built on first use: the Mongo store only has a database after start()."""
+        if self._cache is None and config.SEMANTIC_CACHE:
+            self._cache = make_cache(getattr(self.store, "db", None))
+        return self._cache
 
     async def handle(self, env, topic):
         payload = env["payload"]
@@ -44,7 +56,8 @@ class ParserAgent(BaseAgent):
         if not parsed:  # a redelivery reuses the stored answer, so both copies agree
             started = time.perf_counter()
             try:
-                parsed = await parse_request(payload, self.pool, provider=self.provider)
+                parsed = await parse_request(payload, self.pool, provider=self.provider, frontier=self.frontier,
+                                             routing=self.routing, cache=self.cache)
             except ParseError as exc:
                 log.info("parser rejected task %s: %s", task["task_id"], exc.message)
                 await self.store.transition(task["task_id"], "FAILED", {"errors": [
@@ -61,7 +74,7 @@ class ParserAgent(BaseAgent):
                                "check_in": parsed["requirements"]["check_in"],
                                "check_out": parsed["requirements"]["check_out"],
                                "structured_requirements": parsed["requirements"],
-                               "parser": {k: parsed[k] for k in ("provider", "llm_fields", "fallback", "warnings")}})
+                               "parser": {k: parsed.get(k) for k in ("provider", "llm_fields", "fallback", "warnings", "route", "cache")}})
 
 
 class AnalysisAgent(BaseAgent):
@@ -73,9 +86,10 @@ class AnalysisAgent(BaseAgent):
         super().__init__(store, producer)
         self.pool = pool or load_pool()
 
-    def opinion(self, requirements: dict) -> dict:
-        """The round-0 payload, without the reflection."""
-        return {"round": 0, **RANKERS[self.name](requirements, self.pool)}
+    def opinion(self, requirements: dict, task: dict | None = None) -> dict:
+        """The round-0 payload, without the reflection. The weights are the ones the
+        task's config version had when the task was created."""
+        return {"round": 0, **RANKERS[self.name](requirements, self.pool, weights_of(task))}
 
     def reflect(self, env: dict, draft: dict) -> dict:
         """One self-check and at most one revision (API doc §11): drop the ranked
@@ -110,7 +124,7 @@ class AnalysisAgent(BaseAgent):
             if not task:
                 return
             started = time.perf_counter()
-            payload = self.reflect(env, self.opinion(requirements))
+            payload = self.reflect(env, self.opinion(requirements, task))
             payload["latency_ms"] = round((time.perf_counter() - started) * 1000, 2)
             await self.publish("debate.round.0", trace_id=env["trace_id"], task_id=task["task_id"], payload=payload,
                                idem=f"{task['task_id']}:{self.name}:round0")
@@ -130,7 +144,7 @@ class AnalysisAgent(BaseAgent):
                 return
             log.info("%s retrying round %s for %s: %s", self.name, retry.get("round"), env["trace_id"], retry.get("reason"))
         if retry and retry.get("round") == 0:
-            payload = self.reflect(env, self.opinion(task["parsed_request"]["requirements"]))
+            payload = self.reflect(env, self.opinion(task["parsed_request"]["requirements"], task))
             await self.publish("debate.round.0", trace_id=env["trace_id"], task_id=task["task_id"], payload=payload,
                                idem=f"{task['task_id']}:{self.name}:round0:retry")
             return
@@ -139,7 +153,7 @@ class AnalysisAgent(BaseAgent):
         if self.name not in round1["voters"]:
             return
         started = time.perf_counter()
-        payload = answer_and_vote(self.name, round1, task["parsed_request"]["requirements"], self.pool)
+        payload = answer_and_vote(self.name, round1, task["parsed_request"]["requirements"], self.pool, weights_of(task))
         payload["latency_ms"] = round((time.perf_counter() - started) * 1000, 2)
         await self.publish("debate.round.2", trace_id=env["trace_id"], task_id=task["task_id"], payload=payload,
                            idem=f"{task['task_id']}:{self.name}:round2{':retry' if retry else ''}")

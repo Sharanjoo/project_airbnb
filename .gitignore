@@ -20,4 +20,3 @@ venv/
 tests/load/results/
 
 # AI benchmark runs (bench/labels/ is committed: real human labels)
-services/ai-service/bench/results/

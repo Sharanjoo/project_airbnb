@@ -15,6 +15,11 @@ SWITCH_MARGIN = 0.02
 HIGH_RISK_PENALTY = 0.15
 RISK_PRICE_MARGIN = 0.15  # rule 2: a High risk flag outweighs a price difference under 15%
 
+def weights_of(task: dict | None) -> dict | None:
+    """Matching weights stored on the task when it was created (None = the defaults)."""
+    return ((task or {}).get("config") or {}).get("match_weights")
+
+
 # ------------------------------------------------------------------- plan
 STEPS = [("Parse request", "parser"), ("Retrieve available properties", "chair"),
          ("Independent rankings", "matching, risk, fairness"), ("Identify disagreements", "chair"),
@@ -134,10 +139,10 @@ def build_round1(task_id: str, opinions: dict[str, dict], req: dict, pool: Prope
 
 
 # ---------------------------------------------------------------- round 2
-def answer_and_vote(agent: str, round1: dict, req: dict, pool: PropertyPool) -> dict:
+def answer_and_vote(agent: str, round1: dict, req: dict, pool: PropertyPool, weights: dict | None = None) -> dict:
     """Half own judgement, half the others', minus a penalty for High risk. Switching
     needs a clear margin, so an agent does not give up its pick over noise."""
-    own = {i["property_id"]: i for i in RANKERS[agent](req, pool)["ranked"]}
+    own = {i["property_id"]: i for i in RANKERS[agent](req, pool, weights)["ranked"]}
 
     def value(o):
         others = [s for a, s in o["scores"].items() if a != agent]
@@ -188,7 +193,8 @@ def count_votes(votes: dict[str, dict], refs: set[str], voters: list[str]) -> tu
     return counts, ballots, abstained
 
 
-def decide(ballots: dict[str, str], round1: dict, opinions: dict[str, dict], req: dict, pool: PropertyPool) -> dict:
+def decide(ballots: dict[str, str], round1: dict, opinions: dict[str, dict], req: dict, pool: PropertyPool,
+           weights: dict | None = None) -> dict:
     """{property_id, mode, notes}. Majority is of everyone entitled to vote."""
     voters = round1["voters"]
     tally = {p: list(ballots.values()).count(p) for p in set(ballots.values())}
@@ -221,7 +227,7 @@ def decide(ballots: dict[str, str], round1: dict, opinions: dict[str, dict], req
             drop |= {"price_only": {"price"}, "popularity": {"rating"}, "new_listing": {"rating"}}.get(c["signal"], set())
     if drop:
         notes.append(f"Rule 3: a fairness objection removed {', '.join(sorted(drop))} from the matching score.")
-    score = {i: matching_score(pool.by_id[i], req, pool, frozenset(drop)) for i in ids}  # rule 4
+    score = {i: matching_score(pool.by_id[i], req, pool, frozenset(drop), weights) for i in ids}  # rule 4
     notes.append("Rule 4: the highest matching score won.")
     return {"property_id": min(ids, key=lambda i: (-score[i], i)), "mode": "forced", "notes": notes}
 

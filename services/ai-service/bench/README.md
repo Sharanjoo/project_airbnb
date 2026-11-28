@@ -10,7 +10,12 @@ This folder holds the fixed AI benchmark from TEAM.md: 50 requests against the 2
 | `metrics.py` | Scoring: parser accuracy, precision@10, recall@10, mean rank, baseline, percent agreement, Cohen's kappa |
 | `labels.py` | Makes a blank labelling sheet for one person |
 | `agree.py` | Compares the two filled sheets |
-| `results/` | Run output, JSON and CSV (git-ignored) |
+| `compare.py` | Side-by-side table of runs: before and after a config version, LLM, routing, cache, cost |
+| `cases.py` | Qualitative cases: wrong results, cases the Auditor changed, deadlocks |
+| `fairness.py` | Fairness test: new-listing exposure, popularity twins, cheapest-first |
+| `demo.py` | Live demos: three concurrent debates, an invalid reply plus a delayed agent, the semantic cache |
+| `results/` | Run output, JSON and CSV per request (committed: the evidence for the report) |
+| `reports/` | What the scripts above write |
 | `labels/<run>/` | The two filled sheets and the agreement report (committed: they are real people's work) |
 
 ## 1. Run the benchmark
@@ -84,6 +89,46 @@ and `POST /ai/versions/{id}/promote` read), run this once the run is complete:
 
 ```bash
 python -m bench.run --run eval_det_1 --record
+```
+
+### A new config version, before and after
+
+A version holds the Matching agent's weights. Create a candidate (admin), run the same 50
+requests on it, record, compare, and only then promote:
+
+```bash
+curl -X POST localhost:8007/ai/versions -H 'Content-Type: application/json' \
+  -H 'X-User-Id: usr_admin_demo' -H 'X-User-Role: admin' \
+  -d '{"version_id":"matcher-v2","parent_version":"matcher-v1","description":"Less weight on price",
+       "weights":{"price":0.25,"capacity":0.25,"rating":0.35,"extras":0.15}}'
+python -m bench.run --run eval_det_2 --version matcher-v2 --note "matcher-v2 weights"
+python -m bench.run --run eval_det_2 --record
+python -m bench.compare eval_det_1 eval_det_2 --out matcher-v1_vs_v2
+python -m bench.fairness --run eval_det_2
+```
+
+### Routing and the semantic cache
+
+```bash
+ollama pull nomic-embed-text
+LLM_PROVIDER=ollama LLM_ROUTING=on SEMANTIC_CACHE=on docker compose up -d --no-deps ai-parser
+python -m bench.run --run eval_route_1 --note "routing + cache, cold"
+python -m bench.run --run eval_route_2 --note "routing + cache, warm"    # same requests again
+python -m bench.demo cache                                                 # reworded requests
+python -m bench.compare eval_det_1 eval_llm_2 eval_route_1 eval_route_2 --out llm-routing-cache
+docker compose up -d --no-deps ai-parser                                   # back to the default
+```
+
+The frontier tier needs `LLM_FRONTIER_PROVIDER=anthropic` and `ANTHROPIC_API_KEY` in your shell
+(never in a file you commit). Without them, hard requests go to the small model.
+
+### Cases, fairness, demos
+
+```bash
+python -m bench.cases --run eval_det_1        # reports/cases_eval_det_1.md
+python -m bench.fairness --run eval_det_1     # reports/fairness_eval_det_1.md
+python -m bench.demo concurrent               # 13.11
+python -m bench.demo faults                   # invalid reply + delayed agent (pauses two containers, unpauses after)
 ```
 
 ## 2. Labelling: instructions for the two labellers

@@ -9,7 +9,7 @@ sign up a guest, POST /ai/requests, follow the task's WebSocket stream to the en
     python -m bench.run --run eval_X --record # write precision@10 etc. to agent_versions
 
 Needs the whole stack (docker compose up -d --build) and npm run gen:properties.
-Results go to bench/results/<run>.json and .csv (git-ignored). The JSON is written after
+Results go to bench/results/<run>.json and .csv (committed as evidence; no secrets in them). The JSON is written after
 every request, so a crash or a closed laptop loses at most the request in progress.
 Requests run one at a time so latencies are not inflated by each other."""
 import argparse
@@ -34,7 +34,7 @@ HERE = Path(__file__).resolve().parent
 RESULTS = HERE / "results"
 TASK_LIMIT_S = 150  # above the service's own TASK_DEADLINE_S (120 s)
 KEEP = ("config_version", "recommended", "ranked", "parsed_request", "disagreement_score", "decision", "limitations",
-        "availability", "eligible_count", "timings_ms", "confidence", "opinions", "dissent", "rejected_alternative", "risks")
+        "availability", "eligible_count", "timings_ms", "confidence", "opinions", "dissent", "rejected_alternative", "risks", "challenges", "vote_details")
 
 
 def now_iso() -> str:
@@ -117,6 +117,7 @@ async def run_one(client: Client, r: dict, version: str | None) -> dict:
     entry["close_code"] = code
     parsed = next((f for f in frames if f["type"] == "parser.completed"), {})
     entry.update(provider=parsed.get("provider"), fallback=parsed.get("fallback"), llm_fields=parsed.get("llm_fields") or [],
+                 route=parsed.get("route"), cache=parsed.get("cache"), usage=parsed.get("usage"),
                  timeouts=[{"agent": f["agent"], "round": f["round"]} for f in frames if f["type"] == "agent.timeout"],
                  rejected=sum(f["type"] == "harness.rejected" for f in frames), frames=len(frames))
     verdict = next((f for f in frames if f["type"] == "verdict"), None)
@@ -135,7 +136,8 @@ async def run_one(client: Client, r: dict, version: str | None) -> dict:
 
 
 def write_csv(path: Path, entries: list[dict], requests: dict):
-    cols = ["id", "category", "request", "task_id", "trace_id", "config_version", "provider", "fallback", "llm_fields", "status",
+    cols = ["id", "category", "request", "task_id", "trace_id", "config_version", "provider", "fallback", "llm_fields", "route_tier",
+            "cache", "cache_similarity", "llm_model", "prompt_tokens", "completion_tokens", "llm_cost_usd", "status",
             "error", "timeouts", "total_ms", "parse_ms", "round0_ms", "debate_ms", "decide_ms", "wall_ms", "disagreement_score",
             "decision_mode", "availability", "recommended", "top3", "ranked10", "parsed_filter_count", "expected_filter_count",
             "parser_ok", "parser_diff", "precision_at_10", "recall_at_10", "first_relevant_rank", "baseline_top3",
@@ -149,6 +151,10 @@ def write_csv(path: Path, entries: list[dict], requests: dict):
                 "id": e["id"], "category": e["category"], "request": metrics.describe(requests[e["id"]]),
                 "task_id": e.get("task_id"), "trace_id": e.get("trace_id"), "config_version": res.get("config_version"),
                 "provider": e.get("provider"), "fallback": e.get("fallback"), "llm_fields": " ".join(e.get("llm_fields", [])),
+                "route_tier": (e.get("route") or {}).get("tier"), "cache": (e.get("cache") or {}).get("status"),
+                "cache_similarity": (e.get("cache") or {}).get("similarity"), "llm_model": (e.get("usage") or {}).get("model"),
+                "prompt_tokens": (e.get("usage") or {}).get("prompt_tokens"),
+                "completion_tokens": (e.get("usage") or {}).get("completion_tokens"), "llm_cost_usd": (e.get("usage") or {}).get("cost_usd"),
                 "status": e.get("status"), "error": e.get("error"),
                 "timeouts": " ".join(f"{x['agent']}@{x['round']}" for x in e.get("timeouts", [])),
                 **{f"{k}_ms": t.get(k) for k in ("total", "parse", "round0", "debate", "decide")}, "wall_ms": e.get("wall_ms"),
@@ -171,6 +177,10 @@ def print_summary(s: dict):
     print(f"latency ms p50/p95: total {lat['total']['p50']}/{lat['total']['p95']}  parse {lat['parse']['p50']}/{lat['parse']['p95']}  "
           f"round0 {lat['round0']['p50']}/{lat['round0']['p95']}  debate {lat['debate']['p50']}/{lat['debate']['p95']}")
     print(f"disagreement mean {s['disagreement']['mean']}  decisions {s['decision_modes']}")
+    llm = s.get("llm") or {}
+    if llm.get("tiers") or llm.get("cache"):
+        print(f"routing: {llm['tiers']}  cache: {llm['cache']} (hit rate {llm['cache_hit_rate']})  tokens in/out "
+              f"{llm['prompt_tokens']}/{llm['completion_tokens']}  cost ${llm['cost_usd']}")
     print(f"over {s['scored_requests']} requests with a relevant stay:")
     print(f"  agents    precision@10 {a['precision_at_10']}  recall@10 {a['recall_at_10']}  precision@3 {a['precision_at_3']}  mean rank {a['mean_rank']}  top pick relevant {a['top_pick_relevant']}")
     print(f"  baseline  precision@10 {b['precision_at_10']}  recall@10 {b['recall_at_10']}  precision@3 {b['precision_at_3']}  mean rank {b['mean_rank']}")
