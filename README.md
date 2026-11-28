@@ -13,6 +13,8 @@ for every endpoint and event in this repo.
 | 4. Reviews, analytics, real time, load tests | Timothy | [docs/slice4-reviews-analytics-realtime.md](docs/slice4-reviews-analytics-realtime.md) |
 | 5. AI agent service | Kavan | pending; code in [services/ai-service](services/ai-service) |
 
+- Architecture diagram (client, services, Kafka topics, databases, workers, AI agents): [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- Database schema diagrams, indexes and sample records: [docs/SCHEMA.md](docs/SCHEMA.md)
 - Performance report (spec §9, Deliverable D): [docs/performance-report.md](docs/performance-report.md)
 - Who built what, with commits and reviews (spec §12): [docs/CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md)
 - Demo order, commands and what to point at: [docs/demo-run-sheet.md](docs/demo-run-sheet.md)
