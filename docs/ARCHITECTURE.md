@@ -11,70 +11,41 @@ and the `worker.js` files. If one of those changes, change this page too.
 ## The whole system
 
 ```mermaid
-flowchart TB
-  client["React client<br/>guest and host pages"]
-
-  subgraph tier2["Tier 2: services"]
-    gw["API gateway :8080<br/>JWT check, trace id, 503 on failure"]
-    ng["Notification gateway :8009<br/>Kafka to WebSocket"]
-    subgraph apis["REST services, one API process each"]
-      us["user :8001"]
-      ps["property :8002"]
-      bs["booking :8003"]
-      ms["messaging :8004"]
-      rs["review :8005"]
-      an["analytics :8006"]
-      ai["AI service :8007<br/>FastAPI + WebSocket"]
-    end
-    subgraph workers["Workers, separate processes"]
-      uw["user-worker"]
-      pw["property-worker"]
-      bw["booking-worker<br/>+ scheduler"]
-      mw["messaging-worker"]
-      aw["analytics-worker"]
-    end
-    subgraph agents["AI agents, one process each"]
-      parser["parser"]
-      match["matching"]
-      risk["risk"]
-      fair["fairness"]
-      chair["chair"]
-    end
-  end
-
+flowchart LR
+  client["React client"]
+  gw["API gateway<br/>JWT check, trace id"]
+  ng["Notification gateway<br/>Kafka to WebSocket"]
+  api["REST services<br/>user, property, booking,<br/>messaging, review, analytics"]
+  aisvc["AI service<br/>FastAPI"]
   kafka[("Kafka<br/>26 topics, each with a .dlq")]
+  workers["Workers<br/>user, property, booking + scheduler,<br/>messaging, analytics"]
+  agents["AI agents<br/>parser, matching, risk,<br/>fairness, chair"]
+  mysql[("MySQL")]
+  mongo[("MongoDB")]
+  redis[("Redis")]
 
-  subgraph tier3["Tier 3: data"]
-    mysql[("MySQL<br/>users, listings, bookings")]
-    mongo[("MongoDB<br/>messages, reviews, traces, AI debate")]
-    redis[("Redis<br/>search cache, deleted-account marks")]
-  end
-
-  client -->|"HTTPS /api/v1"| gw
+  client -->|"REST"| gw
   client <-.->|"WebSocket"| ng
-  gw --> us & ps & bs & ms & rs & an & ai
-
-  us & ps & bs & ms & rs & ai -->|publish| kafka
-  kafka -->|consume| uw & pw & bw & mw & aw & ng
-  kafka <-->|"debate rounds"| parser & match & risk & fair & chair
-
-  us & uw --> mysql
-  ps & pw --> mysql
-  bs & bw --> mysql
-  ms & mw --> mongo
-  rs --> mongo
-  an & aw --> mongo
-  ai --> mongo
-  chair --> mongo
-  ps --> redis
-  gw -.-> redis
-  gw -.-> mysql
-  ng -.-> redis
-  ng -.-> mysql
+  gw --> api
+  gw --> aisvc
+  api -->|"publish"| kafka
+  aisvc -->|"ai.requests"| kafka
+  kafka -->|"consume"| workers
+  kafka -->|"consume"| ng
+  kafka <-->|"debate rounds"| agents
+  api --> mysql
+  api --> mongo
+  api --> redis
+  workers --> mysql
+  workers --> mongo
+  aisvc --> mongo
+  agents --> mongo
 ```
 
 How to read it:
 
+- The three tiers: the client is tier 1. The gateways, services, workers, AI agents
+  and Kafka are tier 2. MySQL, MongoDB and Redis are tier 3.
 - The client talks to the gateway over REST. The gateway checks the JWT, adds a
   trace id and forwards to the right service. If a service is down it answers 503.
 - The only direct line from the client to a backend is the WebSocket to the
@@ -83,9 +54,9 @@ How to read it:
   consumes the event and writes to the database. They are separate processes so a
   worker can stop and restart without the API going down (13.2).
 - The AI agents never call each other. They only read and write Kafka topics.
-- Each service has its own model and data access layer. The dotted lines to MySQL
-  and Redis are read-only checks that an account has not been deleted. The agents
-  save their debate messages to MongoDB through the AI service store.
+- Each service has its own model and data access layer. The two gateways also read
+  MySQL and Redis, but only to check that an account has not been deleted. The
+  agents save their debate messages to MongoDB through the AI service store.
 
 ## Which service owns what
 
@@ -194,7 +165,7 @@ sequenceDiagram
   N-->>G: WebSocket push, status CONFIRMED
 ```
 
-Two guests asking for the same nights at the same time is decided in step 7: the
+Two guests asking for the same nights at the same time is decided in step 6: the
 unique key on `(property_id, night)` lets one transaction win and the other is
 recorded as `REJECTED` with `DATE_CONFLICT` (13.1).
 
@@ -206,21 +177,19 @@ Kafka, and an agent can only publish to the topics the harness allows it.
 ```mermaid
 flowchart LR
   ui["Guest browser"]
-  api["AI API :8007"]
+  api["AI API"]
   parser["Parser"]
-  match["Matching"]
-  risk["Risk"]
-  fair["Fairness auditor"]
+  agents["Matching, risk and<br/>fairness agents"]
   chair["Chair"]
   ng["Notification gateway"]
-  mongo[("MongoDB<br/>ai_tasks, debate_messages,<br/>feedback, agent_versions")]
+  mongo[("MongoDB<br/>tasks, debate messages,<br/>feedback, versions")]
 
   ui -->|"POST /ai/requests"| api
   api -->|"ai.requests"| parser
-  parser -->|"ai.requests (parsed)"| match & risk & fair
-  match & risk & fair -->|"debate.round.0<br/>independent ranking"| chair
-  chair -->|"debate.round.1<br/>challenges"| match & risk & fair
-  match & risk & fair -->|"debate.round.2<br/>answers and votes"| chair
+  parser -->|"ai.requests, parsed"| agents
+  parser -->|"ai.requests, parsed"| chair
+  agents -->|"debate.round.0 and 2"| chair
+  chair -->|"debate.round.1"| agents
   chair -->|"ai.results"| ng
   ng -.->|"WebSocket"| ui
   ui -->|"approve, edit or reject"| api
