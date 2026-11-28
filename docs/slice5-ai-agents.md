@@ -178,6 +178,18 @@ agents and the baseline agree on hard constraints (both use the parsed filters);
 **which** stays come first: the top 3 differs in 39/50 requests and the top pick in 20/50. That
 difference is what the human labels judge.
 
+**Deviation from spec 7.3.1 (ground truth).** The spec asks the two labellers to hand-pick
+the right stays (up to a top 10) for each request *before* the system runs, and to use those
+lists as ground truth for precision@10 and recall@10. We did not do that. Our ground truth is
+a hand-written set of hard constraints per request (`expected` in `requests.json`, written by
+one person, Kavan): a stay is relevant when it meets all of them. The two labellers instead
+rate the system's top 3 *after* the run (next paragraph), which gives the approval rate
+(7.3.2) and their agreement, but is not a pre-run ground truth. What this means for the
+numbers: precision@10 and recall@10 measure whether the stays meet what the guest asked for,
+not which stays people would prefer; and the after-the-run labels cannot show good stays the
+system left out (recall@10 against the constraint key partly covers that). We found this too
+late to redo with the labellers' time, so it is reported here as a deviation.
+
 **Human labels.** Timothy and Sharan each have a sheet of 150 rows (top 3 of every request) in
 `bench/labels/eval_det_1/`. They label independently: relevance and suitability 0–2,
 filters_correct and fairness_concern yes/no. `python -m bench.agree --run eval_det_1` then gives
@@ -240,7 +252,9 @@ For a fresh benchmark number on demo day: `python -m bench.run --run eval_demo` 
 - Human labels are not in yet, so approval rate and kappa are not reported.
 - The frontier model tier is built but was not called (no API key); its cost is estimated.
 - LLM latency numbers come from one 8 GB laptop.
-- The answer key was written by one person (Kavan); the labellers are the independent check.
+- Ground truth deviates from spec 7.3.1: precision@10 and recall@10 use a constraint answer key
+  written by one person (Kavan), not top-10 lists hand-picked by the labellers before the run.
+  The labellers rate the system's top 3 afterwards (approval rate, agreement), see section 5.
 
 ## 9. Evidence files
 
