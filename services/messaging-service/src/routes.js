@@ -117,6 +117,14 @@ function buildRouter({ bus, store = createStore(), directory = defaultDirectory 
       if (!before || before.thread_id !== doc._id) throw Errors.validation([{ field: 'before', issue: 'not a message in this thread' }]);
     }
     const { rows, hasMore, nextBefore } = await store.messages.listPage(doc._id, { before, limit: req.body.limit });
+    // This response hands the caller the messages addressed to them: that is delivery.
+    // Only their own incoming messages are marked; the sender listing changes nothing.
+    const incoming = rows.filter((m) => m.receiver_id === req.user.id && !m.delivered_at && !m.read_at);
+    if (incoming.length) {
+      const now = new Date();
+      await store.messages.markDelivered(doc._id, req.user.id, incoming.map((m) => m._id), { now });
+      for (const m of incoming) m.delivered_at = now;
+    }
     return ok(res, { items: rows.map(messageModel.toApi), has_more: hasMore, next_before: nextBefore });
   }));
 

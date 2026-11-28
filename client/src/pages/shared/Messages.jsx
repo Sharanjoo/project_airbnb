@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../../api/client.js';
 import { useSession } from '../../api/useSession.js';
 import { useLiveUpdates } from '../../api/useLiveUpdates.js';
+import { awaitingReceipt, statusLabel } from './messageStatus.js';
 import './Messages.css';
 
 // Slice 1: conversations between a guest and a host (one thread per guest, host and listing).
@@ -13,6 +14,9 @@ import './Messages.css';
 //   /messages?property=prp_...      guest: ask the host about a listing
 // Live updates: the notification gateway pushes message.sent to user:<me> with ids only;
 // the page then fetches the text through the API, where participant checks apply.
+// Your own messages show Sent, Delivered (the other person's page fetched it) or Read.
+
+const RECEIPT_REFRESH_MS = 5000; // only while your latest message is unread and the tab is visible
 
 const PAGE = 30;
 const time = (iso) => (iso ? new Date(iso).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '');
@@ -77,6 +81,14 @@ function Conversation({ thread, me, onActivity, liveTick }) {
     loadLatest();
   }, [threadId]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (liveTick) loadLatest(); }, [liveTick]); // eslint-disable-line react-hooks/exhaustive-deps
+  // No push exists for delivery or read receipts: refresh the newest page until your
+  // latest message is read, so its status moves on without a reload.
+  const waiting = awaitingReceipt(messages, me);
+  useEffect(() => {
+    if (!waiting) return undefined;
+    const timer = setInterval(() => { if (document.visibilityState === 'visible') loadLatest(); }, RECEIPT_REFRESH_MS);
+    return () => clearInterval(timer);
+  }, [waiting, loadLatest]);
   useEffect(() => { bottom.current?.scrollIntoView({ block: 'end' }); }, [messages.length, pending.length]);
 
   async function loadOlder() {
@@ -131,7 +143,7 @@ function Conversation({ thread, me, onActivity, liveTick }) {
               <span className="meta">
                 {m.reservation_id && 'Booking request · '}
                 {time(m.timestamp)}
-                {m.sender_id === me && (m.read_at ? ' · Read' : ' · Sent')}
+                {m.sender_id === me && ` · ${statusLabel(m)}`}
               </span>
             </li>
           ))}

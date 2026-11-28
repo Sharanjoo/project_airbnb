@@ -10,7 +10,7 @@ const {
   createApp, logger, getMysql, newId, createEnvelope, validateEnvelope,
 } = require('@airbnb/common');
 const { createStore } = require('../../src/models');
-const { bookingDedupeKey } = require('../../src/models/messages');
+const { bookingDedupeKey, toApi } = require('../../src/models/messages');
 const { buildRouter } = require('../../src/routes');
 const { buildHandlers } = require('../../src/worker');
 
@@ -184,6 +184,7 @@ test('API on real MongoDB + MySQL: host opens by reservation, names from MySQL, 
 
     const s = await call('/messages/send', { thread_id: t.thread_id, message_text: 'Door code is 4821 zebra', client_message_id: 'int-1' }, k.h, 'host');
     assert.strictEqual(s.status, 201);
+    assert.strictEqual(s.body.data.delivery_status, 'sent', 'stored and published, not yet delivered');
     assert.strictEqual((await call('/messages/send', { thread_id: t.thread_id, message_text: 'Door code is 4821 zebra', client_message_id: 'int-1' }, k.h, 'host')).status, 200);
     assert.strictEqual(await countDocs('messages', { thread_id: t.thread_id }), 1);
 
@@ -206,12 +207,53 @@ test('API on real MongoDB + MySQL: host opens by reservation, names from MySQL, 
     assert.deepStrictEqual([inbox.total, inbox.items[0].unread_count, inbox.items[0].last_message.preview], [1, 1, 'On my way']);
     const list = (await call('/messages/list', { thread_id: t.thread_id }, k.g, 'guest')).body.data;
     assert.deepStrictEqual(list.items.map((m) => m.message_text), ['Door code is 4821 zebra', 'On my way']);
+    assert.deepStrictEqual(list.items.map((m) => m.delivery_status), ['delivered', 'sent'], "the guest's list delivers the host's message, not the guest's own");
     const read = (await call('/messages/markRead', { thread_id: t.thread_id }, k.g, 'guest')).body.data;
     assert.deepStrictEqual([read.marked_read, read.unread_count], [1, 0]);
     const after = (await call('/messages/list', { thread_id: t.thread_id }, k.h, 'host')).body.data.items;
     assert.ok(after[0].read_at, 'the host sees the guest read it');
+    assert.deepStrictEqual(after.map((m) => m.delivery_status), ['read', 'delivered'], "the host's list delivered the guest's message");
     assert.strictEqual(after[1].read_at, null, "the guest's own message is not marked by the guest reading");
   } finally {
     server.close();
   }
+});
+
+test('delivery on real MongoDB: receiver only, set once under concurrency, read fills it, legacy documents work', async () => {
+  const { g, h, p } = ids();
+  const { thread } = await store.threads.openThread({ guestId: g, hostId: h, propertyId: p });
+  const toHost = [];
+  for (let i = 0; i < 3; i++) toHost.push((await store.messages.insert({ threadId: thread._id, senderId: g, receiverId: h, text: `g${i}` })).message._id);
+  const toGuest = (await store.messages.insert({ threadId: thread._id, senderId: h, receiverId: g, text: 'h0' })).message._id;
+  const all = [...toHost, toGuest];
+  const col = (await getDb()).collection('messages');
+  const doc = (id) => col.findOne({ _id: id });
+
+  // The guest (sender of g0..g2) cannot deliver them, even naming their ids
+  assert.strictEqual(await store.messages.markDelivered(thread._id, g, all), 1, 'only h0, addressed to the guest');
+  assert.strictEqual((await doc(toHost[0])).delivered_at, null);
+
+  // 10 concurrent deliveries of the same messages: delivered_at is written once and never moves
+  const results = await Promise.all(Array.from({ length: 10 }, (_, i) => store.messages.markDelivered(thread._id, h, toHost.slice(0, 2), { now: new Date(Date.UTC(2030, 0, 1, 0, 0, i)) })));
+  assert.strictEqual(results.reduce((a, b) => a + b, 0), 2, 'each message delivered exactly once');
+  const first = (await doc(toHost[0])).delivered_at;
+  assert.ok(first instanceof Date);
+  assert.strictEqual(await store.messages.markDelivered(thread._id, h, toHost, { now: new Date(Date.UTC(2031, 0, 1)) }), 1, 'only g2 was still undelivered');
+  assert.deepStrictEqual((await doc(toHost[0])).delivered_at, first);
+
+  // Another thread's id is ignored
+  assert.strictEqual(await store.messages.markDelivered('thr_other', h, toHost), 0);
+
+  // markRead keeps an existing delivered_at and fills a missing one (a document from before the field existed)
+  await col.updateOne({ _id: toHost[2] }, { $unset: { delivered_at: '' } });
+  const legacy = await doc(toHost[2]);
+  assert.ok(!('delivered_at' in legacy));
+  assert.strictEqual(toApi(legacy).delivery_status, 'sent');
+  const readAt = new Date(Date.UTC(2032, 0, 1));
+  assert.strictEqual(await store.messages.markRead(thread._id, h, { now: readAt }), 3);
+  assert.deepStrictEqual((await doc(toHost[0])).delivered_at, first, 'delivered_at kept');
+  assert.deepStrictEqual((await doc(toHost[2])).delivered_at, readAt, 'missing delivered_at filled with read_at');
+  assert.deepStrictEqual(toApi(await doc(toHost[2])).delivery_status, 'read');
+  assert.strictEqual(await store.messages.markDelivered(thread._id, h, toHost), 0, 'read messages are not re-delivered');
+  assert.strictEqual(await store.messages.countUnread(thread._id, h), 0);
 });

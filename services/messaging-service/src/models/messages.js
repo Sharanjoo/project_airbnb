@@ -1,8 +1,20 @@
 // Data access for MongoDB `messages` (indexes in infra/mongo/init/001_init.js).
 //
 // Document: { _id: message_id, thread_id, sender_id, receiver_id, message_text, timestamp: Date,
-//             read_at: Date | null, client_message_id: dedupe key | absent, client_ref: string | null,
+//             delivered_at: Date | null | absent, read_at: Date | null,
+//             client_message_id: dedupe key | absent, client_ref: string | null,
 //             reservation_id: string | null, notified: boolean }
+//
+// delivery_status (API only, derived, never stored): sent -> delivered -> read.
+//   sent       stored. Kafka accepting message.sent does NOT make it delivered: that push
+//              carries ids only, and only reaches a socket that happens to be open.
+//   delivered  delivered_at is set: the message, text included, was returned to its
+//              receiver by POST /messages/list (the Messages page calls it on every push
+//              and when a conversation opens). Only the receiver's own list sets it.
+//   read       read_at is set by POST /messages/markRead (receiver only); it also fills
+//              delivered_at if it was still empty, since read implies delivered.
+// Messages stored before delivered_at existed have no such field and count as not yet
+// delivered (or as delivered at read_at once read), so no migration is needed.
 //
 // Duplicate protection uses the existing unique sparse index on `client_message_id`.
 // The stored value is a namespaced dedupe key, never the raw client value:
@@ -18,6 +30,9 @@ const { newId } = require('@airbnb/common');
 const DUPLICATE_KEY = 11000;
 const iso = (d) => (d instanceof Date ? d.toISOString() : d || null);
 
+/** 'read' | 'delivered' | 'sent', from the two timestamps. */
+const deliveryStatus = (doc) => (doc.read_at ? 'read' : doc.delivered_at ? 'delivered' : 'sent');
+
 const userDedupeKey = (threadId, senderId, clientMessageId) => `${threadId}:${senderId}:${clientMessageId}`;
 const bookingDedupeKey = (reservationId) => `booking:${reservationId}`;
 
@@ -30,6 +45,8 @@ function toApi(doc) {
     receiver_id: doc.receiver_id,
     message_text: doc.message_text,
     timestamp: iso(doc.timestamp),
+    delivery_status: deliveryStatus(doc),
+    delivered_at: iso(doc.delivered_at || doc.read_at),
     read_at: iso(doc.read_at),
     client_message_id: doc.client_ref || null,
     reservation_id: doc.reservation_id || null,
@@ -51,6 +68,7 @@ function createMessages(getDb) {
       receiver_id: receiverId,
       message_text: text,
       timestamp,
+      delivered_at: null,
       read_at: null,
       client_ref: clientRef,
       reservation_id: reservationId,
@@ -95,7 +113,25 @@ function createMessages(getDb) {
     return { rows: page, hasMore, nextBefore: hasMore ? page[0]._id : null };
   }
 
-  /** Mark messages addressed to the reader as read (all, or up to and including `upTo`). Returns how many changed. */
+  /**
+   * The receiver has been sent these messages (by POST /messages/list): set delivered_at on
+   * those addressed to them that do not have it yet. Messages to anyone else are never
+   * touched, and an existing delivered_at is never moved, so repeats change nothing.
+   * Returns how many changed.
+   */
+  async function markDelivered(threadId, receiverId, messageIds, { now = new Date() } = {}) {
+    if (!messageIds.length) return 0;
+    const res = await (await col()).updateMany(
+      { _id: { $in: messageIds }, thread_id: threadId, receiver_id: receiverId, delivered_at: null, read_at: null },
+      { $set: { delivered_at: now } },
+    );
+    return res.modifiedCount;
+  }
+
+  /**
+   * Mark messages addressed to the reader as read (all, or up to and including `upTo`).
+   * Fills delivered_at too when it is still empty. Returns how many changed.
+   */
   async function markRead(threadId, readerId, { upTo = null, now = new Date() } = {}) {
     const filter = { thread_id: threadId, receiver_id: readerId, read_at: null };
     if (upTo) {
@@ -104,7 +140,9 @@ function createMessages(getDb) {
         { timestamp: upTo.timestamp, _id: { $lte: upTo._id } },
       ];
     }
-    const res = await (await col()).updateMany(filter, { $set: { read_at: now } });
+    const res = await (await col()).updateMany(filter, [
+      { $set: { read_at: now, delivered_at: { $ifNull: ['$delivered_at', now] } } },
+    ]);
     return res.modifiedCount;
   }
 
@@ -136,7 +174,7 @@ function createMessages(getDb) {
     await (await col()).updateOne({ _id: messageId }, { $set: { notified: true }, $unset: { publish_lease_until: '' } });
   }
 
-  return { insert, findById, listPage, markRead, countUnread, claimPublish, releasePublish, markNotified };
+  return { insert, findById, listPage, markDelivered, markRead, countUnread, claimPublish, releasePublish, markNotified };
 }
 
-module.exports = { createMessages, toApi, userDedupeKey, bookingDedupeKey };
+module.exports = { createMessages, toApi, deliveryStatus, userDedupeKey, bookingDedupeKey };
