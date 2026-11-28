@@ -27,11 +27,22 @@ LABEL_FIELDS = {"relevance": ("0", "1", "2"), "suitability": ("0", "1", "2"), "f
 COLUMNS = FACTS + list(LABEL_FIELDS) + ["notes"]
 
 
+# Example names from the docs. A sheet must carry the real person's name.
+PLACEHOLDERS = {"name-one", "name-two", "real-name", "first-last", "person-a", "person-b", "labeller", "test", "dry-run"}
+
+
 def slug(name: str) -> str:
     s = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
     if not s:
         raise SystemExit("--labeller needs a name")
     return s
+
+
+def real_name(name: str) -> str:
+    """The labeller's name, refusing the examples used in the instructions."""
+    if slug(name) in PLACEHOLDERS:
+        raise SystemExit(f"{name!r} looks like an example name. Use the real name of the person who will fill in the sheet.")
+    return name
 
 
 def rows(data: dict, requests: dict, pool, labeller: str) -> list[dict]:
@@ -63,7 +74,7 @@ def main(argv=None):
     data = json.loads(path.read_text())
     pool = load_pool()
     requests = {r["id"]: r for r in metrics.load_requests(HERE / "requests.json", pool)}
-    out = LABELS / args.run / f"{slug(args.labeller)}.csv"
+    out = LABELS / args.run / f"{slug(real_name(args.labeller))}.csv"
     if out.exists():
         sys.exit(f"{out} already exists and may hold real labels; not overwriting it")
     sheet = rows(data, requests, pool, args.labeller)

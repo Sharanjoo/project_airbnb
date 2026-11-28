@@ -243,3 +243,10 @@ def test_sheet_rows_show_facts_but_no_agent_scores():
     assert set(rows[0]) == set(labels.COLUMNS)
     assert all(rows[0][f] == "" for f in labels.LABEL_FIELDS)
     assert not {"score", "confidence", "votes", "parsed_request"} & set(rows[0])
+
+
+@pytest.mark.parametrize("name", ["Name One", "name two", "Real Name", "First Last", " Person-A "])
+def test_example_labeller_names_are_refused(name):
+    with pytest.raises(SystemExit, match="example name"):
+        labels.real_name(name)
+    assert labels.real_name("Priya Shah") == "Priya Shah"
