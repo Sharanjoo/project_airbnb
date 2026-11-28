@@ -8,9 +8,10 @@
 // delivery_status (API only, derived, never stored): sent -> delivered -> read.
 //   sent       stored. Kafka accepting message.sent does NOT make it delivered: that push
 //              carries ids only, and only reaches a socket that happens to be open.
-//   delivered  delivered_at is set: the message, text included, was returned to its
-//              receiver by POST /messages/list (the Messages page calls it on every push
-//              and when a conversation opens). Only the receiver's own list sets it.
+//   delivered  delivered_at is set: the authenticated receiver fetched the message, text
+//              included, through POST /messages/list (the Messages page calls it on every
+//              push and when a conversation opens). It does not confirm the message was
+//              displayed or acknowledged by a device. Only the receiver's own list sets it.
 //   read       read_at is set by POST /messages/markRead (receiver only); it also fills
 //              delivered_at if it was still empty, since read implies delivered.
 // Messages stored before delivered_at existed have no such field and count as not yet
@@ -128,6 +129,12 @@ function createMessages(getDb) {
     return res.modifiedCount;
   }
 
+  /** Stored delivered_at and read_at of these messages, as a Map by message id. */
+  async function deliveryState(messageIds) {
+    const rows = await (await col()).find({ _id: { $in: messageIds } }, { projection: { delivered_at: 1, read_at: 1 } }).toArray();
+    return new Map(rows.map((r) => [r._id, { delivered_at: r.delivered_at ?? null, read_at: r.read_at ?? null }]));
+  }
+
   /**
    * Mark messages addressed to the reader as read (all, or up to and including `upTo`).
    * Fills delivered_at too when it is still empty. Returns how many changed.
@@ -174,7 +181,7 @@ function createMessages(getDb) {
     await (await col()).updateOne({ _id: messageId }, { $set: { notified: true }, $unset: { publish_lease_until: '' } });
   }
 
-  return { insert, findById, listPage, markDelivered, markRead, countUnread, claimPublish, releasePublish, markNotified };
+  return { insert, findById, listPage, markDelivered, deliveryState, markRead, countUnread, claimPublish, releasePublish, markNotified };
 }
 
 module.exports = { createMessages, toApi, deliveryStatus, userDedupeKey, bookingDedupeKey };

@@ -66,6 +66,9 @@ function fakeStore() {
         }
         return n;
       },
+      async deliveryState(ids) {
+        return new Map(ids.filter((id) => messages.has(id)).map((id) => [id, { delivered_at: messages.get(id).delivered_at, read_at: messages.get(id).read_at }]));
+      },
       async markRead(threadId, readerId, { upTo = null } = {}) {
         let n = 0;
         for (const m of messages.values()) {

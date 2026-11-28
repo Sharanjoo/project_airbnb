@@ -88,16 +88,16 @@ The API doc (§6) and spec section 4 give a message a `delivery_status` that mov
 | Status | When | Set by |
 | --- | --- | --- |
 | `sent` | The message is stored. Kafka accepting `message.sent` does **not** change this | `/messages/send`, or the worker for a booking note |
-| `delivered` | `delivered_at` is set: the message, text included, was returned **to its receiver** by `POST /messages/list` | That list call, for the receiver's own incoming messages in the page it returns |
+| `delivered` | `delivered_at` is set: **the authenticated recipient fetched the message**, text included, through `POST /messages/list` | That list call, for the recipient's own incoming messages in the page it returns |
 | `read` | `read_at` is set | `POST /messages/markRead` (receiver only); it also fills `delivered_at` if still empty |
 
 - **Only the receiver moves a message on.** Both updates filter on `receiver_id` = the caller, after the participant check, so the sender listing their own messages, an outsider, another host or an admin changes nothing (outsiders and admins get `404` as before).
-- **Set once.** `delivered_at` is only written where it is empty, and only for messages not yet read, so repeats, concurrent list calls and retries never move it. Ordering, pagination and the send dedupe are unchanged; a send retry returns the stored message with its current status.
+- **Set once.** `delivered_at` is only written where it is empty, and only for messages not yet read, so repeats, concurrent list calls and retries never move it. The list answer is built from the stored values after the update, so concurrent fetches all show the same `delivered_at`. Ordering, pagination and the send dedupe are unchanged; a send retry returns the stored message with its current status.
 - **Only what was returned.** A page of 30 delivers those 30; older messages stay `sent` until "Load earlier messages" fetches them.
 - **No migration.** A message stored before `delivered_at` existed has no such field. It counts as `sent`, or as delivered at `read_at` once read (`delivered_at` in the API falls back to `read_at`). Mongo's `delivered_at: null` filter matches a missing field, so old messages are delivered normally. No new index: the update is by `_id`.
 - **The Messages page** shows Sent, Delivered or Read on your own messages. There is no push for receipts (see Limitations), so while your latest message is unread, an open conversation refreshes its newest page every 5 seconds when the tab is visible.
 
-**Why "the receiver's list call" counts as delivered.** The `message.sent` push carries ids only (next section), on purpose. The text reaches the other person only when their client fetches it, which the Messages page does as soon as a push arrives and whenever a conversation opens. So the list response is the moment the message is really on their screen's data, and the server sees it happen.
+**What "delivered" means, exactly:** the authenticated recipient's client fetched the message through the API. It does **not** confirm that the message was displayed, seen or acknowledged by a device; `read` (set when the recipient has the conversation open) is the closest thing to "seen". Why the fetch is the right moment: the `message.sent` push carries ids only (next section), on purpose, so the text reaches the recipient only when their client fetches it, which the Messages page does as soon as a push arrives and whenever a conversation opens. The server sees that fetch happen and knows who made it.
 
 **Rejected:**
 - *Delivered when Kafka accepts `message.sent`* (the existing `notified` flag). That only means the event was published. The receiver may have no socket open, and the push has no text anyway.
@@ -146,7 +146,7 @@ Styles are in their own file so they cannot conflict with other slices' edits to
 
 - **Deleted accounts** are refused at the API gateway and, for new sockets, at the notification gateway ([slice1-account-deletion.md](slice1-account-deletion.md)); messaging itself does not look up user status.
 - **No receipt push.** There is no topic for delivery or read receipts and none was invented. The sender's open conversation picks up Delivered and Read with its 5-second refresh, or on the next push or reload.
-- **Delivered means "fetched by the receiver's client".** A message whose receiver only saw the 120-character preview in the conversation list stays `sent` until the conversation is opened.
+- **Delivered means "fetched by the recipient's client",** not displayed or acknowledged by a device. A message whose receiver only saw the 120-character preview in the conversation list stays `sent` until the conversation is opened.
 - **Unread counts cost one query per thread** on every list (at most 50). If that gets slow, add a `{ thread_id, receiver_id, read_at }` index (a shared Mongo init change, agreed first).
 - **Admins can't read conversations,** by design. Moderation needs a team decision.
 - **No links from other pages yet.** Listing, My trips and Requests don't link to the deep links above until Sharan and Sri add them.

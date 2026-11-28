@@ -68,7 +68,7 @@ Depends on row 6 (Prajeet): the guest's booking request with a note.
    text through the API.
 3. **Delivery status on the host's own message**, under the reply in the host window:
    - `Sent` right after sending (the guest's page has not fetched it yet, even though Kafka took the event),
-   - `Delivered` once the guest's page has fetched it,
+   - `Delivered` once the guest's page has fetched it (fetched by the signed-in guest; it does not prove the message was displayed),
    - `Read` once the guest has the conversation open (it marks incoming messages read).
    The host's open conversation refreshes every 5 seconds while its latest message is unread,
    so the status moves on by itself. To show the steps one at a time, have the guest window

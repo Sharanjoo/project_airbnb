@@ -219,6 +219,39 @@ test('API on real MongoDB + MySQL: host opens by reservation, names from MySQL, 
   }
 });
 
+test('delivery through the API on real MongoDB: concurrent fetches by the receiver all answer the stored delivered_at', async () => {
+  const { g, h, p } = ids();
+  const { thread } = await store.threads.openThread({ guestId: g, hostId: h, propertyId: p });
+  const sentIds = [];
+  for (let i = 0; i < 3; i++) sentIds.push((await store.messages.insert({ threadId: thread._id, senderId: g, receiverId: h, text: `c${i}`, timestamp: new Date(Date.UTC(2030, 5, 1, 12, 0, i)) })).message._id);
+  const app = createApp({ name: 'msg-int-delivery', logger });
+  app.use(buildRouter({ bus, store }));
+  app.finalize();
+  const server = app.listen(0);
+  const list = async (id, role) => (await (await fetch(`http://127.0.0.1:${server.address().port}/messages/list`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'X-User-Id': id, 'X-User-Role': role }, body: JSON.stringify({ thread_id: thread._id }),
+  })).json()).data.items;
+  try {
+    const answers = await Promise.all(Array.from({ length: 8 }, () => list(h, 'host')));
+    const stored = await (await getDb()).collection('messages').find({ _id: { $in: sentIds } }).toArray();
+    const expected = Object.fromEntries(stored.map((m) => [m._id, m.delivered_at.toISOString()]));
+    for (const items of answers) {
+      assert.deepStrictEqual(items.map((m) => m.message_id), sentIds, 'order unchanged');
+      for (const m of items) {
+        assert.strictEqual(m.delivery_status, 'delivered');
+        assert.strictEqual(m.delivered_at, expected[m.message_id], 'every answer shows the one stored delivered_at');
+      }
+    }
+    // A fetch racing markRead never reports an older state than what is stored
+    const [items] = await Promise.all([list(h, 'host'), store.messages.markRead(thread._id, h)]);
+    const now = await (await getDb()).collection('messages').find({ _id: { $in: sentIds } }).toArray();
+    assert.ok(now.every((m) => m.read_at && m.delivered_at.toISOString() === expected[m._id]), 'read keeps the first delivered_at');
+    assert.ok(items.every((m) => ['delivered', 'read'].includes(m.delivery_status)));
+  } finally {
+    server.close();
+  }
+});
+
 test('delivery on real MongoDB: receiver only, set once under concurrency, read fills it, legacy documents work', async () => {
   const { g, h, p } = ids();
   const { thread } = await store.threads.openThread({ guestId: g, hostId: h, propertyId: p });
