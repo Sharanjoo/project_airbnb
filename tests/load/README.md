@@ -41,6 +41,7 @@ and RAM to the report by hand. (Written for Git Bash; the runs here were on macO
 | 4. Kafka scaling, 1 vs 3 booking workers | `bash tests/load/run-kafka-scaling.sh` | `results/kafka-scaling-summary.csv` |
 | 4. One consumer group vs three | `bash tests/load/run-consumer-groups.sh` | `results/consumer-groups-summary.csv` |
 | 6. Failure recovery (worker killed, MySQL stopped) | `bash tests/load/run-recovery.sh` | `results/recovery-summary.csv` |
+| §6.2 Rejected messages under load | `bash tests/load/run-rejections.sh` | `results/rejected-messages-summary.csv` |
 | 3. AI debate timings | `node tests/load/booking-setup.js --guests 100`, then `node tests/load/ai-timings.js --tasks 30 --concurrency 3 --label det-c3` | `results/ai-summary.csv` |
 | Charts for the report | `node tests/load/make-charts.js` | `docs/performance/*.svg` |
 

@@ -1,0 +1,13 @@
+run: rejected messages at 2026-11-28T19:22:54Z (rejects-20261128T192250)
+load: 200 bookings/s for 30s through the gateway; injected: 10 malformed + 10 invalid envelopes into booking.requested
+consumer groups on booking.requested: booking-worker-cg, messaging-cg, analytics-cg, notify-cg
+rejects-20261128T192250-valid: 5990 requests at 201.5/s | 5988 accepted, 5988 written, 0 missing | API p50 5 p95 9 p99 12 ms | pipeline (publish -> Kafka -> worker -> MySQL) avg 6, p50 4, p95 16, p99 23, max 52 ms over 5988 | drain 19 ms
+  status codes: {"202":5988,"409":2} | outcomes: {"REQUESTED":5957,"REJECTED_DATE_CONFLICT":31} | clock offset 8 ms
+dead-letter records for this run: 80 (expected 20 per group x 4 groups = 80)
+  by reason: malformed JSON 40, invalid envelope 40
+  booking-worker-cg  20
+  messaging-cg       20
+  analytics-cg       20
+  notify-cg          20
+  trace steps recorded as rejected: 60
+  example reason: invalid envelope: / must have required property 'event_id'
