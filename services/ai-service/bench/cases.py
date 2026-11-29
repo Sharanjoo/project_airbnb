@@ -87,6 +87,17 @@ def replay(req: dict, pool, agents: tuple[str, ...], weights: dict | None = None
     return decide(ballots, r1, opinions, req, pool, weights)
 
 
+def replay_ranked(req: dict, pool, agents: tuple[str, ...], weights: dict | None = None, k: int = 10) -> list[str]:
+    """The top k the Chair would publish for this debate: the decision first, then the
+    agents' combined ranking (agents/debate.py build_result, without the availability check)."""
+    from agents.debate import combined_ranking, scores_by_property
+    from agents.scoring import RANKERS
+
+    winner = replay(req, pool, agents, weights)["property_id"]
+    order = combined_ranking(scores_by_property({a: RANKERS[a](req, pool, weights) for a in agents}))
+    return ([winner] + [p for p in order if p != winner])[:k]
+
+
 def auditor_cases(results, pool):
     """The Auditor changed the outcome when the same debate without it recommends
     another stay. Everything else (parser output, pool, weights) is held fixed."""

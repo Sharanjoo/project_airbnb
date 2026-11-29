@@ -53,6 +53,13 @@ producer access to `booking.*`, `availability.*` or `message.*` (harness topic a
   `debate.round.N.dlq`, is streamed as `harness.rejected`, and the agent gets one retry.
 - **Reflection.** Before publishing, an agent runs its own five checks (constraint, evidence,
   risk, conflict, action) and may revise once; the result is in the message's `reflection`.
+  Measured (7.5.3, `python -m bench.reflection --run eval_det_1`, `bench/reports/reflection_eval_det_1.md`):
+  on the 150 real opinions it keeps all of them, so it changes neither accuracy nor approval, and
+  costs about 0.2 ms. With a fault injected into each draft (an invented stay put first) it
+  revises all 150 and every one passes the harness with precision@10 unchanged (0.409); without
+  reflection all 150 are rejected and the agent drops out of the debate. Its limit: it removes
+  bad rows, it does not repair them; when the top row is a real stay with broken evidence it is
+  dropped and the agent's precision@10 falls to 0.31.
 - **Deadlines.** Round 0 has 20 s, round 2 has 15 s. A missing agent is written into
   `limitations`; the Chair continues with at least 2 agents, else TIMED_OUT (13.10).
 - **Trace isolation (13.11).** Kafka key = trace_id, every consumer drops a message whose
@@ -102,7 +109,15 @@ requirement can never outrank one that meets all of them (score banding in
 `agents/scoring.py`), so those two depend only on the parser. The weights decide the order
 inside the eligible set, which is what precision@3, agreement and the fairness checks see. The
 change is small and in the right direction; matcher-v2 is recorded as a candidate and not
-promoted yet, because the human labels are still to come (section 5).
+promoted yet: the human labels judged matcher-v1 only, and the approval study (section 5) is
+still to come.
+
+**Feedback examples (7.5.4).** matcher-v2 came from the Auditor's recorded objections, not from
+guest feedback. The examples the spec asks for, one piece of feedback that caused a change and
+one that was rejected as insufficient, will come from the approval study: `bench.approvals
+report` lists every edit and rejection with its reason and marks a reason as enough to propose a
+change only when it comes back at least three times. R04 above already points to one candidate
+(the parser ignores "cabin-style").
 
 ## 4. LLM use: rules first, small model, frontier model, semantic cache
 
@@ -151,6 +166,10 @@ Results (`bench/reports/llm-routing-cache.md`, `bench/reports/demo_cache.json`):
   tokens differently) and they depend on the traffic mix: with more hard requests the frontier
   tier gets used and the ratio drops. We did not call the frontier model in these runs; no API
   key was used.
+- Slide 6 asks us to assume the frontier model costs **10x** the small one. Same traffic under
+  that assumption (small at Haiku list price, frontier at 10x): all-frontier $0.43 per 1,000
+  requests, all-small $0.043 (10x cheaper), routed $0.0037 (116x), routed with the warm cache
+  $0.0009 (464x). Both tables are in `bench/reports/llm-routing-cache.md`.
 
 Conclusion for the report: on this request set the LLM adds about 7 s and no accuracy, so the
 default stays deterministic. Routing removes the LLM cost for most requests, and the cache
@@ -166,18 +185,45 @@ lower LLM latency; the hit and routing numbers do not depend on it.
 paraphrases, five that nothing can satisfy, and vague ones. Each has a hand-written answer key
 of hard constraints. Definitions and commands are in `services/ai-service/bench/README.md`.
 
-| eval_det_1 (matcher-v1, deterministic) | Agents | Filter baseline (rating, reviews, price) |
-|---|---|---|
-| precision@10 | 0.411 | 0.409 |
-| recall@10 | 0.966 | 0.963 |
-| precision@3 | 0.815 | 0.815 |
-| mean rank of first relevant | 1.0 | 1.022 |
-| approval rate, 50 top picks (7.3.2, human labels) | 0.84 | not labelled |
+eval_det_1 (matcher-v1, deterministic): 50/50 completed, 0 timeouts, 5/5 impossible requests said
+so, median end-to-end 165 ms, precision@3 0.815, parser exact on 96%.
 
-50/50 completed, 0 timeouts, 5/5 impossible requests said so. Median end-to-end 165 ms. The
-agents and the baseline agree on hard constraints (both use the parsed filters); they differ in
-**which** stays come first: the top 3 differs in 39/50 requests and the top pick in 20/50. That
-difference is what the human labels judge.
+**The spec 7.3.1 table** (`python -m bench.table731 --run eval_det_1`, `bench/reports/table731_eval_det_1.md`),
+45 requests that have a relevant stay. Rank 11 = not in the top 10.
+
+| Configuration | Precision@10 | Recall@10 | Mean rank of top pick: first relevant (answer key) | Mean rank of top pick: labellers' favourite | Notes |
+|---|---|---|---|---|---|
+| Filter-count baseline | 0.409 | 0.963 | 1.02 | 1.67 | Ranks every stay by how many filters and amenities it meets, no model |
+| Single-agent matching only | 0.407 | 0.960 | 1.04 | 1.98 | Matching agent's round-0 list alone |
+| Full debate without Bias Auditor | 0.411 | 0.966 | 1.00 | 1.40 | Replayed: Matching + Risk debate |
+| Full debate with Bias Auditor | 0.411 | 0.966 | 1.00 | 1.13 | The live run (replay reproduces 50/50) |
+| Human label agreement ceiling | – | – | – | same favourite in 41/50 | Relevant/not agreement 89%, kappa 0.73; before adjudication |
+
+How to read it. Rows 2–4 are exact replays of the agents' own functions with the run's parsed
+requests and weights (`bench/cases.py`), so the only difference between them is which agents
+take part. precision@10 and recall@10 hardly move: every configuration puts the stays that
+meet all requirements first (score banding), so those two depend on the parser, and the small
+differences come from which near misses fill a list when fewer than 10 stays qualify
+(precision@10 is capped by that: 4.2 qualifying stays per request on average). What the agents
+change is the **order** among the qualifying stays. The labellers' favourite column shows it:
+the full debate puts the stay the labellers liked best at 1.13 on average, the debate without
+the Auditor at 1.40, Matching alone at 1.98. That column is biased towards row 4, because the
+labellers only judged row 4's top 3, so read it as a direction, not a final score. The human
+ceiling has no precision@10 or recall@10: that needs top-10 lists made before the run, which we
+did not make (deviation below). With matcher-v2 (eval_det_2) the same table gives 0.411 / 0.966
+/ 1.0 for the full debate (`table731_eval_det_2.md`).
+
+**Where the debate does not beat the baseline (7.3.1 step 5).** On precision@10 and recall@10 it
+never does worse; it does better on one request (R50, the Bay Area). On the labellers' favourite
+it does worse on one: **R04**, "cabin-style stay in South Lake Tahoe for 6 people with heating,
+budget $350". The debate recommends a condo (Matching and the Auditor rank it first; decided by majority);
+both labellers preferred the cabin at rank 2 ("not cabin"), which the baseline puts first only
+because its rating is 0.1 higher. Diagnosis: (1) "cabin-style" is a property type, and the parser
+does not read property types from text, so no agent knows the guest asked for a cabin; (2) the
+Matching score prefers a stay that sleeps exactly 6 over one that sleeps 8, which outweighed the
+cabin's lower price. The fix would be property type in the parser (a 13.12-style change), not
+another weight. The third stay in that top 3 sleeps 1: only two stays meet the request, and the
+list is filled with near misses, which is correct but looks odd.
 
 **Deviation from spec 7.3.1 (ground truth).** The spec asks the two labellers to hand-pick
 the right stays (up to a top 10) for each request *before* the system runs, and to use those
@@ -191,19 +237,24 @@ not which stays people would prefer; and the after-the-run labels cannot show go
 system left out (recall@10 against the constraint key partly covers that). We found this too
 late to redo with the labellers' time, so it is reported here as a deviation.
 
-**Human labels.** Timothy and Sharan each have a sheet of 150 rows (top 3 of every request) in
-`bench/labels/eval_det_1/`. They label independently: relevance and suitability 0–2,
-filters_correct and fairness_concern yes/no. `python -m bench.agree --run eval_det_1` then gives
-percent agreement, Cohen's kappa (and weighted kappa for the 0–2 scales), the disagreements to
-adjudicate, and the **approval rate over 50 recommendations** (both would accept the top pick),
-which `--record` puts on the config version next to precision@10. **Result:** both sheets are filled in (150 rows each, labelled independently).
-Approval rate **0.84** (both labellers would accept the top pick in 42 of 50 requests), recorded on
-matcher-v1. Agreement: relevance 89% (kappa 0.73, weighted 0.83), suitability 71% (kappa 0.49,
-weighted 0.71), filters_correct 94% (kappa 0.85). fairness_concern agrees on 88% of rows but its
-kappa is about 0 (-0.04): Sharan flagged 14 rows and Timothy 4, never the same row, so a
-fairness concern is not a shared judgement and we do not use it as a result. 57 rows differ in
-at least one field (`bench/labels/eval_det_1/disagreements.csv`). The labels judge the agents'
-top 3 only; the baseline was not labelled. No label in this repo is generated.
+**Human labels.** Timothy and Sharan each labelled the 150 top-3 rows (`bench/labels/eval_det_1/`)
+independently: relevance and suitability 0–2, filters_correct and fairness_concern yes/no.
+`python -m bench.agree --run eval_det_1` gives the agreement (the human ceiling above): relevance
+89% (kappa 0.73, weighted 0.83), suitability 71% (kappa 0.49, weighted 0.71), filters_correct
+94% (kappa 0.85). fairness_concern agrees on 88% of rows but its kappa is about 0 (-0.04): Sharan
+flagged 14 rows and Timothy 4, never the same row, so it is not a shared judgement and we do not
+use it as a result. Both would accept the top pick in 42 of 50 requests (0.84, recorded on
+matcher-v1); that is a labelling result, not the 7.3.2 approval rate below. **Adjudication:** 57
+rows differ in at least one field. The two labellers settle them together in
+`disagreements.csv` (the `*_agreed` columns); `bench.agree` then writes `adjudicated.csv` and
+the numbers after adjudication. Status: not done yet. No label in this repo is generated.
+
+**Human-in-the-loop approval study (7.3.2).** In the app, on the AI match page, a person approves
+the recommendation as it is, edits it to another stay from the debate, or rejects it, with a
+reason; the decision is stored on the task and as feedback with the trace_id. Timothy enters
+R01–R25 and Sharan R26–R50 (`bench/approvals/assignments.md`), 50 decisions in all, then
+`python -m bench.approvals export --name <person>`; `python -m bench.approvals report` writes
+`bench/reports/approvals.md` (approved as-is / edited / rejected, reasons). Status: not done yet.
 
 **Qualitative cases** (`python -m bench.cases --run eval_det_1`, `bench/reports/cases_eval_det_1.md`).
 Found by rule, not picked by hand:
@@ -247,6 +298,7 @@ Stack up (`docker compose up -d --build`, `npm run gen:properties` once). From
 | 4 | `python -m bench.compare eval_det_1 eval_det_2` | before and after for matcher-v2 (13.6) | 5 s |
 | 5 | `python -m bench.cases --run eval_det_1` and `python -m bench.fairness --run eval_det_1` | wrong, Auditor and deadlock cases; fairness table | 5 s |
 | 6 | Kafka UI http://localhost:8090, topic `debate.round.0.dlq` | the rejected message from step 3 with its failure_reason header | 1 min |
+| 7 | `python -m bench.table731 --run eval_det_1` | the spec 7.3.1 table: baseline, Matching alone, debate without and with the Auditor, human ceiling | 5 s |
 
 For a fresh benchmark number on demo day: `python -m bench.run --run eval_demo` (about a minute).
 
@@ -256,8 +308,10 @@ For a fresh benchmark number on demo day: `python -m bench.run --run eval_demo` 
   dates are checked once, by the Chair, against the property service.
 - precision@10 is capped by how few stays meet each request (mean 4.2), so 0.41 is close to
   the ceiling; recall@10 and precision@3 are the more telling numbers.
-- The approval rate (0.84) covers the agents' picks only; the baseline was not labelled, so the
-  labels cannot say whether the agents beat it. The labellers never flagged the same fairness concern.
+- The labellers rated the full debate's top 3 only, so the "labellers' favourite" rank in the
+  7.3.1 table favours the full debate. The labellers never flagged the same fairness concern.
+- The parser does not read property type from text ("cabin-style"), see R04.
+- Still open: adjudication of the 57 disagreeing label rows, and the 7.3.2 approval study.
 - The frontier model tier is built but was not called (no API key); its cost is estimated.
 - LLM latency numbers come from one 8 GB laptop.
 - Ground truth deviates from spec 7.3.1: precision@10 and recall@10 use a constraint answer key
@@ -272,5 +326,8 @@ For a fresh benchmark number on demo day: `python -m bench.run --run eval_demo` 
 | v1 vs v2, LLM vs routing vs cache | `services/ai-service/bench/reports/*.md` |
 | Cases, fairness test | `bench/reports/cases_eval_det_1.md`, `bench/reports/fairness_eval_det_*.md` |
 | Demo transcripts | `bench/reports/demo_concurrent.json`, `demo_faults.json`, `demo_cache.json` |
-| Labelling sheets and agreement (approval rate, kappa) | `bench/labels/eval_det_1/` (`agreement.md`, `disagreements.csv`) |
+| Labelling sheets and agreement (kappa, adjudication) | `bench/labels/eval_det_1/` (`agreement.md`, `disagreements.csv`) |
+| Spec 7.3.1 five-configuration table | `bench/reports/table731_eval_det_1.md`, `table731_eval_det_2.md` |
+| Reflection measurement (7.5.3) | `bench/reports/reflection_eval_det_1.md` |
+| Approval study (7.3.2) | `bench/approvals/` (assignments, exports), `bench/reports/approvals.md` |
 | Tests | `services/ai-service/tests/` (437 with MongoDB: `TEST_MONGO_URL=mongodb://localhost:27018 pytest -q`) |

@@ -96,28 +96,100 @@ def report(a: dict, b: dict, ids: list[str]) -> dict:
             "human_precision_at_3": round(len(both_relevant) / len(ids), 3)}
 
 
+AGREED = [f"{f}_agreed" for f in LABEL_FIELDS]
+
+
+def read_adjudication(path: Path) -> dict[str, dict]:
+    """label_id -> {field_agreed: value, discussion_note}, for what the two people already
+    settled in disagreements.csv. Values are checked like the sheets."""
+    if not path.exists():
+        return {}
+    with path.open(newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    out = {}
+    for row in rows:
+        got = {}
+        for f, allowed in LABEL_FIELDS.items():
+            v = (row.get(f"{f}_agreed") or "").strip().lower()
+            if v and v not in allowed:
+                raise metrics.BenchError(f"disagreements.csv {row['label_id']}: {f}_agreed is {v!r}, use one of {'/'.join(allowed)}")
+            got[f"{f}_agreed"] = v
+        got["discussion_note"] = (row.get("discussion_note") or "").strip()
+        out[row["label_id"]] = got
+    return out
+
+
+def settled(row_a: dict, row_b: dict, adj: dict | None) -> dict | None:
+    """The final label of one row: what both gave where they agree, the agreed value where
+    they discussed it. None while a disagreeing field is still open."""
+    out = {}
+    for f in LABEL_FIELDS:
+        if row_a[f] == row_b[f]:
+            out[f] = row_a[f]
+        elif adj and adj.get(f"{f}_agreed"):
+            out[f] = adj[f"{f}_agreed"]
+        else:
+            return None
+    return out
+
+
+def final_labels(folder: Path) -> tuple[dict[str, dict], dict[str, dict], dict[str, dict]] | None:
+    """(sheet a, sheet b, label_id -> settled label or None) for bench.table731."""
+    paths = sorted(p for p in folder.glob("*.csv") if p.name not in ("disagreements.csv", "adjudicated.csv"))
+    if len(paths) != 2:
+        return None
+    a, b = (read_sheet(p) for p in paths)
+    adj = read_adjudication(folder / "disagreements.csv")
+    return a, b, {i: settled(a[i], b[i], adj.get(i)) for i in a if complete(a[i]) and complete(b[i])}
+
+
 def write_outputs(folder: Path, rep: dict, a: dict, b: dict, ids: list[str]):
-    (folder / "agreement.json").write_text(json.dumps(rep, indent=1))
     name_a, name_b = rep["labellers"]
     differ = [i for i in ids if any(a[i][f] != b[i][f] for f in LABEL_FIELDS)]
-    with (folder / "disagreements.csv").open("w", newline="") as fh:
+    path = folder / "disagreements.csv"
+    adj = read_adjudication(path)  # rewriting must never lose what the two people already settled
+    with path.open("w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["label_id", "request", "property_id", "title", *[f"{f}_{n}" for f in LABEL_FIELDS for n in ("a", "b")],
-                    f"notes_{name_a}", f"notes_{name_b}", "agreed_after_discussion"])
+                    f"notes_{name_a}", f"notes_{name_b}", *AGREED, "discussion_note"])
         for i in differ:
+            old = adj.get(i, {})
             w.writerow([i, a[i]["request"], a[i]["property_id"], a[i]["title"], *[s[i][f] for f in LABEL_FIELDS for s in (a, b)],
-                        a[i]["notes"], b[i]["notes"], ""])
+                        a[i]["notes"], b[i]["notes"], *[old.get(c, "") for c in AGREED], old.get("discussion_note", "")])
+    final = {i: settled(a[i], b[i], adj.get(i)) for i in ids}
+    open_rows = [i for i in differ if final[i] is None]
+    rep["adjudication"] = {"disagreeing_rows": len(differ), "settled": len(differ) - len(open_rows), "open": len(open_rows)}
+    if not open_rows:
+        top = [i for i in ids if i.endswith("-1")]
+        rep["adjudication"]["top_pick_accepted"] = round(sum(int(final[i]["suitability"]) >= 1 for i in top) / len(top), 3) if top else None
+        rep["adjudication"]["rows_relevant"] = round(sum(int(final[i]["relevance"]) >= 1 for i in ids) / len(ids), 3)
+        with (folder / "adjudicated.csv").open("w", newline="") as fh:
+            w = csv.writer(fh)
+            w.writerow(["label_id", "request_id", "property_id", *LABEL_FIELDS])
+            for i in ids:
+                w.writerow([i, a[i]["request_id"], a[i]["property_id"], *[final[i][f] for f in LABEL_FIELDS]])
+    (folder / "agreement.json").write_text(json.dumps(rep, indent=1))
     lines = [f"# Labeller agreement, run {a[ids[0]]['run_id']}", "",
              f"Labellers: {name_a} (a) and {name_b} (b). {rep['rows']} rows over {rep['requests']} requests, labelled independently.", "",
              "| Field | Agreement | Cohen's kappa | Weighted kappa | Reading |", "|---|---|---|---|---|"]
     for f, v in rep["fields"].items():
         lines.append(f"| {f} | {v['percent_agreement']:.0%} | {v['cohen_kappa']} | {v.get('weighted_kappa', '–')} | {v['reading']} |")
-    lines += ["", f"Approval rate (both would accept the top pick): {rep['approval_rate']}",
+    lines += ["", f"Top pick accepted by both labellers (suitability 1 or 2): {rep['approval_rate']}. This is a labelling "
+                  "result, not the 7.3.2 approval study (bench.approvals: approved as-is / edited / rejected in the app).",
               f"Rows both rated relevant (1 or 2): {rep['human_precision_at_3']}", "",
               "| Labeller | Mean relevance | Mean suitability | Filters correct | Fairness concerns |", "|---|---|---|---|---|"]
     for n, v in rep["per_labeller"].items():
         lines.append(f"| {n} | {v['mean_relevance']} | {v['mean_suitability']} | {v['filters_correct']:.0%} | {v['fairness_concerns']} |")
-    lines += ["", f"{len(differ)} rows differ in at least one field: see disagreements.csv.", ""]
+    lines += ["", f"{len(differ)} rows differ in at least one field: see disagreements.csv."]
+    ad = rep["adjudication"]
+    if ad["open"]:
+        lines.append(f"Adjudication: {ad['settled']} of {ad['disagreeing_rows']} settled. Fill the *_agreed columns of "
+                     "disagreements.csv together (only where you differ), then run this again.")
+    else:
+        lines.append(f"Adjudication: all {ad['disagreeing_rows']} disagreeing rows settled (adjudicated.csv). After adjudication: "
+                     f"top pick accepted {ad['top_pick_accepted']}, rows relevant {ad['rows_relevant']}. The agreement above is "
+                     "the human agreement ceiling (measured before discussion).")
+    lines.append("")
     (folder / "agreement.md").write_text("\n".join(lines))
     return "\n".join(lines), len(differ)
 
@@ -133,7 +205,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
 
     folder = LABELS / args.run
-    paths = [Path(p) for p in args.sheets] if args.sheets else sorted(p for p in folder.glob("*.csv") if p.name != "disagreements.csv")
+    paths = [Path(p) for p in args.sheets] if args.sheets else sorted(p for p in folder.glob("*.csv") if p.name not in ("disagreements.csv", "adjudicated.csv"))
     if len(paths) != 2:
         sys.exit(f"Need exactly two labelling sheets in {folder}, found {len(paths)}: {[p.name for p in paths]}")
     try:

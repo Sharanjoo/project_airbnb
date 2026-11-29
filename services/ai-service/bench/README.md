@@ -14,6 +14,10 @@ This folder holds the fixed AI benchmark from TEAM.md: 50 requests against the 2
 | `cases.py` | Qualitative cases: wrong results, cases the Auditor changed, deadlocks |
 | `fairness.py` | Fairness test: new-listing exposure, popularity twins, cheapest-first |
 | `demo.py` | Live demos: three concurrent debates, an invalid reply plus a delayed agent, the semantic cache |
+| `table731.py` | The spec 7.3.1 table: filter-count baseline, Matching alone, debate without and with the Auditor, human ceiling |
+| `reflection.py` | Does reflection help (spec 7.5.3): clean drafts and injected faults, with and without it |
+| `approvals.py` | The 7.3.2 approval study: who enters what, export of the decisions made in the app, report |
+| `approvals/` | Assignments and each person's exported decisions (committed: real people's decisions) |
 | `results/` | Run output, JSON and CSV per request (committed: the evidence for the report) |
 | `reports/` | What the scripts above write |
 | `labels/<run>/` | The two filled sheets and the agreement report (committed: they are real people's work) |
@@ -80,6 +84,11 @@ Compare the two summaries, especially parser accuracy and parse latency. Then sw
   most it can reach is relevant / 10.
 - **recall@10**: the share of all relevant stays that made the top 10.
 - **mean rank**: the average rank of the first relevant stay, counting 11 when none is in the top 10.
+- **Filter-count baseline** (spec 7.3.1 step 4, `metrics.filter_count_baseline`): every stay ranked by
+  how many of the parsed filters and required amenities it meets, then rating, review count and
+  price as fixed tie-breaks. No model. A near miss can enter the top 10 below the full matches.
+  (`run.py` also stores the older baseline, a plain filter sorted by rating; on these requests both
+  give the same precision@10 and recall@10.)
 - **No-match requests**: precision and recall leave out the five `no_match` requests, because the
   pool has nothing relevant for them. The check there is whether the result says "No property meets
   every stated requirement".
@@ -129,7 +138,13 @@ python -m bench.cases --run eval_det_1        # reports/cases_eval_det_1.md
 python -m bench.fairness --run eval_det_1     # reports/fairness_eval_det_1.md
 python -m bench.demo concurrent               # 13.11
 python -m bench.demo faults                   # invalid reply + delayed agent (pauses two containers, unpauses after)
+python -m bench.table731 --run eval_det_1     # reports/table731_eval_det_1.md, the spec 7.3.1 table
+python -m bench.reflection --run eval_det_1   # reports/reflection_eval_det_1.md
 ```
+
+The 7.3.1 table replays rows 2 and 3 with the agents' own functions, and checks the replay against
+the live run (row 4). Its "labellers' favourite" column uses the labels (after adjudication where
+it is done) and favours row 4, because the labellers only saw row 4's top 3.
 
 ## 2. Labelling: instructions for the two labellers
 
@@ -180,14 +195,50 @@ This prints and saves `labels/<run>/agreement.md` and `agreement.json`:
 - **Reading**: the Landis and Koch description of each kappa (slight, fair, moderate and so on).
 - **Per labeller**: mean relevance and mean suitability, the share of rows meeting the filters, and
   the number of fairness concerns.
-- **Approval rate**: the share of requests where both people would accept the top pick
-  (suitability 1 or 2).
+- **Top pick accepted**: the share of requests where both people would accept the top pick
+  (suitability 1 or 2). This is a labelling number; the 7.3.2 approval rate comes from section 4.
 
-It also writes `disagreements.csv`, every row where the two people differ. Talk those through
-together and fill in `agreed_after_discussion`. Don't change the original sheets afterwards; the
-kappa is about the independent labels.
+### Adjudication
 
-`--partial` gives an interim look while labelling is in progress. `--record` stores the approval
-rate and the agreement figures on the config version, next to precision@10.
+`disagreements.csv` lists every row where the two people differ. Go through it **together**, after
+both sheets are finished. For each field where your two values differ, agree on one value and put
+it in that field's `_agreed` column (`relevance_agreed`, `suitability_agreed`,
+`filters_correct_agreed`, `fairness_concern_agreed`); leave the `_agreed` column empty where you
+already gave the same value. Add a short `discussion_note` when the reason is not obvious. Same
+scales as the sheet. Don't change the original sheets: the kappa is about the independent labels.
 
-Commit the two sheets, `agreement.md`, `agreement.json` and `disagreements.csv`.
+Then run `python -m bench.agree --run eval_det_1` again. It keeps what you filled in, says how many
+rows are still open, and once none are, writes `adjudicated.csv` and the numbers after
+adjudication. The agreement before discussion is the human agreement ceiling.
+
+`--partial` gives an interim look while labelling is in progress. `--record` stores the top-pick
+acceptance and the agreement figures on the config version, next to precision@10.
+
+Commit the two sheets, `agreement.md`, `agreement.json`, `disagreements.csv` and `adjudicated.csv`.
+
+## 4. Approval study (spec 7.3.2)
+
+At least 30 real decisions on recommendations, each approved as-is, edited or rejected, with a
+reason. They are made in the app, so they are stored like any other guest's decision (on the task,
+as feedback, and on `ai.approvals`), with the trace_id.
+
+```bash
+python -m bench.approvals assign      # approvals/assignments.md: Timothy R01-R25, Sharan R26-R50
+```
+
+1. Stack up on the latest code, client running (`npm run dev:client`), log in as a guest.
+2. On AI match, enter each of your requests exactly as `assignments.md` lists it (copy the text;
+   set any fields and dates listed). Wait for the verdict.
+3. Decide as a guest would: **Approve** if you would book it as it is; **Edit** to pick a better
+   stay from the debate; **Reject** if nothing is acceptable. Write a reason for every edit and
+   rejection. Don't redo a request to get a different answer; if you click wrong, enter it again
+   and decide again (the last decision counts).
+4. Export and commit:
+
+```bash
+python -m bench.approvals export --name timothy --since 2026-11-29T00:00   # approvals/timothy.json
+python -m bench.approvals report                                           # reports/approvals.md, after both exports
+```
+
+`export` reads your local MongoDB (`BENCH_MONGO_URL`, default `mongodb://localhost:27018`) and keeps
+only the benchmark requests, so your own test requests are left out.

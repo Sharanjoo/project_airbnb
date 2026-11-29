@@ -296,3 +296,102 @@ def test_cache_demo_summary_only_counts_the_real_controls():
              {"group": "control", "text": CACHE_CONTROLS[1][1], "cache": "miss", "seen_after_ms": 9000}]
     s = cache_summary(rows)
     assert s["reworded_hits"] == 5 and s["control_hits"] == [] and s["hit_rate_where_original_cached"] == 0.5
+
+
+# ------------------------------------------------- spec 7.3.1 table, 7.3.2, 7.5.3
+def test_filter_count_baseline_ranks_by_matches_and_keeps_near_misses():
+    req = {"city": "San Jose", "guests": 2, "price_max": 150, "amenities": ["pool"]}
+    assert metrics.constraint_count(req) == 4
+    ranked = metrics.filter_count_baseline(POOL, req)
+    met = [4 - len(metrics.failures(POOL.by_id[p], req)) for p in ranked]
+    assert met == sorted(met, reverse=True) and len(ranked) == 10
+    full = sum(not metrics.failures(p, req) for p in POOL.properties)
+    assert full < 10 and min(met) < 4  # fewer than 10 meet everything, so near misses fill the list
+    assert metrics.filter_count_baseline(POOL, req) == ranked  # fixed tie-break
+
+
+def test_replay_ranked_puts_the_decision_first():
+    from bench.cases import replay, replay_ranked
+    req = {"city": "San Jose", "guests": 2, "price_max": 300, "amenities": []}
+    ranked = replay_ranked(req, POOL, ("matching", "risk", "fairness"))
+    assert ranked[0] == replay(req, POOL, ("matching", "risk", "fairness"))["property_id"]
+    assert len(ranked) == 10 and len(set(ranked)) == 10
+
+
+def test_adjudication_settles_rows_and_survives_a_rerun(tmp_path):
+    a = sheet(tmp_path, "Person A", [("2", "2", "yes", "no"), ("1", "1", "yes", "no"), ("0", "0", "no", "no")])
+    b = sheet(tmp_path, "Person B", [("2", "1", "yes", "no"), ("1", "1", "yes", "no"), ("0", "0", "no", "no")])
+    ids, _ = agree.compare(a, b, partial=False)
+    rep = agree.report(a, b, ids)
+    agree.write_outputs(tmp_path, rep, a, b, ids)
+    assert rep["adjudication"] == {"disagreeing_rows": 1, "settled": 0, "open": 1}
+    assert agree.settled(a["R01-1"], b["R01-1"], None) is None and agree.settled(a["R01-2"], b["R01-2"], None)["relevance"] == "1"
+    path = tmp_path / "disagreements.csv"
+    rows = list(csv.DictReader(path.open()))
+    rows[0]["suitability_agreed"], rows[0]["discussion_note"] = "2", "parking is right there"
+    with path.open("w", newline="") as fh:
+        w = csv.DictWriter(fh, rows[0].keys())
+        w.writeheader()
+        w.writerows(rows)
+    rep = agree.report(a, b, ids)
+    agree.write_outputs(tmp_path, rep, a, b, ids)  # a rerun keeps what was settled
+    again = list(csv.DictReader(path.open()))[0]
+    assert again["suitability_agreed"] == "2" and again["discussion_note"] == "parking is right there"
+    assert rep["adjudication"]["open"] == 0 and rep["adjudication"]["top_pick_accepted"] == 1.0
+    assert (tmp_path / "adjudicated.csv").exists()
+
+
+def test_an_agreed_value_outside_the_scale_is_refused(tmp_path):
+    path = tmp_path / "disagreements.csv"
+    path.write_text("label_id,relevance_agreed,suitability_agreed,filters_correct_agreed,fairness_concern_agreed,discussion_note\n"
+                    "R01-1,5,,,,\n")
+    with pytest.raises(metrics.BenchError, match="relevance_agreed"):
+        agree.read_adjudication(path)
+
+
+def test_labellers_favourite_needs_a_relevant_stay():
+    from bench.table731 import favourite, rank
+    rows = [{"property_id": "a", "rank": "1", "relevance": "1", "suitability": "1"},
+            {"property_id": "b", "rank": "2", "relevance": "2", "suitability": "2"}]
+    value = lambda r, f: int(r[f])  # noqa: E731
+    assert favourite(rows, value) == "b"
+    assert favourite([{**r, "relevance": "0", "suitability": "0"} for r in rows], value) is None
+    assert rank(["x", "b"], "b") == 2 and rank(["x"], "b") == 11 and rank(["x"], None) is None
+
+
+def test_approval_export_maps_tasks_to_benchmark_requests():
+    from bench.approvals import match_request
+    r01 = next(r for r in REQUESTS if r["id"] == "R01")
+    assert match_request({"request_text": "  " + r01["request_text"].upper() + "."}, REQUESTS) == "R01"
+    r27 = next(r for r in REQUESTS if r["id"] == "R27")
+    assert match_request({"structured": {**r27["structured"], "min_rating": None}}, REQUESTS) == "R27"
+    assert match_request({"request_text": "my own test request"}, REQUESTS) is None
+
+
+def test_approval_summary_counts_the_last_decision_per_person_and_request():
+    from bench.approvals import latest, summarize
+    def d(person, req, decision, at, mode="consensus"):
+        return {"person": person, "request_id": req, "decision": decision, "decided_at": at, "decision_mode": mode}
+    rows = latest([d("t", "R01", "rejected", "1"), d("t", "R01", "approved", "2"), d("t", "R02", "edited", "1"),
+                   d("s", "R26", "rejected", "1", "forced"), d("s", "R27", "approved", "1")])
+    s = summarize(rows)
+    assert s["decisions"] == 4 and (s["approved"], s["edited"], s["rejected"]) == (2, 1, 1)
+    assert s["approval_rate"] == 0.5 and s["accepted_incl_edits"] == 0.75 and s["by_mode"]["forced"] == {"rejected": 1}
+
+
+def test_reflection_repairs_an_invented_stay_and_keeps_a_clean_draft():
+    from agents.roles import MatchingAgent
+    from bench.reflection import harness_ok, invented_stay, unreflected
+    agent = MatchingAgent(pool=POOL)
+    env = {"trace_id": "t1", "entity": {"entity_type": "ai_task", "entity_id": "tsk_1"}}
+    clean = agent.opinion({"city": "San Jose", "guests": 2})
+    assert agent.reflect(env, clean)["reflection"]["verdict"] == "keep"
+    bad = invented_stay(clean)
+    fixed = agent.reflect(env, bad)
+    assert fixed["reflection"]["verdict"] == "revise" and fixed["ranked"][0]["property_id"] == clean["ranked"][0]["property_id"]
+    assert harness_ok(agent, env, fixed) and not harness_ok(agent, env, unreflected(agent, bad))
+
+
+def test_cost_under_the_brief_assumption_is_ten_times():
+    from bench.compare import BRIEF_PRICES, FRONTIER, HOSTED_SMALL
+    assert BRIEF_PRICES[FRONTIER] == tuple(10 * x for x in BRIEF_PRICES[HOSTED_SMALL])

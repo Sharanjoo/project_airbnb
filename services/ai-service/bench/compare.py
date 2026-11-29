@@ -22,6 +22,8 @@ from .run import RESULTS
 HERE = Path(__file__).resolve().parent
 REPORTS = HERE / "reports"
 FRONTIER, HOSTED_SMALL = "claude-opus-5-5", "claude-haiku-5-5"
+BRIEF_RATIO = 10  # slide 6: "assume the frontier model costs 10 times more than the small model"
+BRIEF_PRICES = {HOSTED_SMALL: PRICES[HOSTED_SMALL], FRONTIER: tuple(BRIEF_RATIO * x for x in PRICES[HOSTED_SMALL])}
 
 
 def load(run_id: str) -> dict:
@@ -67,7 +69,7 @@ def changes(a: dict, b: dict) -> dict:
             "examples": [k for k in both if ra[k][0] != rb[k][0]][:8]}
 
 
-def cost(data: dict, measured_from: list[dict] | None = None) -> dict | None:
+def cost(data: dict, measured_from: list[dict] | None = None, prices: dict | None = None) -> dict | None:
     """Estimated parser LLM cost for the run's text requests under four set-ups.
 
     Token counts: measured where the small model ran (Ollama's own counts). For the
@@ -89,7 +91,7 @@ def cost(data: dict, measured_from: list[dict] | None = None) -> dict | None:
         return (u["prompt_tokens"], u["completion_tokens"]) if u.get("prompt_tokens") else (base_in + text_tokens(e), out_tok)
 
     def price(model, e):
-        pin, pout = PRICES[model]
+        pin, pout = (prices or PRICES)[model]
         t_in, t_out = tokens(e)
         return (t_in * pin + t_out * pout) / 1_000_000
 
@@ -182,6 +184,12 @@ def report(runs: list[dict], pool) -> str:
                       "| Set-up | This run (USD) | Per 1,000 requests | Against all-frontier |", "|---|---|---|---|"]
             for name, v in c["scenarios"].items():
                 lines.append(f"| {name} | {v['usd']:.6f} | {v['per_1000_requests']:.4f} | {v['vs_all_frontier']} |")
+            b = cost(d, runs, BRIEF_PRICES)
+            lines += ["", f"Same traffic under the brief's assumption (slide 6): the frontier model costs {BRIEF_RATIO}x the small "
+                      f"model (small at {HOSTED_SMALL} list price, frontier at {BRIEF_RATIO}x that).", "",
+                      "| Set-up | This run (USD) | Per 1,000 requests | Against all-frontier |", "|---|---|---|---|"]
+            for name, v in b["scenarios"].items():
+                lines.append(f"| {name.replace(f'frontier model ({FRONTIER})', 'frontier model (10x the small one)').replace(FRONTIER, '10x frontier')} | {v['usd']:.6f} | {v['per_1000_requests']:.4f} | {v['vs_all_frontier']} |")
     return "\n".join(lines) + "\n"
 
 

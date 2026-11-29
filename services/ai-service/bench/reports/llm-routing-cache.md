@@ -83,6 +83,16 @@ Token sizes from 3 measured small-model calls in these runs: about 89 prompt tok
 | Routed + semantic cache (hits cost nothing) | 0.000171 | 0.0037 | 464x cheaper |
 | Routed + cache, small tier on local Ollama ($0 per token) | 0.000000 | 0.0000 | no model cost |
 
+Same traffic under the brief's assumption (slide 6): the frontier model costs 10x the small model (small at claude-haiku-5-5 list price, frontier at 10x that).
+
+| Set-up | This run (USD) | Per 1,000 requests | Against all-frontier |
+|---|---|---|---|
+| Every request to the frontier model (10x the small one) | 0.019766 | 0.4297 | baseline |
+| Every request to a hosted small model (claude-haiku-5-5) | 0.001977 | 0.0430 | 10x cheaper |
+| Routed: rules free, small tier on claude-haiku-5-5, frontier tier on 10x frontier | 0.000171 | 0.0037 | 116x cheaper |
+| Routed + semantic cache (hits cost nothing) | 0.000171 | 0.0037 | 116x cheaper |
+| Routed + cache, small tier on local Ollama ($0 per token) | 0.000000 | 0.0000 | no model cost |
+
 ### Estimated parser cost, eval_route_2 (46 text requests)
 
 Token sizes from 3 measured small-model calls in these runs: about 89 prompt tokens plus the request, and 65 answer tokens. List prices: claude-opus-5-5 $4/$20 per million in/out, claude-haiku-5-5 $0.1/$0.5 per million in/out. Estimates: Claude counts tokens differently and its structured output adds the schema to the prompt; the ratios depend on this run's traffic mix (how many requests the rules could read alone).
@@ -93,4 +103,14 @@ Token sizes from 3 measured small-model calls in these runs: about 89 prompt tok
 | Every request to a hosted small model (claude-haiku-5-5) | 0.001977 | 0.0430 | 40x cheaper |
 | Routed: rules free, small tier on claude-haiku-5-5, frontier tier on claude-opus-5-5 | 0.000171 | 0.0037 | 464x cheaper |
 | Routed + semantic cache (hits cost nothing) | 0.000043 | 0.0009 | 1858x cheaper |
+| Routed + cache, small tier on local Ollama ($0 per token) | 0.000000 | 0.0000 | no model cost |
+
+Same traffic under the brief's assumption (slide 6): the frontier model costs 10x the small model (small at claude-haiku-5-5 list price, frontier at 10x that).
+
+| Set-up | This run (USD) | Per 1,000 requests | Against all-frontier |
+|---|---|---|---|
+| Every request to the frontier model (10x the small one) | 0.019766 | 0.4297 | baseline |
+| Every request to a hosted small model (claude-haiku-5-5) | 0.001977 | 0.0430 | 10x cheaper |
+| Routed: rules free, small tier on claude-haiku-5-5, frontier tier on 10x frontier | 0.000171 | 0.0037 | 116x cheaper |
+| Routed + semantic cache (hits cost nothing) | 0.000043 | 0.0009 | 464x cheaper |
 | Routed + cache, small tier on local Ollama ($0 per token) | 0.000000 | 0.0000 | no model cost |

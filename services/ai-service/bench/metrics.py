@@ -115,6 +115,23 @@ def baseline(pool: PropertyPool, req: dict, k: int = K) -> tuple[list[str], int]
     return [p["property_id"] for p in hits[:k]], len(hits)
 
 
+def constraint_count(req: dict) -> int:
+    """How many filters and required amenities a parsed request states (what failures() checks)."""
+    n = sum(1 for f in ("city", "guests", "min_rating") if req.get(f))
+    n += req.get("price_max") is not None
+    return n + len(req.get("amenities") or [])
+
+
+def filter_count_baseline(pool: PropertyPool, req: dict, k: int = K) -> list[str]:
+    """Spec 7.3.1 step 4: rank every stay by the count of matching filters and required
+    amenities, no model involved. A stay that misses one filter can still appear, below
+    the ones that meet more. Ties: rating, review count, then price, so the order is fixed."""
+    n = constraint_count(req)
+    order = sorted(pool.properties, key=lambda p: (-(n - len(failures(p, req))), p["rating"] is None, -(p["rating"] or 0),
+                                                   -p["review_count"], p["nightly_price"], p["property_id"]))
+    return [p["property_id"] for p in order[:k]]
+
+
 # ------------------------------------------------------------------- parser
 def parser_diff(parsed: dict, expected: dict) -> list[str]:
     """Fields where the parser's requirements differ from the answer key. An area
