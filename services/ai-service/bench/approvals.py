@@ -3,7 +3,7 @@ edited or rejected by a person in the app, with the reason. Also the feedback ev
 for spec 7.5.4.
 
     python -m bench.approvals assign                 # who enters which benchmark request
-    python -m bench.approvals export --name timothy  # after deciding them in the app
+    python -m bench.approvals export --name farzaan  # after deciding them in the app
     python -m bench.approvals report                 # everyone's exports together
 
 The decisions are made on the AI match page (approve / edit / reject, with a reason) and
@@ -26,7 +26,8 @@ from .compare import REPORTS
 from .run import HERE, now_iso
 
 FOLDER = HERE / "approvals"
-ASSIGN = {"timothy": ("R01", "R25"), "sharan": ("R26", "R50")}
+# Not the two labellers: the people deciding have not seen the labels or the answer key.
+ASSIGN = {"farzaan": ("R01", "R25"), "prajeet": ("R26", "R50")}
 MIN_DECISIONS = 30
 
 

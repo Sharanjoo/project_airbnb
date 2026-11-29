@@ -8,7 +8,7 @@ Log in as a guest, open AI match, enter the request exactly as below (copy the t
 
 Always write a short reason for an edit or a rejection; for an approval it is optional. Judge the recommendation, not the speed. Then run `python -m bench.approvals export --name <you>` and commit the file.
 
-## Timothy: R01–R25 (25 requests)
+## Farzaan: R01–R25 (25 requests)
 
 | Id | Enter |
 |---|---|
@@ -38,7 +38,7 @@ Always write a short reason for an edit or a rejection; for an approval it is op
 | R24 | text: "Monterey for 2 from 2027-06-18 to 2027-06-21 under $300 with parking" |
 | R25 | text: "Oakland for 3 guests, Feb 20 to Feb 22 2027, washer, budget $220" |
 
-## Sharan: R26–R50 (25 requests)
+## Prajeet: R26–R50 (25 requests)
 
 | Id | Enter |
 |---|---|

@@ -119,7 +119,7 @@
  "human_precision_at_3": 0.707,
  "run_id": "eval_det_1",
  "interim": false,
- "computed_at": "2026-11-29T19:52:54Z",
+ "computed_at": "2026-11-29T21:12:33Z",
  "adjudication": {
   "disagreeing_rows": 57,
   "settled": 0,

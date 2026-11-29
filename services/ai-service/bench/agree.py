@@ -184,7 +184,7 @@ def write_outputs(folder: Path, rep: dict, a: dict, b: dict, ids: list[str]):
     ad = rep["adjudication"]
     if ad["open"]:
         lines.append(f"Adjudication: {ad['settled']} of {ad['disagreeing_rows']} settled. Fill the *_agreed columns of "
-                     "disagreements.csv together (only where you differ), then run this again.")
+                     "disagreements.csv (only where the labellers differ), then run this again.")
     else:
         lines.append(f"Adjudication: all {ad['disagreeing_rows']} disagreeing rows settled (adjudicated.csv). After adjudication: "
                      f"top pick accepted {ad['top_pick_accepted']}, rows relevant {ad['rows_relevant']}. The agreement above is "

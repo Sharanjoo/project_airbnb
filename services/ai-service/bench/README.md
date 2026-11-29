@@ -200,14 +200,15 @@ This prints and saves `labels/<run>/agreement.md` and `agreement.json`:
 
 ### Adjudication
 
-`disagreements.csv` lists every row where the two people differ. Go through it **together**, after
-both sheets are finished. For each field where your two values differ, agree on one value and put
-it in that field's `_agreed` column (`relevance_agreed`, `suitability_agreed`,
-`filters_correct_agreed`, `fairness_concern_agreed`); leave the `_agreed` column empty where you
-already gave the same value. Add a short `discussion_note` when the reason is not obvious. Same
+`disagreements.csv` lists every row where the two labellers differ. Two people who did not label
+(Farzaan and Prajeet) settle it **together**, after both sheets are finished: they see both values
+and both notes, and the labellers don't steer them. For each field where the two values differ,
+agree on one value and put it in that field's `_agreed` column (`relevance_agreed`, `suitability_agreed`,
+`filters_correct_agreed`, `fairness_concern_agreed`); leave the `_agreed` column empty where the
+labellers already gave the same value. Add a short `discussion_note` when the reason is not obvious. Same
 scales as the sheet. Don't change the original sheets: the kappa is about the independent labels.
 
-Then run `python -m bench.agree --run eval_det_1` again. It keeps what you filled in, says how many
+Then run `python -m bench.agree --run eval_det_1` again. It keeps what was filled in, says how many
 rows are still open, and once none are, writes `adjudicated.csv` and the numbers after
 adjudication. The agreement before discussion is the human agreement ceiling.
 
@@ -223,7 +224,7 @@ reason. They are made in the app, so they are stored like any other guest's deci
 as feedback, and on `ai.approvals`), with the trace_id.
 
 ```bash
-python -m bench.approvals assign      # approvals/assignments.md: Timothy R01-R25, Sharan R26-R50
+python -m bench.approvals assign      # approvals/assignments.md: Farzaan R01-R25, Prajeet R26-R50
 ```
 
 1. Stack up on the latest code, client running (`npm run dev:client`), log in as a guest.
@@ -236,7 +237,7 @@ python -m bench.approvals assign      # approvals/assignments.md: Timothy R01-R2
 4. Export and commit:
 
 ```bash
-python -m bench.approvals export --name timothy --since 2026-11-29T00:00   # approvals/timothy.json
+python -m bench.approvals export --name farzaan --since 2026-11-29T00:00   # approvals/farzaan.json
 python -m bench.approvals report                                           # reports/approvals.md, after both exports
 ```
 

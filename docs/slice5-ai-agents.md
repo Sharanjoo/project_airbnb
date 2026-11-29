@@ -245,14 +245,14 @@ independently: relevance and suitability 0–2, filters_correct and fairness_con
 flagged 14 rows and Timothy 4, never the same row, so it is not a shared judgement and we do not
 use it as a result. Both would accept the top pick in 42 of 50 requests (0.84, recorded on
 matcher-v1); that is a labelling result, not the 7.3.2 approval rate below. **Adjudication:** 57
-rows differ in at least one field. The two labellers settle them together in
+rows differ in at least one field. Two teammates who did not label (Farzaan and Prajeet) settle them together in
 `disagreements.csv` (the `*_agreed` columns); `bench.agree` then writes `adjudicated.csv` and
 the numbers after adjudication. Status: not done yet. No label in this repo is generated.
 
 **Human-in-the-loop approval study (7.3.2).** In the app, on the AI match page, a person approves
 the recommendation as it is, edits it to another stay from the debate, or rejects it, with a
-reason; the decision is stored on the task and as feedback with the trace_id. Timothy enters
-R01–R25 and Sharan R26–R50 (`bench/approvals/assignments.md`), 50 decisions in all, then
+reason; the decision is stored on the task and as feedback with the trace_id. Farzaan enters
+R01–R25 and Prajeet R26–R50, who did not label and have not seen the answer key (`bench/approvals/assignments.md`), 50 decisions in all, then
 `python -m bench.approvals export --name <person>`; `python -m bench.approvals report` writes
 `bench/reports/approvals.md` (approved as-is / edited / rejected, reasons). Status: not done yet.
 
