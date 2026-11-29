@@ -221,8 +221,8 @@ reservations.price_breakdown
    "service_fee": 41.8, "taxes": 50.16, "nightly_price": 189, "total": 509.96}
 
 reservation_nights
-  prp_0001, 2027-05-26, res_087cd25d3ec442c49515eda4bd684db3
-  prp_0001, 2027-05-27, res_087cd25d3ec442c49515eda4bd684db3
+  prp_0001, 2027-06-03, res_2a5d66e5928f4b55abb10f1e58361511
+  prp_0001, 2027-06-04, res_2a5d66e5928f4b55abb10f1e58361511
 
 reservation_status_history
   from NULL to REQUESTED, actor svc:booking-worker, reason NULL
