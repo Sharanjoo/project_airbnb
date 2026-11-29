@@ -1,0 +1,5 @@
+label,users,recommendations_per_min,ready_in_steady_window,steady_window_s,ready_total,not_ready,submit_errors,e2e_p50_ms,e2e_p95_ms,parses,model_calls,cache_hits,rules_only,fallbacks
+B,100,30,120,240,151,0,0,126357,226185,156,149,0,0,7
+B+S,100,44.8,179,240,219,0,0,121104,178832,247,44,193,0,10
+B+S+K,100,106.4,425,240,475,19,0,42683,117456,578,45,509,0,24
+B+S+K+Other,100,131.6,526,240,649,111,0,34424,68974,813,5,63,729,16
