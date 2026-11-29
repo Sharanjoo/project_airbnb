@@ -172,6 +172,7 @@ of hard constraints. Definitions and commands are in `services/ai-service/bench/
 | recall@10 | 0.966 | 0.963 |
 | precision@3 | 0.815 | 0.815 |
 | mean rank of first relevant | 1.0 | 1.022 |
+| approval rate, 50 top picks (7.3.2, human labels) | 0.84 | not labelled |
 
 50/50 completed, 0 timeouts, 5/5 impossible requests said so. Median end-to-end 165 ms. The
 agents and the baseline agree on hard constraints (both use the parsed filters); they differ in
@@ -195,8 +196,14 @@ late to redo with the labellers' time, so it is reported here as a deviation.
 filters_correct and fairness_concern yes/no. `python -m bench.agree --run eval_det_1` then gives
 percent agreement, Cohen's kappa (and weighted kappa for the 0–2 scales), the disagreements to
 adjudicate, and the **approval rate over 50 recommendations** (both would accept the top pick),
-which `--record` puts on the config version next to precision@10. **Status: sheets sent, not
-filled in yet.** No label in this repo is generated.
+which `--record` puts on the config version next to precision@10. **Result:** both sheets are filled in (150 rows each, labelled independently).
+Approval rate **0.84** (both labellers would accept the top pick in 42 of 50 requests), recorded on
+matcher-v1. Agreement: relevance 89% (kappa 0.73, weighted 0.83), suitability 71% (kappa 0.49,
+weighted 0.71), filters_correct 94% (kappa 0.85). fairness_concern agrees on 88% of rows but its
+kappa is about 0 (-0.04): Sharan flagged 14 rows and Timothy 4, never the same row, so a
+fairness concern is not a shared judgement and we do not use it as a result. 57 rows differ in
+at least one field (`bench/labels/eval_det_1/disagreements.csv`). The labels judge the agents'
+top 3 only; the baseline was not labelled. No label in this repo is generated.
 
 **Qualitative cases** (`python -m bench.cases --run eval_det_1`, `bench/reports/cases_eval_det_1.md`).
 Found by rule, not picked by hand:
@@ -249,7 +256,8 @@ For a fresh benchmark number on demo day: `python -m bench.run --run eval_demo` 
   dates are checked once, by the Chair, against the property service.
 - precision@10 is capped by how few stays meet each request (mean 4.2), so 0.41 is close to
   the ceiling; recall@10 and precision@3 are the more telling numbers.
-- Human labels are not in yet, so approval rate and kappa are not reported.
+- The approval rate (0.84) covers the agents' picks only; the baseline was not labelled, so the
+  labels cannot say whether the agents beat it. The labellers never flagged the same fairness concern.
 - The frontier model tier is built but was not called (no API key); its cost is estimated.
 - LLM latency numbers come from one 8 GB laptop.
 - Ground truth deviates from spec 7.3.1: precision@10 and recall@10 use a constraint answer key
@@ -264,5 +272,5 @@ For a fresh benchmark number on demo day: `python -m bench.run --run eval_demo` 
 | v1 vs v2, LLM vs routing vs cache | `services/ai-service/bench/reports/*.md` |
 | Cases, fairness test | `bench/reports/cases_eval_det_1.md`, `bench/reports/fairness_eval_det_*.md` |
 | Demo transcripts | `bench/reports/demo_concurrent.json`, `demo_faults.json`, `demo_cache.json` |
-| Labelling sheets, then agreement | `bench/labels/eval_det_1/` |
+| Labelling sheets and agreement (approval rate, kappa) | `bench/labels/eval_det_1/` (`agreement.md`, `disagreements.csv`) |
 | Tests | `services/ai-service/tests/` (437 with MongoDB: `TEST_MONGO_URL=mongodb://localhost:27018 pytest -q`) |

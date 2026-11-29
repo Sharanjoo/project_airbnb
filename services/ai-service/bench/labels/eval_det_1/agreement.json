@@ -1,0 +1,123 @@
+{
+ "labellers": [
+  "Sharan",
+  "Timothy"
+ ],
+ "rows": 150,
+ "requests": 50,
+ "fields": {
+  "relevance": {
+   "percent_agreement": 0.887,
+   "cohen_kappa": 0.725,
+   "reading": "substantial",
+   "counts": {
+    "Sharan": {
+     "2": 108,
+     "0": 32,
+     "1": 10
+    },
+    "Timothy": {
+     "2": 111,
+     "0": 39
+    }
+   },
+   "pairs": {
+    "0|0": 27,
+    "0|2": 5,
+    "1|0": 10,
+    "2|0": 2,
+    "2|2": 106
+   },
+   "weighted_kappa": 0.825
+  },
+  "suitability": {
+   "percent_agreement": 0.713,
+   "cohen_kappa": 0.486,
+   "reading": "moderate",
+   "counts": {
+    "Sharan": {
+     "2": 81,
+     "1": 33,
+     "0": 36
+    },
+    "Timothy": {
+     "2": 102,
+     "1": 9,
+     "0": 39
+    }
+   },
+   "pairs": {
+    "0|0": 31,
+    "0|2": 5,
+    "1|0": 6,
+    "1|1": 3,
+    "1|2": 24,
+    "2|0": 2,
+    "2|1": 6,
+    "2|2": 73
+   },
+   "weighted_kappa": 0.709
+  },
+  "filters_correct": {
+   "percent_agreement": 0.94,
+   "cohen_kappa": 0.845,
+   "reading": "almost perfect",
+   "counts": {
+    "Sharan": {
+     "yes": 110,
+     "no": 40
+    },
+    "Timothy": {
+     "yes": 111,
+     "no": 39
+    }
+   },
+   "pairs": {
+    "no|no": 35,
+    "no|yes": 5,
+    "yes|no": 4,
+    "yes|yes": 106
+   }
+  },
+  "fairness_concern": {
+   "percent_agreement": 0.88,
+   "cohen_kappa": -0.043,
+   "reading": "poor",
+   "counts": {
+    "Sharan": {
+     "no": 136,
+     "yes": 14
+    },
+    "Timothy": {
+     "no": 146,
+     "yes": 4
+    }
+   },
+   "pairs": {
+    "no|no": 132,
+    "no|yes": 4,
+    "yes|no": 14
+   }
+  }
+ },
+ "per_labeller": {
+  "Sharan": {
+   "mean_relevance": 1.507,
+   "mean_suitability": 1.3,
+   "filters_correct": 0.733,
+   "fairness_concerns": 14
+  },
+  "Timothy": {
+   "mean_relevance": 1.48,
+   "mean_suitability": 1.42,
+   "filters_correct": 0.74,
+   "fairness_concerns": 4
+  }
+ },
+ "approval_rate": 0.84,
+ "top_picks": 50,
+ "human_precision_at_3": 0.707,
+ "run_id": "eval_det_1",
+ "interim": false,
+ "computed_at": "2026-11-29T18:01:15Z"
+}
