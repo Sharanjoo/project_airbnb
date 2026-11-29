@@ -36,6 +36,7 @@ Every test user, booking, event and AI task was deleted after the runs
 | 2. Booking end to end | API p95 6–14 ms; Kafka → worker → MySQL p95 5–13 ms; at 200 bookings/s nothing was lost and the backlog was gone 14 ms after the last request |
 | 4. Kafka scaling | 1 → 3 booking workers: 613 → 1,113 bookings/s (1.8×). Three consumer groups on one topic each got every event, and the booking worker kept its speed (573 → 565/s) |
 | 6. Failure recovery | Worker killed mid-backlog, and MySQL stopped for 8 s: 0 lost, 0 duplicated in both cases |
+| Rejected messages (§6.2) | 0 rejected in the load runs (all messages valid). With 20 bad messages injected under 200/s load: 80 dead-letter records (each rejected by all 4 consumer groups), 0 valid bookings lost |
 | 3. AI debate | Rule-based parser: verdict p50 43 ms (1 debate), 87 ms (3 at once). Local LLM parser: ~10 s per request alone, and 3 of 9 timed out with 3 at once |
 
 ## 1. Property search throughput and latency
@@ -279,6 +280,42 @@ records and commits its own offset on the DLQ topic, so each one is sent once).
 The single-booking walk-through for the live demo is `npm run demo:recovery`
 (Slice 3).
 
+### Rejected messages (spec §6.2)
+
+Every service validates the shared envelope before publishing (`EventBus.publish`
+refuses an invalid one) and every consumer validates again after reading; anything
+malformed or invalid goes to `<topic>.dlq` with the reason, not to the handler.
+
+**Across the load runs above, no message was rejected.** Every message came from the
+services through `EventBus.publish`, so every one was valid, and the runs show it: in
+experiments 2, 4 and the consumer-groups run, every accepted booking was written exactly
+once (0 missing), which could not happen if the booking worker had rejected any. The
+recovery runs measured the dead-letter topic directly: 0 records in the crash test and 6
+in the MySQL outage, and those 6 failed after their retries; they were not rejected for
+their content. (The earlier runs did not count the other consumer groups' dead-letter
+records separately; the measurement below does.)
+
+Because "0 rejected" alone proves nothing, `run-rejections.sh` repeats the 200/s booking
+load (30 s) and, while it runs, publishes 10 malformed messages (not JSON) and 10 invalid
+envelopes (a missing `event_id`, or a timestamp an hour in the future) straight to
+`booking.requested`, bypassing `EventBus.publish`. Four consumer groups read that topic and
+each validates on its own, so each bad message should be rejected four times:
+
+| Measured (2026-11-28) | Result |
+|---|---|
+| Valid bookings | 5,988 accepted, 5,988 written, 0 missing; pipeline p95 16 ms |
+| Bad messages injected | 20 (10 malformed, 10 invalid envelopes) |
+| Dead-letter records for them | **80** = 20 × 4 groups (40 "malformed JSON", 40 "invalid envelope: …") |
+| Per group | booking-worker-cg 20, messaging-cg 20, analytics-cg 20, notify-cg 20 |
+| Trace steps recorded as `rejected` | 60 (the analytics worker records none, by design) |
+
+So validation runs under load, in every consumer, without slowing or losing valid traffic.
+The same rules are covered by tests: `packages/common/test/envelope.test.js` (a missing
+`trace_id`, an unknown field, a non-UTC or future timestamp, an `event_type` that does not
+match the topic, a bad `entity`) and `packages/common/test/consumer.test.js` (malformed JSON
+and an invalid envelope go to the DLQ with their reason, without calling the handler).
+Results: `tests/load/results/rejected-messages-summary.csv`.
+
 ## 3. AI debate timings
 
 `ai-timings.js` submits a trip request through the gateway as a test guest,
@@ -341,7 +378,7 @@ cost of more database reads.
 | | |
 |---|---|
 | Test plans | `tests/load/search.jmx`, `tests/load/booking.jmx` |
-| Runners | `run-search.sh`, `run-indexing.sh`, `run-booking.sh`, `run-kafka-scaling.sh`, `run-consumer-groups.sh`, `run-recovery.sh`, `ai-timings.js` |
-| Checks | `booking-e2e.js`, `drain-measure.js`, `groups-measure.js`, `recovery-check.js`, `summarize.js` |
+| Runners | `run-search.sh`, `run-indexing.sh`, `run-booking.sh`, `run-kafka-scaling.sh`, `run-consumer-groups.sh`, `run-recovery.sh`, `run-rejections.sh`, `ai-timings.js` |
+| Checks | `booking-e2e.js`, `drain-measure.js`, `groups-measure.js`, `recovery-check.js`, `rejects.js`, `summarize.js` |
 | Charts | `tests/load/make-charts.js` → `docs/performance/*.svg` |
 | Results | `tests/load/results/`: each experiment's summary CSV and run info are committed (the numbers behind this report); raw JTL files stay local |
