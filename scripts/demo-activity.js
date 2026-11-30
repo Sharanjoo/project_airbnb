@@ -118,6 +118,7 @@ async function main() {
     await mongo.collection('ai_tasks').deleteMany({ user_id: { $in: GUESTS } });
     const ev = await mongo.collection('events').deleteMany(evFilter);
     await mongo.collection('traces').deleteMany({ trace_id: { $in: traceIds } }); // consumers' trace steps
+    await mongo.collection('notifications').deleteMany({ trace_id: { $in: traceIds } }); // the inbox entries those events made
     return { guests: g.affectedRows, reservations: resIds.length, events: ev.deletedCount, threads: threads.length, aiTasks: tasks.length, reviews: reviewIds.length };
   }
 

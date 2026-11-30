@@ -22,7 +22,7 @@ const { execSync } = require('child_process');
 const { randomUUID } = require('crypto');
 const path = require('path');
 const jwt = require('jsonwebtoken');
-const { getMysql } = require('@airbnb/common');
+const { getMysql, getMongo } = require('@airbnb/common');
 const { Kafka, logLevel } = require('kafkajs');
 
 const ROOT = path.join(__dirname, '..');
@@ -261,7 +261,7 @@ async function main() {
       `the booking worker rejected both bad messages exactly once each (malformed JSON, and an envelope missing idempotency_key)`);
     const afterBad = (await fetch(`${GATEWAY}/api/v1/booking/bookings/request`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, 'Idempotency-Key': randomUUID() },
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, 'Idempotency-Key': randomUUID(), 'X-Trace-Id': traceId },
       body: JSON.stringify({ ...stay, check_in: new Date(checkIn.getTime() + 10 * 86400000).toISOString().slice(0, 10), check_out: new Date(checkIn.getTime() + 12 * 86400000).toISOString().slice(0, 10) }),
     }).then((r) => r.json())).data?.reservation_id;
     check(await waitFor(async () => (await one('SELECT COUNT(*) n FROM reservations WHERE reservation_id = ?', [afterBad])) === 1, 30, 'the next booking'), 'the worker kept working: a booking after the bad messages was processed');
@@ -291,6 +291,7 @@ async function main() {
       await db.execute('DELETE FROM reservation_status_history WHERE reservation_id = ?', [reservationId]);
       await db.execute('DELETE FROM reservations WHERE reservation_id = ?', [reservationId]);
     }
+    if (!process.env.KEEP_DEMO_DATA) await (await getMongo()).collection('notifications').deleteMany({ trace_id: traceId }).catch(() => {});
     await producer.disconnect();
     await db.end();
   }

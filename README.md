@@ -15,6 +15,7 @@ for every endpoint and event in this repo.
 
 - Architecture diagram (client, services, Kafka topics, databases, workers, AI agents): [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - Database schema diagrams, indexes and sample records: [docs/SCHEMA.md](docs/SCHEMA.md)
+- Everyday features (notification centre, reviews both ways, date changes, blocking a guest, saved stays, account, forgot password): [docs/everyday-features.md](docs/everyday-features.md)
 - Performance report (spec §9, Deliverable D): [docs/performance-report.md](docs/performance-report.md)
 - Who built what, with commits and reviews (spec §12): [docs/CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md)
 - Demo order, commands and what to point at: [docs/demo-run-sheet.md](docs/demo-run-sheet.md)
@@ -165,6 +166,7 @@ npm run demo:booking                         # 13.1 demo: ten guests race for th
 npm run demo:recovery                        # 13.2 demo: worker stopped and restarted, no lost or duplicate booking
 npm run demo:cache                           # 13.9 demo: MISS, HIT, price change, fresh MISS
 npm run demo:realtime                        # 13.4 demo: live 'dates no longer available' push and its latency
+npm run demo:extras                          # notifications, reviews both ways, blocking, saved stays, password change and reset, changing booking dates
 npm run demo:activity                        # real activity for the dashboards (-- --cleanup removes it)
 ```
 

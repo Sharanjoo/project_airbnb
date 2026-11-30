@@ -8,6 +8,9 @@
 const jwt = require('jsonwebtoken');
 const mysql = require('mysql2/promise');
 
+// Read the project's .env (JWT_SECRET and the database settings) when the variables are not already set.
+try { process.loadEnvFile(require('path').join(__dirname, '..', '.env')); } catch { /* .env is optional when the variables are set */ }
+
 const BASE = process.env.PROPERTY_URL || 'http://localhost:8002';
 const SECRET = process.env.JWT_SECRET || 'change-me-dev-secret';
 const CITY = process.argv[2] || 'San Jose';
@@ -47,7 +50,9 @@ async function main() {
   await db.end();
 
   const token = jwt.sign({ sub: row.host_id, role: 'host' }, SECRET);
-  const newPrice = Math.max(10, Math.round(target.nightly_price) - 7);
+  // Move the price by $7, down when there is room and up when it is already low, so every run changes it.
+  const oldPrice = Math.round(target.nightly_price);
+  const newPrice = oldPrice > 17 ? oldPrice - 7 : oldPrice + 7;
   const u = await post('/properties/update', { property_id: target.property_id, version: row.version, nightly_price: newPrice },
     { 'X-User-Id': row.host_id, 'X-User-Role': 'host', Authorization: `Bearer ${token}` });
   console.log(`3. host sets ${target.property_id} to $${newPrice}`.padEnd(34)
@@ -58,6 +63,11 @@ async function main() {
   console.log(after && after.nightly_price === newPrice
     ? `   OK: new price $${newPrice} served, stale $${target.nightly_price} not returned.`
     : '   UNEXPECTED: price did not change. Check the property worker and Redis.');
+
+  // Put the price back, so running the demo again and again does not wear the listing's price down.
+  const back = await post('/properties/update', { property_id: target.property_id, version: u.json.data.version, nightly_price: oldPrice },
+    { 'X-User-Id': row.host_id, 'X-User-Role': 'host', Authorization: `Bearer ${token}` });
+  console.log(`   price put back to $${oldPrice} (HTTP ${back.status}), so the demo can be run again.`);
 }
 
 main().catch((err) => {

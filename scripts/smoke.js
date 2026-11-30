@@ -7,6 +7,9 @@ const { randomUUID } = require('crypto');
 const jwt = require('jsonwebtoken');
 const mysql = require('mysql2/promise');
 
+// Read the project's .env (JWT_SECRET and the database settings) when the variables are not already set.
+try { process.loadEnvFile(require('path').join(__dirname, '..', '.env')); } catch { /* .env is optional when the variables are set */ }
+
 const GATEWAY = process.env.GATEWAY_URL || 'http://localhost:8080';
 const JWT_SECRET = process.env.JWT_SECRET || 'change-me-dev-secret';
 const HEALTH = {

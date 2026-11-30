@@ -51,6 +51,7 @@ If a smoke check fails, stop and fix it before the demo: every later step depend
 | 15 | 13.10 agent timeout | Kavan | `npm run smoke:ai -- --timeout` (about 20 s) | The risk agent is stopped; an `agent.timeout` frame after 20 s; the debate still finishes with the other agents and says so |
 | 16 | 13.12 live change request readiness | Farzaan | to confirm | to confirm |
 | 17 | Performance (Deliverable D) | Timothy | [performance-report.md](performance-report.md) | Search throughput curve, booking pipeline latency, Kafka scaling, cache and index gains, recovery numbers, the bottlenecks |
+| 18 | Everyday features | Prajeet | `npm run demo:extras`, then the bell, Saved, Reviews and Account pages in the browser | A review makes the host's bell light up with "New 5-star review"; the host replies and the guest is told; the host reviews the guest back; a confirmed stay is moved to new dates with the host's approval and the nights swap in one transaction; a reset link works once; a blocked guest is refused on both booking and messaging; details in [everyday-features.md](everyday-features.md) |
 
 ## Integration areas each person explains
 
