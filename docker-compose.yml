@@ -4,6 +4,11 @@
 #
 # Host ports: Kafka 9094, MySQL 3307, MongoDB 27018, Redis 6379, Kafka UI 8090,
 # gateway 8080, services 8001-8009, client 5173 (run with npm run dev:client).
+#
+# Every port is published on 127.0.0.1 only, so other machines on the network cannot reach the
+# databases (MongoDB and Redis have no password here) or the services behind the gateway (they
+# trust the user headers the gateway sets). To show the app from another machine on purpose,
+# change only the gateway and notification gateway lines to "8080:8080" and "8009:8009".
 
 x-node-env: &node-env
   NODE_ENV: development
@@ -32,7 +37,7 @@ services:
   # ------------------------------------------------------------------ infra
   kafka:
     image: apache/kafka:3.8.1
-    ports: ["9094:9094"]
+    ports: ["127.0.0.1:9094:9094"]
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
@@ -61,7 +66,7 @@ services:
 
   kafka-ui:
     image: provectuslabs/kafka-ui:v0.7.2
-    ports: ["8090:8080"]
+    ports: ["127.0.0.1:8090:8080"]
     depends_on: [kafka]
     environment:
       KAFKA_CLUSTERS_0_NAME: local
@@ -69,7 +74,7 @@ services:
 
   mysql:
     image: mysql:8.4
-    ports: ["3307:3306"]
+    ports: ["127.0.0.1:3307:3306"]
     environment:
       MYSQL_ROOT_PASSWORD: root
       MYSQL_DATABASE: airbnb
@@ -85,7 +90,7 @@ services:
 
   mongo:
     image: mongo:7.0
-    ports: ["27018:27017"]
+    ports: ["127.0.0.1:27018:27017"]
     volumes:
       - mongo-data:/data/db
       - ./infra/mongo/init:/docker-entrypoint-initdb.d:ro
@@ -96,7 +101,7 @@ services:
 
   redis:
     image: redis:7.4-alpine
-    ports: ["6379:6379"]
+    ports: ["127.0.0.1:6379:6379"]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -105,7 +110,7 @@ services:
   # ------------------------------------------------------------------ services
   gateway:
     build: { context: ., dockerfile: services/gateway/Dockerfile }
-    ports: ["8080:8080"]
+    ports: ["127.0.0.1:8080:8080"]
     environment:
       <<: *node-env
       USER_SERVICE_URL: http://user-service:8001
@@ -115,12 +120,13 @@ services:
       REVIEW_SERVICE_URL: http://review-service:8005
       ANALYTICS_SERVICE_URL: http://analytics-service:8006
       AI_SERVICE_URL: http://ai-service:8007
+      NOTIFICATION_SERVICE_URL: http://notification-gateway:8009
     # reads guests/hosts.is_deleted (MySQL) and auth:revoked:* (Redis) to refuse deleted accounts' tokens
     depends_on: *depends-infra
 
   user-service:
     build: { context: ., dockerfile: services/user-service/Dockerfile }
-    ports: ["8001:8001"]
+    ports: ["127.0.0.1:8001:8001"]
     environment: *node-env
     depends_on: *depends-infra
 
@@ -132,7 +138,7 @@ services:
 
   property-service:
     build: { context: ., dockerfile: services/property-service/Dockerfile }
-    ports: ["8002:8002"]
+    ports: ["127.0.0.1:8002:8002"]
     environment: *node-env
     depends_on: *depends-infra
 
@@ -144,7 +150,7 @@ services:
 
   booking-service:
     build: { context: ., dockerfile: services/booking-service/Dockerfile }
-    ports: ["8003:8003"]
+    ports: ["127.0.0.1:8003:8003"]
     environment: *node-env
     depends_on: *depends-infra
 
@@ -157,7 +163,7 @@ services:
 
   messaging-service:
     build: { context: ., dockerfile: services/messaging-service/Dockerfile }
-    ports: ["8004:8004"]
+    ports: ["127.0.0.1:8004:8004"]
     environment: *node-env
     depends_on: *depends-infra
 
@@ -169,13 +175,13 @@ services:
 
   review-service:
     build: { context: ., dockerfile: services/review-service/Dockerfile }
-    ports: ["8005:8005"]
+    ports: ["127.0.0.1:8005:8005"]
     environment: *node-env
     depends_on: *depends-infra
 
   analytics-service:
     build: { context: ., dockerfile: services/analytics-service/Dockerfile }
-    ports: ["8006:8006"]
+    ports: ["127.0.0.1:8006:8006"]
     environment: *node-env
     depends_on: *depends-infra
 
@@ -187,14 +193,14 @@ services:
 
   notification-gateway:
     build: { context: ., dockerfile: services/notification-gateway/Dockerfile }
-    ports: ["8009:8009"]
+    ports: ["127.0.0.1:8009:8009"]
     environment: *node-env
     depends_on: *depends-infra
 
   # ------------------------------------------------------------------ AI (FastAPI + agents)
   ai-service:
     build: { context: ., dockerfile: services/ai-service/Dockerfile }
-    ports: ["8007:8007"]
+    ports: ["127.0.0.1:8007:8007"]
     environment: &ai-env
       JWT_SECRET: ${JWT_SECRET:-change-me-dev-secret} # the stream checks the token itself
       KAFKA_BROKERS: kafka:9092
