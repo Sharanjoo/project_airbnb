@@ -54,7 +54,8 @@ function fakeCache() {
 
 async function start(deps) {
   const app = createApp({ name: 'property-test', logger });
-  app.use(buildRouter(deps));
+  // no photos in these tests; a stand-in keeps them off the real database
+  app.use(buildRouter({ photos: { list: async () => [], covers: async () => new Map() }, ...deps }));
   app.finalize();
   const server = app.listen(0);
   return { server, base: `http://127.0.0.1:${server.address().port}` };
