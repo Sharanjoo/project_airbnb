@@ -16,6 +16,7 @@ test('a full debate ends with opinions, answers, votes and the verdict', () => {
     { type: 'verdict', task_id: 't', trace_id: 'r', recommended: { property_id: 'a' }, payload: {}, disagreement_score: 0.5 },
     { type: 'status', status: 'AWAITING_APPROVAL' }]);
   assert.equal(s.agents.risk.opinion.confidence, 0.8);
+  assert.equal(s.agents.risk.vote.source, 'formula'); // frames from before the LLM debate have no source
   assert.equal(s.agents.risk.responses[0].answer, 'x');
   assert.deepEqual(agentState(s, 'risk'), { tone: 'good', text: 'Voted: keep' });
   assert.equal(s.result.recommended.property_id, 'a');

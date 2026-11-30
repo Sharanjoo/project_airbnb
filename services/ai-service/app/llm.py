@@ -47,14 +47,15 @@ def _usage(model: str, prompt_tokens, completion_tokens) -> dict:
 class OllamaProvider:
     name = "ollama"
 
-    def __init__(self, model: str | None = None):
+    def __init__(self, model: str | None = None, timeout_s: float | None = None):
         self.model = model or config.LLM_MODEL
+        self.timeout_s = timeout_s or config.LLM_TIMEOUT_S
 
     async def complete(self, system: str, user: str, schema: dict) -> tuple[dict, dict]:
         body = {"model": self.model, "stream": False, "format": schema, "options": {"temperature": 0, "seed": 42},
                 "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
         try:
-            async with httpx.AsyncClient(timeout=config.LLM_TIMEOUT_S) as client:
+            async with httpx.AsyncClient(timeout=self.timeout_s) as client:
                 r = await client.post(f"{config.LLM_BASE_URL.rstrip('/')}/api/chat", json=body)
                 r.raise_for_status()
                 reply = r.json()
@@ -150,6 +151,19 @@ def get_frontier():
         return PROVIDERS[name](config.LLM_FRONTIER_MODEL)
     except Exception:  # noqa: BLE001 - missing package or credentials: run without this tier
         return None
+
+
+def get_debater():
+    """The model that writes the debate (LLM_DEBATE=on), or None for the formula debate.
+    Ollama by default; anthropic only when it is named and has credentials."""
+    if not config.LLM_DEBATE:
+        return None
+    name = config.LLM_DEBATE_PROVIDER
+    if name not in PROVIDERS:
+        raise ValueError(f"unknown LLM_DEBATE_PROVIDER {name!r}, use one of {sorted(PROVIDERS)}")
+    if name == "ollama":
+        return OllamaProvider(config.LLM_DEBATE_MODEL, config.LLM_DEBATE_TIMEOUT_S)
+    return PROVIDERS[name](config.LLM_DEBATE_MODEL)
 
 
 async def complete(provider, system: str, user: str, schema: dict) -> tuple[dict, dict]:

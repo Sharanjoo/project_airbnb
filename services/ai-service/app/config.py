@@ -15,12 +15,20 @@ STREAM_POLL_S = float(os.getenv("STREAM_POLL_S", "0.25"))
 # Below the gateway's 3 s proxy timeout, so a Kafka outage returns 503 from here
 PUBLISH_TIMEOUT_S = float(os.getenv("PUBLISH_TIMEOUT_S", "2"))
 
-# Debate deadlines (API doc §11)
-ROUND0_DEADLINE_S = float(os.getenv("ROUND0_DEADLINE_S", "20"))
-ROUND2_DEADLINE_S = float(os.getenv("ROUND2_DEADLINE_S", "15"))
+# LLM-written debate (agents/llm_debate.py): round-2 answers and votes, the Fairness
+# Auditor's objection and the explanation. Off = the formula debate, fully deterministic.
+LLM_DEBATE = os.getenv("LLM_DEBATE", "off").strip().lower() == "on"
+LLM_DEBATE_PROVIDER = os.getenv("LLM_DEBATE_PROVIDER", "ollama").strip().lower()
+LLM_DEBATE_MODEL = os.getenv("LLM_DEBATE_MODEL", os.getenv("LLM_MODEL", "llama3.2:3b"))
+LLM_DEBATE_TIMEOUT_S = float(os.getenv("LLM_DEBATE_TIMEOUT_S", "120"))  # one call; on timeout the agent uses the formula
+
+# Debate deadlines (API doc §11). A local model answers the three agents one after the
+# other, so the LLM debate needs longer rounds.
+ROUND0_DEADLINE_S = float(os.getenv("ROUND0_DEADLINE_S", "60" if LLM_DEBATE else "20"))
+ROUND2_DEADLINE_S = float(os.getenv("ROUND2_DEADLINE_S", "300" if LLM_DEBATE else "15"))
 PARSE_DEADLINE_S = float(os.getenv("PARSE_DEADLINE_S", "30"))
 # Last resort: a task still open after this long is closed, whatever went wrong.
-TASK_DEADLINE_S = float(os.getenv("TASK_DEADLINE_S", "120"))
+TASK_DEADLINE_S = float(os.getenv("TASK_DEADLINE_S", "480" if LLM_DEBATE else "120"))
 SWEEP_INTERVAL_S = float(os.getenv("SWEEP_INTERVAL_S", "0.5"))
 # Plan step 6. Empty = skip the check and say so in limitations.
 PROPERTY_SERVICE_URL = os.getenv("PROPERTY_SERVICE_URL", "")

@@ -6,13 +6,14 @@ import re
 import time
 
 from app import config
-from app.llm import get_frontier, get_provider
+from app.llm import get_debater, get_frontier, get_provider
 from app.pool import load_pool
 
 from .base import BaseAgent, PermanentError
 from .chair import ChairAgent
 from .debate import answer_and_vote, weights_of
 from .harness import check_opinion
+from .llm_debate import llm_answer_and_vote, llm_concern
 from .parsing import ParseError, parse_request
 from .semantic_cache import make_cache
 from .scoring import RANKERS, checks
@@ -82,14 +83,27 @@ class AnalysisAgent(BaseAgent):
     so it can never read another agent's first opinion."""
     subscribe = ["ai.requests", "debate.round.1"]
 
-    def __init__(self, store=None, producer=None, *, pool=None):
+    def __init__(self, store=None, producer=None, *, pool=None, debater=None):
         super().__init__(store, producer)
         self.pool = pool or load_pool()
+        # LLM_DEBATE=on: a model writes this agent's round-2 answers and vote (and the
+        # Auditor's objection). None = the formula debate.
+        self.debater = debater if debater is not None else get_debater()
 
     def opinion(self, requirements: dict, task: dict | None = None) -> dict:
         """The round-0 payload, without the reflection. The weights are the ones the
         task's config version had when the task was created."""
         return {"round": 0, **RANKERS[self.name](requirements, self.pool, weights_of(task))}
+
+    async def draft(self, requirements: dict, task: dict | None) -> dict:
+        """opinion(), plus the Auditor's first objection in the model's words when the
+        LLM debate is on. The ranking and the concern's evidence stay the rule's."""
+        payload = self.opinion(requirements, task)
+        if self.debater and self.name == "fairness" and payload.get("concerns"):
+            first, engine = await llm_concern(self.debater, payload["concerns"][0], requirements, self.pool)
+            payload["concerns"] = [first, *payload["concerns"][1:]]
+            payload["concern_engine"] = engine
+        return payload
 
     def reflect(self, env: dict, draft: dict) -> dict:
         """One self-check and at most one revision (API doc §11): drop the ranked
@@ -124,7 +138,7 @@ class AnalysisAgent(BaseAgent):
             if not task:
                 return
             started = time.perf_counter()
-            payload = self.reflect(env, self.opinion(requirements, task))
+            payload = self.reflect(env, await self.draft(requirements, task))
             payload["latency_ms"] = round((time.perf_counter() - started) * 1000, 2)
             await self.publish("debate.round.0", trace_id=env["trace_id"], task_id=task["task_id"], payload=payload,
                                idem=f"{task['task_id']}:{self.name}:round0")
@@ -144,7 +158,7 @@ class AnalysisAgent(BaseAgent):
                 return
             log.info("%s retrying round %s for %s: %s", self.name, retry.get("round"), env["trace_id"], retry.get("reason"))
         if retry and retry.get("round") == 0:
-            payload = self.reflect(env, self.opinion(task["parsed_request"]["requirements"], task))
+            payload = self.reflect(env, await self.draft(task["parsed_request"]["requirements"], task))
             await self.publish("debate.round.0", trace_id=env["trace_id"], task_id=task["task_id"], payload=payload,
                                idem=f"{task['task_id']}:{self.name}:round0:retry")
             return
@@ -153,7 +167,11 @@ class AnalysisAgent(BaseAgent):
         if self.name not in round1["voters"]:
             return
         started = time.perf_counter()
-        payload = answer_and_vote(self.name, round1, task["parsed_request"]["requirements"], self.pool, weights_of(task))
+        req, weights = task["parsed_request"]["requirements"], weights_of(task)
+        if self.debater:
+            payload = await llm_answer_and_vote(self.debater, self.name, round1, req, self.pool, weights)
+        else:
+            payload = answer_and_vote(self.name, round1, req, self.pool, weights)
         payload["latency_ms"] = round((time.perf_counter() - started) * 1000, 2)
         await self.publish("debate.round.2", trace_id=env["trace_id"], task_id=task["task_id"], payload=payload,
                            idem=f"{task['task_id']}:{self.name}:round2{':retry' if retry else ''}")

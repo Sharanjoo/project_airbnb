@@ -11,6 +11,7 @@ from weakref import WeakValueDictionary
 
 from app import config
 from app.availability import is_available
+from app.llm import get_debater
 from app.envelope import utc_now_iso
 from app.pool import load_pool
 from app.store import ANALYSIS_AGENTS, OPEN_STATUSES
@@ -19,6 +20,7 @@ from .base import BaseAgent, PermanentError
 from .debate import (MIN_AGENTS, advance_plan, build_result, build_round1, combined_ranking, count_votes, decide, known_refs, weights_of,
                      make_plan, scores_by_property, skip_step, top3)
 from .harness import check_opinion, check_vote
+from .llm_debate import llm_explain
 
 log = logging.getLogger("agents")
 
@@ -45,10 +47,13 @@ class ChairAgent(BaseAgent):
     group = "chair-cg"
     subscribe = ["ai.requests", "debate.round.0", "debate.round.2"]
 
-    def __init__(self, store=None, producer=None, *, pool=None, availability=is_available):
+    def __init__(self, store=None, producer=None, *, pool=None, availability=is_available, explainer=None):
         super().__init__(store, producer)
         self.pool = pool or load_pool()
         self.availability = availability
+        # LLM_DEBATE=on: the explanation is written by the model (checked against the
+        # result's facts); otherwise, or if the check fails, the template's text.
+        self.explainer = explainer if explainer is not None else get_debater()
         self.locks: WeakValueDictionary[str, asyncio.Lock] = WeakValueDictionary()
 
     def lock(self, trace_id: str) -> asyncio.Lock:
@@ -128,7 +133,8 @@ class ChairAgent(BaseAgent):
                                                                     "responses": payload["responses"]})
             vote = payload["vote"]
             await self.store.add_frame(tid, f"vote:{agent}", {"type": "vote.cast", "agent": agent, "vote": vote["choice"],
-                                                              "property_id": vote.get("property_id"), "reason": vote["reason"]})
+                                                              "property_id": vote.get("property_id"), "reason": vote["reason"],
+                                                              "source": vote.get("source", "formula")})
 
     async def _announced(self, task_id, rnd) -> set[str]:
         task = await self.store.get(task_id)
@@ -280,7 +286,10 @@ class ChairAgent(BaseAgent):
         chosen, unavailable, availability = await self.pick_available(task, decision["property_id"], opinions, limitations)
         if chosen is None:
             return None
-        return build_result(task, opinions, votes, decision, counts, ballots, limitations, chosen, unavailable, availability, self.pool, utc_now_iso())
+        result = build_result(task, opinions, votes, decision, counts, ballots, limitations, chosen, unavailable, availability, self.pool, utc_now_iso())
+        if self.explainer:
+            result["explanation"], result["explanation_engine"] = await llm_explain(self.explainer, result, self.pool)
+        return result
 
     async def pick_available(self, task, winner, opinions, limitations) -> tuple[str | None, list[str], str]:
         """Plan step 6. The first of the winner and the next best four that is not

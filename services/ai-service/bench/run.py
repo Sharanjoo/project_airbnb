@@ -32,9 +32,10 @@ from . import metrics
 
 HERE = Path(__file__).resolve().parent
 RESULTS = HERE / "results"
-TASK_LIMIT_S = 150  # above the service's own TASK_DEADLINE_S (120 s)
+TASK_LIMIT_S = 540  # above the service's own TASK_DEADLINE_S (120 s, 480 s with LLM_DEBATE=on)
 KEEP = ("config_version", "recommended", "ranked", "parsed_request", "disagreement_score", "decision", "limitations",
-        "availability", "eligible_count", "timings_ms", "confidence", "opinions", "dissent", "rejected_alternative", "risks", "challenges", "vote_details")
+        "availability", "eligible_count", "timings_ms", "confidence", "opinions", "dissent", "rejected_alternative", "risks", "challenges", "vote_details",
+        "debate_engine", "explanation", "explanation_engine")
 
 
 def now_iso() -> str:

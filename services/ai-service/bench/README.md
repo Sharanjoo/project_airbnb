@@ -16,6 +16,7 @@ This folder holds the fixed AI benchmark from TEAM.md: 50 requests against the 2
 | `demo.py` | Live demos: three concurrent debates, an invalid reply plus a delayed agent, the semantic cache |
 | `table731.py` | The spec 7.3.1 table: filter-count baseline, Matching alone, debate without and with the Auditor, human ceiling |
 | `reflection.py` | Does reflection help (spec 7.5.3): clean drafts and injected faults, with and without it |
+| `llm_eval.py` | The debate with a local model writing the votes, answers, Auditor objection and explanation, against the formula debate |
 | `approvals.py` | The 7.3.2 approval study: who enters what, export of the decisions made in the app, report |
 | `approvals/` | Assignments and each person's exported decisions (committed: real people's decisions) |
 | `results/` | Run output, JSON and CSV per request (committed: the evidence for the report) |
@@ -140,7 +141,15 @@ python -m bench.demo concurrent               # 13.11
 python -m bench.demo faults                   # invalid reply + delayed agent (pauses two containers, unpauses after)
 python -m bench.table731 --run eval_det_1     # reports/table731_eval_det_1.md, the spec 7.3.1 table
 python -m bench.reflection --run eval_det_1   # reports/reflection_eval_det_1.md
+python -m bench.llm_eval --run eval_det_1     # reports/llm_debate_eval_det_1.md; needs Ollama + llama3.2:3b, about an hour on 8 GB
 ```
+
+`bench.llm_eval` does not need the stack: it replays each debate with the run's parsed requests,
+once with the formula votes and once with the model (`agents/llm_debate.py`), and saves every reply
+in `results/llm_<run>_<model>.json` after each request, so you can stop it and run it again to
+continue. On an 8 GB laptop stop Docker first (`docker compose stop`); with the stack and the model
+both running the machine swaps and each call takes minutes. Once it has run, `bench.table731`
+adds its row to the 7.3.1 table.
 
 The 7.3.1 table replays rows 2 and 3 with the agents' own functions, and checks the replay against
 the live run (row 4). Its "labellers' favourite" column uses the labels (after adjudication where

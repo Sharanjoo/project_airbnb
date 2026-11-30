@@ -296,7 +296,12 @@ def build_result(task: dict, opinions: dict[str, dict], votes: dict[str, dict], 
         "availability": availability, "explanation": "", "human_decision": None,
         "parsed_request": req, "disagreement_score": round1["disagreement_score"], "challenges": round1["challenges"],
         "opinions": [{"agent": a, "top3": top3(o), "confidence": o["confidence"]} for a, o in opinions.items()],
-        "vote_details": [{"agent": a, "choice": v["choice"], "chosen": v.get("property_id"), "reason": v["reason"]} for a, v in votes.items()],
+        "vote_details": [{"agent": a, "choice": v["choice"], "chosen": v.get("property_id"), "reason": v["reason"],
+                          "source": v.get("source", "formula")} for a, v in votes.items()],
+        # Who wrote the votes: "formula" (answer_and_vote), "llm" (agents/llm_debate.py) or "mixed"
+        # when some agents fell back. The decision rule is code either way.
+        "debate_engine": "llm" if votes and all(v.get("source") == "llm" for v in votes.values())
+        else "mixed" if any(v.get("source") == "llm" for v in votes.values()) else "formula",
         "eligible_count": sum(not failures(q, req) for q in pool.properties),
         "timings_ms": {"total": elapsed_ms(task["created_at"], now), "parse": elapsed_ms(task["created_at"], t.get("round0_started")),
                        "round0": elapsed_ms(t.get("round0_started"), t.get("round0_closed")),

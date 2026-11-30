@@ -80,7 +80,7 @@ function AgentCard({ name, debate }) {
         </>
       )}
       {a.rejected.map((r) => <p key={r.reason + r.round} className="error ai-small">Message rejected (round {r.round}): {r.reason}</p>)}
-      {a.vote && <p className="ai-small"><b>Vote: {a.vote.choice}{a.vote.property_id ? ', ' : ''}</b>{a.vote.property_id && title(a.vote.property_id)}. <WithNames text={a.vote.reason} /></p>}
+      {a.vote && <p className="ai-small"><b>Vote: {a.vote.choice}{a.vote.property_id ? ', ' : ''}</b>{a.vote.property_id && title(a.vote.property_id)}. <WithNames text={a.vote.reason} /> <span className="muted">({a.vote.source === 'llm' ? 'written by the model' : 'rule-based'})</span></p>}
     </article>
   );
 }

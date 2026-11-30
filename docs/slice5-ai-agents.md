@@ -35,7 +35,7 @@ flowchart LR
 | 2 | Parser | Text and filters to requirements. Rules first; an LLM only fills gaps and must quote the guest's words |
 | 3 | Round 0 | Matching, Risk and Fairness each rank the 200-stay pool **alone** (none of them reads `debate.round.0`) |
 | 4 | Round 1 | Chair measures disagreement (1 − Jaccard of top 3s) and sends challenges; the Auditor always gets one |
-| 5 | Round 2 | Each agent answers and votes keep/switch, citing evidence (`property:prp_…`) or the vote is an abstention |
+| 5 | Round 2 | Each agent answers and votes keep/switch, citing evidence (`property:prp_…`) or the vote is an abstention. With `LLM_DEBATE=on` a local model writes the answers and the vote (section 4) |
 | 6 | Decide | Majority, else the tie-break rules (hard constraint, High risk vs price under 15%, fairness objection, matching score) |
 | 7 | Check | Chair asks the property service if the winner is free for the dates; if not, the next best free stay |
 | 8 | Human | The result waits in AWAITING_APPROVAL. Approve, edit or reject; nothing is booked by the AI |
@@ -179,6 +179,94 @@ Machine note: these LLM runs were on an 8 GB laptop with the non-AI containers s
 calls were slow (9–30 s) and a few timed out and fell back to rules. A bigger machine will show
 lower LLM latency; the hit and routing numbers do not depend on it.
 
+### LLM-written debate (`LLM_DEBATE=on`)
+
+With the defaults, round 2 is a formula: half the agent's own score, half the others', minus a
+risk penalty, and the "answer" to a challenge is the agent's reasons pasted back. That is
+reproducible, but it is not much of a debate. With `LLM_DEBATE=on` (`agents/llm_debate.py`)
+a local model (`llama3.2:3b` on Ollama, free, no key) writes three things:
+
+- each agent's **answers to its challenges and its vote** (keep, switch or abstain), in that
+  agent's role: Matching argues fit, Risk argues safety, the Auditor is the skeptic;
+- the **Auditor's first objection**, in its own words (the rule still finds the concern and its
+  evidence; only the wording changes);
+- the **explanation** for the guest.
+
+What stays code, so measured evidence and generated text are kept apart (13.6): the round-0
+rankings and scores, the challenges, the vote count, the decision rule and the availability
+check. The model sees only the facts of the options (price, rating, reviews, what each misses,
+risk level, every agent's score) and must reply in a fixed JSON shape with one answer per
+challenge and a vote for one of the options. Every reply is checked before it is published:
+
+- every number must appear in the facts (or be the gap between two prices), and it can only
+  name stays it was shown;
+- it may not vote for a stay that misses a requirement while another option meets them all,
+  and its reason may not say a stay "meets every requirement" when the facts list a miss;
+- the explanation may not say the agents agreed unless the decision was a consensus.
+
+A failed reply gets one revision with the problems named (the same one-check, one-revision
+limit as reflection); if that fails, or the model is down or slow, the agent falls back to the
+formula vote and the vote says so (`vote.source`, shown on the AI page as "written by the
+model" or "rule-based"). A failed explanation keeps the template. Rounds get longer deadlines
+(round 2: 300 s, 120 s per model call) because one local model answers the three agents one after
+another; on an 8 GB laptop with the stack running a live LLM debate takes 2–4 minutes. The
+prompt version (`debate-llm-v2`) is stored with every vote and explanation.
+
+Results (`python -m bench.llm_eval --run eval_det_1`, `bench/reports/llm_debate_eval_det_1.md`).
+The same 50 debates replayed with the run's parsed requests, once with formula votes and once
+with the model; the stack is not needed, so Docker can be stopped on an 8 GB laptop.
+
+| | Formula votes | Votes written by llama3.2:3b |
+|---|---|---|
+| precision@10 / recall@10 | 0.411 / 0.966 | 0.411 / 0.966 |
+| top pick meets every requirement (45 requests) | 45/45 | 45/45 |
+| labellers' favourite, mean rank | 1.13 | 1.27 |
+| decision: consensus / majority / forced | 24 / 21 / 5 | 12 / 27 / 11 |
+| votes keep / switch / abstain | 135 / 15 / 0 | 120 / 9 / 3 (model) + 18 formula fallbacks |
+| time for round 2, one agent (median) | under 1 ms | 14 s |
+
+- The model wrote 132 of 150 votes (88%); 18 fell back (13 failed the check twice, 5 model
+  errors or timeouts). 7 were fixed on the revision.
+- It changed 4 of 50 recommendations (R27, R32, R33, R41). By the labels, 3 are ties (both
+  labellers scored the two stays the same) and 1 is slightly worse (R41, an impossible request,
+  labels 1,0 against 0,0). So it argues more (twice as many debates end without consensus), but
+  it does not pick better stays. The labellers' favourite column drops from 1.13 to 1.27 only
+  because ties are broken by the formula debate's order.
+- Live, through the whole stack (`bench/results/eval_llm_debate_live_1.json`, R16, R27, R43,
+  `LLM_DEBATE=on`): all three finished and waited for approval, in 79–139 s. Only 3 of 9 votes
+  were written by the model; 5 fell back after a model timeout (the three agents ask the one
+  local model at the same time and queue) and 1 after failing the check twice. In R16 the
+  capacity check fired live and sent two votes back. A second live try failed: with the stack
+  and the model on one 8 GB laptop, MongoDB and Kafka started timing out. For the demo, pause
+  the services the AI page does not need, or use a machine with 16 GB.
+- Cost: 2,487 tokens in and 527 out per request. $0 locally; the same tokens would cost about
+  $0.51 per 1,000 requests on Haiku 5.5 and $20 on Opus 5.5 at list prices.
+
+What the first run (`debate-llm-v1`, kept in `bench/results/llm_v1/`) got wrong, and what we
+changed. These are the failure cases for 7.3.3:
+
+- **R16:** Risk and Fairness switched to a stay that sleeps 2 for a 4-guest request, writing that
+  it "meets the guest's capacity requirement". The majority made it the recommendation. The
+  check now refuses a vote for a stay that misses a requirement while another meets them all;
+  on the rerun both agents were sent back and revised, and R16 is right again.
+- **R41–R45 (impossible requests):** 11 votes said the stay "meets all the guest requirements"
+  when none does. Now refused. On the rerun the model kept making the claim for most of them:
+  8 of the 15 votes in those requests fell back to the formula, and the Auditor abstained after
+  its revision in 3 (it could not find an acceptable stay, which is the right answer).
+- **Explanations:** 34 of the 39 explanations for debates without consensus said "the agents
+  agreed", which hides the dissent the brief says must not be hidden. Some also compared
+  ratings wrongly ("a lower rating of 3.65" for the pick's rival when the pick had 3.55). The
+  agreement check now rejects those (only 17 of 50 of the saved explanations pass it); the
+  template is used instead. The wrong comparisons are not caught by any check.
+- Answers to challenges are sometimes generic or describe the agent's method in ways that are
+  not true ("I use a weighted score to account for the price weight"). Nothing checks that.
+
+Conclusion: the model makes the debate readable and shows real disagreement, and with the
+checks it never broke a hard constraint, but on this benchmark it does not improve the
+recommendation, it is about 14 s slower per agent, and its explanations are worse than the
+template. So the default stays `LLM_DEBATE=off`, and we demo it on as the "agents arguing"
+part. A bigger model would probably write better text; we have not measured that.
+
 ## 5. Benchmark (spec 7.3)
 
 50 fixed requests (`services/ai-service/bench/requests.json`): text, dates, structured,
@@ -197,6 +285,7 @@ so, median end-to-end 165 ms, precision@3 0.815, parser exact on 96%.
 | Single-agent matching only | 0.407 | 0.960 | 1.04 | 1.98 | Matching agent's round-0 list alone |
 | Full debate without Bias Auditor | 0.411 | 0.966 | 1.00 | 1.40 | Replayed: Matching + Risk debate |
 | Full debate with Bias Auditor | 0.411 | 0.966 | 1.00 | 1.13 | The live run (replay reproduces 50/50) |
+| Full debate, votes written by llama3.2:3b | 0.411 | 0.966 | 1.00 | 1.27 | Replayed; a local model writes the round-2 answers and votes (section 4) |
 | Human label agreement ceiling | – | – | – | same favourite in 41/50 | Relevant/not agreement 89%, kappa 0.73; before adjudication |
 
 How to read it. Rows 2–4 are exact replays of the agents' own functions with the run's parsed
@@ -298,7 +387,8 @@ Stack up (`docker compose up -d --build`, `npm run gen:properties` once). From
 | 4 | `python -m bench.compare eval_det_1 eval_det_2` | before and after for matcher-v2 (13.6) | 5 s |
 | 5 | `python -m bench.cases --run eval_det_1` and `python -m bench.fairness --run eval_det_1` | wrong, Auditor and deadlock cases; fairness table | 5 s |
 | 6 | Kafka UI http://localhost:8090, topic `debate.round.0.dlq` | the rejected message from step 3 with its failure_reason header | 1 min |
-| 7 | `python -m bench.table731 --run eval_det_1` | the spec 7.3.1 table: baseline, Matching alone, debate without and with the Auditor, human ceiling | 5 s |
+| 7 | `python -m bench.table731 --run eval_det_1` | the spec 7.3.1 table: baseline, Matching alone, debate without and with the Auditor, the LLM debate, human ceiling | 5 s |
+| 8 | `LLM_DEBATE=on docker compose up -d ai-matching ai-risk ai-fairness ai-chair`, then one request on the AI page | the agents arguing in their own words, each vote marked "written by the model" or "rule-based"; about 1–2 min per request on an 8 GB laptop | 3 min |
 
 For a fresh benchmark number on demo day: `python -m bench.run --run eval_demo` (about a minute).
 
@@ -314,6 +404,11 @@ For a fresh benchmark number on demo day: `python -m bench.run --run eval_demo` 
 - Still open: adjudication of the 57 disagreeing label rows, and the 7.3.2 approval study.
 - The frontier model tier is built but was not called (no API key); its cost is estimated.
 - LLM latency numbers come from one 8 GB laptop.
+- The LLM debate's checks catch invented numbers and stays, broken hard constraints and false
+  agreement, but not every false sentence (a wrong comparison, a made-up description of how an
+  agent works). Its text is shown as generated, next to the facts it was given.
+- The LLM debate was benchmarked as a replay without the availability check, the same way as
+  rows 2–3 of the 7.3.1 table; live it only ran on a few requests.
 - Ground truth deviates from spec 7.3.1: precision@10 and recall@10 use a constraint answer key
   written by one person (Kavan), not top-10 lists hand-picked by the labellers before the run.
   The labellers rate the system's top 3 afterwards (approval rate, agreement), see section 5.
@@ -329,5 +424,6 @@ For a fresh benchmark number on demo day: `python -m bench.run --run eval_demo` 
 | Labelling sheets and agreement (kappa, adjudication) | `bench/labels/eval_det_1/` (`agreement.md`, `disagreements.csv`) |
 | Spec 7.3.1 five-configuration table | `bench/reports/table731_eval_det_1.md`, `table731_eval_det_2.md` |
 | Reflection measurement (7.5.3) | `bench/reports/reflection_eval_det_1.md` |
+| LLM-written debate (votes, objections, explanations; v1 and v2) | `bench/reports/llm_debate_eval_det_1.md`, `bench/results/llm_eval_det_1_llama3.2-3b.json`, `bench/results/llm_v1/` |
 | Approval study (7.3.2) | `bench/approvals/` (assignments, exports), `bench/reports/approvals.md` |
-| Tests | `services/ai-service/tests/` (437 with MongoDB: `TEST_MONGO_URL=mongodb://localhost:27018 pytest -q`) |
+| Tests | `services/ai-service/tests/` (467 with MongoDB: `TEST_MONGO_URL=mongodb://localhost:27018 pytest -q`) |
