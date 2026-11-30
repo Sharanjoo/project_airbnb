@@ -16,8 +16,10 @@ process.env.SERVICE_NAME = process.env.SERVICE_NAME || 'notification-gateway';
 const http = require('http');
 const { WebSocketServer } = require('ws');
 const jwt = require('jsonwebtoken');
-const { EventBus, TOPICS, logger } = require('@airbnb/common');
+const { EventBus, TOPICS, logger, checkJwtSecret } = require('@airbnb/common');
 const { createAccountCheck } = require('./accountCheck');
+const { notificationsFor, createStore, isEnabled } = require('./notifications');
+const { handleInbox } = require('./api');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'change-me-dev-secret';
 const GROUP = 'notify-cg';
@@ -26,12 +28,14 @@ const PUSHED_TOPICS = [
   TOPICS.BOOKING_REQUESTED, // hosts see new requests instantly (HostRequests)
   TOPICS.BOOKING_CONFIRMED, TOPICS.BOOKING_REJECTED, TOPICS.BOOKING_CANCELLED, TOPICS.BOOKING_COMPLETED,
   TOPICS.AVAILABILITY_CHANGED, TOPICS.MESSAGE_SENT, TOPICS.AI_RESULTS,
+  TOPICS.BOOKING_CHANGE_REQUESTED, TOPICS.BOOKING_CHANGED,
+  TOPICS.REVIEW_CREATED, TOPICS.REVIEW_RESPONDED, // the host hears about a new rating, the guest about a reply
 ];
 
 /** Events that listing watchers (property:<id>) hear about. A pending request is not one of them. */
 const PROPERTY_EVENTS = new Set([
   TOPICS.AVAILABILITY_CHANGED, TOPICS.BOOKING_CONFIRMED, TOPICS.BOOKING_REJECTED,
-  TOPICS.BOOKING_CANCELLED, TOPICS.BOOKING_COMPLETED,
+  TOPICS.BOOKING_CANCELLED, TOPICS.BOOKING_COMPLETED, TOPICS.BOOKING_CHANGED,
 ]);
 
 /** The only payload fields a listing watcher receives: dates and status, never who booked or why. */
@@ -83,8 +87,9 @@ function publicPayload(payload) {
  * valid JWT until it expires, is closed with 4401 like a bad token (review on #6). If the
  * check cannot run (MySQL down), the socket is closed with 4503 rather than let through.
  */
-function createNotifier({ checkAccount = createAccountCheck() } = {}) {
-  const server = http.createServer((req, res) => {
+function createNotifier({ checkAccount = createAccountCheck(), store = null } = {}) {
+  const server = http.createServer(async (req, res) => {
+    if (await handleInbox(req, res, store, logger)) return;
     if (req.url === '/health') {
       res.setHeader('Content-Type', 'application/json');
       return res.end(JSON.stringify({ status: 'ok', service: 'notification-gateway', clients: wss.clients.size }));
@@ -159,16 +164,48 @@ function createNotifier({ checkAccount = createAccountCheck() } = {}) {
     return delivered;
   }
 
-  return { server, wss, push };
+  /** Send one frame to every open socket of one user. Returns how many received it. */
+  function pushToUser(userId, type, payload, env = {}) {
+    const text = JSON.stringify({
+      type, trace_id: env.trace_id || null, event_at: env.timestamp || null, sent_at: new Date().toISOString(), payload,
+    });
+    let delivered = 0;
+    for (const ws of wss.clients) {
+      if (ws.readyState !== 1 || !ws.channels || !ws.channels.has(`user:${userId}`)) continue;
+      ws.send(text);
+      delivered++;
+    }
+    return delivered;
+  }
+
+  /**
+   * Handle one event: store the inbox entries first, then push. If storing fails the error
+   * is thrown so the consumer retries the event; a repeat of an already stored entry is
+   * skipped, so a retry never makes a second notification.
+   */
+  async function handle(env) {
+    if (store) {
+      for (const n of notificationsFor(env)) {
+        // Someone who switched this kind off neither stores nor receives it.
+        if (!isEnabled(n.kind, await store.getPreferences(n.user_id))) continue;
+        const doc = await store.add(n, env);
+        if (doc) pushToUser(doc.user_id, 'notification', doc, env);
+      }
+    }
+    return push(env);
+  }
+
+  return { server, wss, push, pushToUser, handle };
 }
 
 if (require.main === module) {
+  checkJwtSecret('notification-gateway', logger);
   const port = Number(process.env.NOTIFY_PORT || 8009);
-  const notifier = createNotifier();
+  const notifier = createNotifier({ store: createStore() });
   notifier.server.listen(port, () => logger.info(`notification-gateway listening on ${port}`));
   const bus = new EventBus('notification-gateway');
   bus
-    .consume({ groupId: GROUP, topics: PUSHED_TOPICS, handler: async (env) => notifier.push(env) })
+    .consume({ groupId: GROUP, topics: PUSHED_TOPICS, handler: async (env) => notifier.handle(env) })
     .catch((err) => { logger.error('notify consumer failed', { error: err.message }); process.exit(1); });
 }
 
