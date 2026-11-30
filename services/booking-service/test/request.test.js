@@ -16,6 +16,7 @@ function fakeRepo(overrides = {}) {
     findPropertyForBooking: async (id) =>
       id === 'prp_0001' ? { property_id: id, host_id: 'hst_0001', status: 'active', capacity: 3, nightly_price: '189.00', cleaning_fee: '40.00' } : null,
     findActiveDuplicate: async () => null,
+    isGuestBlocked: async () => false,
     findIdempotentResponse: async (k) => saved.get(k) || null,
     saveIdempotentResponse: async (k, fp, status, body, actor) =>
       saved.set(k, { request_hash: hashBody(fp), response_status: status, response_body: body, actor_id: actor }),
@@ -202,3 +203,90 @@ test('eachNight excludes check_out', () => {
   assert.deepStrictEqual(eachNight('2026-11-14', '2026-11-16'), ['2026-11-14', '2026-11-15']);
 });
 
+
+test('a guest the host has blocked gets 403 GUEST_BLOCKED and nothing is published', async () => {
+  const published = [];
+  const asked = [];
+  const repo = fakeRepo({ isGuestBlocked: async (host, guest) => { asked.push([host, guest]); return true; } });
+  const { server, base } = await start(repo, { publish: async (t, e) => published.push(e) });
+  try {
+    const res = await post(base, '/bookings/request', goodBody());
+    assert.strictEqual(res.status, 403);
+    const { error } = await res.json();
+    assert.strictEqual(error.code, 'GUEST_BLOCKED');
+    assert.strictEqual(error.retryable, false);
+    assert.deepStrictEqual(asked, [['hst_0001', 'gst_0001']], 'asks about the listing host and the caller');
+    assert.strictEqual(published.length, 0);
+    assert.strictEqual(repo.saved.size, 0, 'a refused request is not remembered as an answer');
+  } finally { server.close(); }
+});
+
+// Blocking guests
+function blockRepo(overrides = {}) {
+  const blocks = new Map(); // host:guest and the reason
+  return fakeRepo({
+    blocks,
+    findGuest: async (id) => (id === 'gst_0001' ? { guest_id: id, first_name: 'Ana', last_name: 'Rivera', is_deleted: 0 }
+      : id === 'gst_gone' ? { guest_id: id, first_name: 'Old', last_name: 'User', is_deleted: 1 } : null),
+    addBlock: async (host, guest, reason) => {
+      const key = `${host}:${guest}`;
+      if (blocks.has(key)) return false;
+      blocks.set(key, reason || null);
+      return true;
+    },
+    removeBlock: async (host, guest) => blocks.delete(`${host}:${guest}`),
+    listBlocks: async (host) => [...blocks.entries()].filter(([k]) => k.startsWith(`${host}:`))
+      .map(([k, reason]) => ({ guest_id: k.split(':')[1], reason, created_at: '2026-11-29 10:00:00.000', first_name: 'Ana', last_initial: 'R' })),
+    ...overrides,
+  });
+}
+const HOST_HDR = { 'X-User-Id': 'hst_0001', 'X-User-Role': 'host', 'Idempotency-Key': '' };
+const callHost = (base, path, body, headers = HOST_HDR) => post(base, path, body, headers);
+
+test('a host blocks a guest, sees them in the list, and lifts the block', async () => {
+  const repo = blockRepo();
+  const { server, base } = await start(repo, { publish: async () => {} });
+  try {
+    const first = await callHost(base, '/blocks/add', { guest_id: 'gst_0001', reason: 'Broke the house rules' });
+    assert.strictEqual(first.status, 201);
+    assert.strictEqual((await first.json()).data.already_blocked, false);
+
+    const again = await callHost(base, '/blocks/add', { guest_id: 'gst_0001' });
+    assert.strictEqual(again.status, 200, 'blocking twice is not an error');
+    assert.strictEqual((await again.json()).data.already_blocked, true);
+
+    const list = (await (await callHost(base, '/blocks/list', {})).json()).data;
+    assert.strictEqual(list.total, 1);
+    assert.strictEqual(list.items[0].guest_name, 'Ana R.');
+    assert.strictEqual(list.items[0].reason, 'Broke the house rules');
+
+    const gone = await callHost(base, '/blocks/remove', { guest_id: 'gst_0001' });
+    assert.strictEqual((await gone.json()).data.was_blocked, true);
+    assert.strictEqual((await (await callHost(base, '/blocks/list', {})).json()).data.total, 0);
+    const twice = await callHost(base, '/blocks/remove', { guest_id: 'gst_0001' });
+    assert.strictEqual(twice.status, 200);
+    assert.strictEqual((await twice.json()).data.was_blocked, false);
+  } finally { server.close(); }
+});
+
+test('blocking: unknown or deleted guest 404, yourself 400, a guest 403, no token 401, extra fields 400', async () => {
+  const { server, base } = await start(blockRepo(), { publish: async () => {} });
+  try {
+    assert.strictEqual((await callHost(base, '/blocks/add', { guest_id: 'gst_nobody' })).status, 404);
+    assert.strictEqual((await callHost(base, '/blocks/add', { guest_id: 'gst_gone' })).status, 404);
+    assert.strictEqual((await callHost(base, '/blocks/add', { guest_id: 'hst_0001' })).status, 400);
+    assert.strictEqual((await callHost(base, '/blocks/add', { guest_id: 'gst_0001', colour: 'red' })).status, 400);
+    assert.strictEqual((await post(base, '/blocks/add', { guest_id: 'gst_0001' }, { 'Idempotency-Key': '' })).status, 403, 'a guest cannot block');
+    assert.strictEqual((await callHost(base, '/blocks/list', {}, { 'X-User-Id': '', 'X-User-Role': '', 'Idempotency-Key': '' })).status, 401);
+  } finally { server.close(); }
+});
+
+test('each host has their own list of blocked guests', async () => {
+  const repo = blockRepo();
+  const { server, base } = await start(repo, { publish: async () => {} });
+  try {
+    await callHost(base, '/blocks/add', { guest_id: 'gst_0001' });
+    const other = await callHost(base, '/blocks/list', {}, { 'X-User-Id': 'hst_0002', 'X-User-Role': 'host', 'Idempotency-Key': '' });
+    assert.strictEqual((await other.json()).data.total, 0);
+  } finally { server.close(); }
+});

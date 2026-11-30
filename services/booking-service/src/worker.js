@@ -2,10 +2,13 @@
 //
 // Events it handles:
 //   booking.requested: claims the nights, or rejects the request if they are taken or blocked,
-//     or if the guest's account was deleted in the meantime
+//     if the guest's account was deleted in the meantime, or if the host blocked the guest
 //   booking.approved: confirms the booking and sends booking.confirmed and payment.completed
 //   booking.declined: marks it declined, frees the nights and sends booking.rejected
 //   booking.cancel_requested: cancels it, frees the nights and sends booking.cancelled
+//   booking.change_requested: records a guest's request to move a confirmed stay to other dates
+//   booking.change_decided: the host accepts (the nights move in one transaction, or the request is
+//     refused if one of the new nights is taken) or declines, or the guest withdraws; sends booking.changed
 // The scheduler in scheduler.js also runs here to expire old requests and complete finished stays.
 //
 // Two rules keep this safe when something crashes:
@@ -68,6 +71,8 @@ async function handleBookingRequested(env, { topic }) {
       if (!guest) throw new PermanentError(`guest ${p.guest_id} does not exist`);
       if (guest.is_deleted) {
         rejectedReason = 'GUEST_DELETED';
+      } else if (await repo.isGuestBlocked(p.host_id, p.guest_id, conn)) {
+        rejectedReason = 'GUEST_BLOCKED'; // the host blocked this guest after the API accepted the request
       } else {
         // Wait for any host who is blocking dates on this property right now.
         await repo.lockPropertyShared(conn, p.property_id);
@@ -199,7 +204,125 @@ async function handleTransition(env, { topic }) {
   return result.kind;
 }
 
+// Changing the dates of a confirmed stay
+
+/** Sends the result of a change request to everyone concerned (the guest, the host, the listing's watchers). */
+async function publishChangeOutcome(env, change, row, decision, reason) {
+  const breakdown = typeof change.price_breakdown === 'string' ? JSON.parse(change.price_breakdown) : change.price_breakdown;
+  await bus.publish(TOPICS.BOOKING_CHANGED, createEnvelope({
+    eventType: TOPICS.BOOKING_CHANGED,
+    traceId: env.trace_id,
+    actorId: ACTOR,
+    actorType: 'service',
+    entityType: 'reservation',
+    entityId: row.reservation_id,
+    idempotencyKey: `${env.idempotency_key}:changed:${decision}`,
+    payload: {
+      change_id: change.change_id,
+      reservation_id: row.reservation_id,
+      property_id: row.property_id,
+      guest_id: row.guest_id,
+      host_id: row.host_id,
+      decision,
+      reason: reason || null,
+      previous_check_in: change.old_check_in,
+      previous_check_out: change.old_check_out,
+      check_in: change.new_check_in,
+      check_out: change.new_check_out,
+      new_total: breakdown ? breakdown.total : null,
+    },
+  }), row.property_id);
+}
+
+const CHANGE_RESULT = { ACCEPTED: 'ACCEPTED', DECLINED: 'DECLINED', CANCELLED: 'CANCELLED', REJECTED: 'REJECTED', EXPIRED: 'EXPIRED' };
+
+async function handleChangeRequested(env, { topic }) {
+  const p = env.payload;
+  const result = await withTransaction(async (conn) => {
+    const first = await claimEvent(conn, GROUP, env, topic);
+    const row = await repo.lockReservation(conn, p.reservation_id);
+    if (!row) throw new PermanentError(`reservation ${p.reservation_id} does not exist`);
+    if (!first) return { kind: 'duplicate', row, change: await repo.findChange(p.change_id, conn) };
+
+    const change = {
+      change_id: p.change_id, reservation_id: p.reservation_id, requested_by: p.guest_id,
+      old_check_in: p.old_check_in, old_check_out: p.old_check_out, new_check_in: p.check_in, new_check_out: p.check_out,
+      price_breakdown: p.price_breakdown, trace_id: env.trace_id,
+    };
+    // Cancelled or finished between the API accepting the request and now: it is recorded as refused.
+    if (row.status !== 'CONFIRMED' || row.guest_id !== p.guest_id) {
+      await repo.insertChange(conn, { ...change, status: 'REJECTED', reason: 'NOT_CONFIRMED' });
+      return { kind: 'rejected', row, change: { ...change, price_breakdown: p.price_breakdown } };
+    }
+    await repo.supersedePending(conn, p.reservation_id); // a newer request replaces an open one
+    await repo.insertChange(conn, { ...change, status: 'PENDING' });
+    return { kind: 'recorded', row, change };
+  });
+  logger.info('booking.change_requested processed', { trace_id: env.trace_id, change_id: p.change_id, outcome: result.kind });
+  // The host hears about a new request from the booking.change_requested event itself.
+  if (result.kind === 'rejected' || (result.kind === 'duplicate' && result.change && result.change.status === 'REJECTED')) {
+    await publishChangeOutcome(env, result.change, result.row, CHANGE_RESULT.REJECTED, 'NOT_CONFIRMED');
+  }
+  return result.kind;
+}
+
+const DECISION_STATUS = { APPROVED: 'ACCEPTED', DECLINED: 'DECLINED', CANCELLED: 'CANCELLED' };
+
+async function handleChangeDecided(env, { topic }) {
+  const p = env.payload;
+  const result = await withTransaction(async (conn) => {
+    const first = await claimEvent(conn, GROUP, env, topic);
+    const row = await repo.lockReservation(conn, p.reservation_id); // lock the stay, then the request, always in this order
+    if (!row) throw new PermanentError(`reservation ${p.reservation_id} does not exist`);
+    const change = await repo.findChange(p.change_id, conn);
+    if (!change) throw new PermanentError(`change ${p.change_id} does not exist`);
+    if (!first) return { kind: 'duplicate', row, change };
+
+    // The API already checked who is calling. Refuse an event that names someone else.
+    const actor = p.decided_by;
+    const allowed = p.decision === 'CANCELLED' ? [row.guest_id] : [row.host_id];
+    if (env.actor_type !== 'admin' && !allowed.includes(actor)) throw new PermanentError(`${actor} may not ${p.decision} change ${p.change_id}`);
+    // Decided already (the guest withdrew while the host accepted, or a newer request replaced it).
+    if (change.status !== 'PENDING') return { kind: 'ignored', row, change };
+
+    const settle = async (status, reason) => {
+      await repo.setChangeStatus(conn, change.change_id, status, reason);
+      return { kind: 'applied', row, change: { ...change, status, reason }, decision: status, reason };
+    };
+    if (p.decision !== 'APPROVED') return settle(DECISION_STATUS[p.decision], p.reason);
+    if (!Number(change.fresh)) return settle('EXPIRED', 'NO_HOST_RESPONSE');
+    if (row.status !== 'CONFIRMED') return settle('REJECTED', 'NOT_CONFIRMED');
+
+    // Wait for a host who is blocking dates on this property right now, then check the new nights.
+    await repo.lockPropertyShared(conn, row.property_id);
+    if (await repo.hasBlockedDates(conn, row.property_id, change.new_check_in, change.new_check_out)) return settle('REJECTED', 'DATE_CONFLICT');
+
+    await conn.query('SAVEPOINT move_nights');
+    try {
+      await repo.applyDateChange(conn, row, change);
+    } catch (err) {
+      if (err.code !== 'ER_DUP_ENTRY') throw err;
+      await conn.query('ROLLBACK TO SAVEPOINT move_nights');
+      return settle('REJECTED', 'DATE_CONFLICT'); // someone else holds one of the new nights; the stay keeps its dates
+    }
+    await repo.setChangeStatus(conn, change.change_id, 'ACCEPTED', null);
+    await repo.recordStatus(conn, { reservationId: row.reservation_id, from: 'CONFIRMED', to: 'CONFIRMED', actorId: actor, reason: 'DATES_CHANGED', traceId: env.trace_id });
+    return { kind: 'applied', row, change: { ...change, status: 'ACCEPTED' }, decision: 'ACCEPTED', reason: null };
+  });
+
+  logger.info('booking.change_decided processed', { trace_id: env.trace_id, change_id: p.change_id, outcome: result.kind, decision: result.decision || result.change.status });
+  if (result.kind === 'applied') {
+    await publishChangeOutcome(env, result.change, result.row, CHANGE_RESULT[result.decision], result.reason);
+  } else if (result.kind === 'duplicate' && CHANGE_RESULT[result.change.status]) {
+    // Already decided. Send the outcome again in case the first attempt died before sending it.
+    await publishChangeOutcome(env, result.change, result.row, CHANGE_RESULT[result.change.status], result.change.reason);
+  }
+  return result.kind;
+}
+
 const handlers = {
+  [TOPICS.BOOKING_CHANGE_REQUESTED]: handleChangeRequested,
+  [TOPICS.BOOKING_CHANGE_DECIDED]: handleChangeDecided,
   [TOPICS.BOOKING_REQUESTED]: handleBookingRequested,
   [TOPICS.BOOKING_APPROVED]: handleTransition,
   [TOPICS.BOOKING_DECLINED]: handleTransition,
@@ -227,4 +350,4 @@ if (require.main === module) {
   process.on('SIGTERM', shutdown);
 }
 
-module.exports = { handleBookingRequested, handleTransition, handlers, bus };
+module.exports = { handleBookingRequested, handleTransition, handleChangeRequested, handleChangeDecided, handlers, bus };

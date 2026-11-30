@@ -171,6 +171,144 @@ async function hasBlockedDates(conn, propertyId, checkIn, checkOut) {
   return rows.length > 0;
 }
 
+// Changing the dates of a confirmed stay
+
+const CHANGE_TTL_HOURS = 24; // a request the host has not answered in a day can no longer be accepted
+
+/** One change request, with fresh = it is still within its 24 hours. Null if there is none. */
+async function findChange(changeId, conn = null) {
+  const run = conn ? conn.execute.bind(conn) : getMysql().execute.bind(getMysql());
+  const [rows] = await run(
+    `SELECT *, created_at > NOW(3) - INTERVAL ${CHANGE_TTL_HOURS} HOUR AS fresh FROM reservation_changes WHERE change_id = ?${conn ? ' FOR UPDATE' : ''}`,
+    [changeId],
+  );
+  return rows[0] || null;
+}
+
+/** All change requests of one stay, newest first. */
+async function listChanges(reservationId) {
+  const [rows] = await getMysql().execute(
+    `SELECT *, created_at > NOW(3) - INTERVAL ${CHANGE_TTL_HOURS} HOUR AS fresh FROM reservation_changes WHERE reservation_id = ? ORDER BY created_at DESC, change_id DESC`,
+    [reservationId],
+  );
+  return rows;
+}
+
+/** The open request for a stay, if it is still within its 24 hours. */
+async function freshPendingChange(reservationId) {
+  const [rows] = await getMysql().execute(
+    `SELECT * FROM reservation_changes WHERE reservation_id = ? AND status = 'PENDING' AND created_at > NOW(3) - INTERVAL ${CHANGE_TTL_HOURS} HOUR LIMIT 1`,
+    [reservationId],
+  );
+  return rows[0] || null;
+}
+
+/** Open, unexpired requests on the confirmed stays of one listing, oldest first (the host answers in that order). */
+async function pendingChangesForProperty(propertyId) {
+  const [rows] = await getMysql().execute(
+    `SELECT c.*, r.guest_id, r.guest_count, r.total_price AS old_total
+     FROM reservation_changes c JOIN reservations r ON r.reservation_id = c.reservation_id
+     WHERE r.property_id = ? AND r.status = 'CONFIRMED' AND c.status = 'PENDING'
+       AND c.created_at > NOW(3) - INTERVAL ${CHANGE_TTL_HOURS} HOUR
+     ORDER BY c.created_at ASC, c.change_id`,
+    [propertyId],
+  );
+  return rows;
+}
+
+async function insertChange(conn, c) {
+  await conn.execute(
+    `INSERT INTO reservation_changes (change_id, reservation_id, requested_by, old_check_in, old_check_out,
+       new_check_in, new_check_out, price_breakdown, status, reason, trace_id, decided_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ${c.status === 'PENDING' ? 'NULL' : 'NOW(3)'})`,
+    [c.change_id, c.reservation_id, c.requested_by, c.old_check_in, c.old_check_out, c.new_check_in, c.new_check_out,
+      JSON.stringify(c.price_breakdown), c.status, c.reason || null, c.trace_id],
+  );
+}
+
+/** A newer request replaces the open ones before it. */
+async function supersedePending(conn, reservationId) {
+  await conn.execute(
+    "UPDATE reservation_changes SET status = 'SUPERSEDED', decided_at = NOW(3) WHERE reservation_id = ? AND status = 'PENDING'",
+    [reservationId],
+  );
+}
+
+/** Decide an open request. Only a PENDING one changes, so a request is decided once. */
+async function setChangeStatus(conn, changeId, status, reason) {
+  const [res] = await conn.execute(
+    "UPDATE reservation_changes SET status = ?, reason = COALESCE(?, reason), decided_at = NOW(3) WHERE change_id = ? AND status = 'PENDING'",
+    [status, reason || null, changeId],
+  );
+  return res.affectedRows === 1;
+}
+
+/**
+ * Move a confirmed stay to new dates: claim the nights it does not hold yet (a night taken by
+ * someone else throws ER_DUP_ENTRY and nothing is changed), release the ones it no longer needs,
+ * and update the dates and price. The caller holds the reservation row locked.
+ */
+async function applyDateChange(conn, row, change) {
+  const keep = new Set(eachNight(row.check_in, row.check_out));
+  const want = eachNight(change.new_check_in, change.new_check_out);
+  for (const night of want) {
+    if (keep.has(night)) continue;
+    await conn.execute('INSERT INTO reservation_nights (property_id, night, reservation_id) VALUES (?, ?, ?)', [row.property_id, night, row.reservation_id]);
+  }
+  const wantSet = new Set(want);
+  for (const night of keep) {
+    if (wantSet.has(night)) continue;
+    await conn.execute('DELETE FROM reservation_nights WHERE property_id = ? AND night = ? AND reservation_id = ?', [row.property_id, night, row.reservation_id]);
+  }
+  const breakdown = typeof change.price_breakdown === 'string' ? JSON.parse(change.price_breakdown) : change.price_breakdown;
+  await conn.execute(
+    `UPDATE reservations SET check_in = ?, check_out = ?, price_breakdown = ?, total_price = ?, version = version + 1
+     WHERE reservation_id = ? AND status = 'CONFIRMED'`,
+    [change.new_check_in, change.new_check_out, JSON.stringify(breakdown), breakdown.total, row.reservation_id],
+  );
+}
+
+// Hosts blocking guests
+
+/** Has this host blocked this guest? Inside a transaction when conn is given. */
+async function isGuestBlocked(hostId, guestId, conn = null) {
+  const run = conn ? conn.execute.bind(conn) : getMysql().execute.bind(getMysql());
+  const [rows] = await run('SELECT 1 FROM host_blocked_guests WHERE host_id = ? AND guest_id = ? LIMIT 1', [hostId, guestId]);
+  return rows.length > 0;
+}
+
+/** The guest's row, or null. Used to refuse blocking an account that does not exist. */
+async function findGuest(guestId) {
+  const [rows] = await getMysql().execute('SELECT guest_id, first_name, last_name, is_deleted FROM guests WHERE guest_id = ?', [guestId]);
+  return rows[0] || null;
+}
+
+/** Block a guest. Blocking someone who is already blocked changes nothing. Returns true if a new block was made. */
+async function addBlock(hostId, guestId, reason) {
+  const [result] = await getMysql().execute(
+    'INSERT IGNORE INTO host_blocked_guests (host_id, guest_id, reason) VALUES (?, ?, ?)',
+    [hostId, guestId, reason || null],
+  );
+  return result.affectedRows > 0;
+}
+
+/** Lift a block. Returns true if there was one. */
+async function removeBlock(hostId, guestId) {
+  const [result] = await getMysql().execute('DELETE FROM host_blocked_guests WHERE host_id = ? AND guest_id = ?', [hostId, guestId]);
+  return result.affectedRows > 0;
+}
+
+/** Everyone this host has blocked, newest first, with a name to show (first name and last initial). */
+async function listBlocks(hostId) {
+  const [rows] = await getMysql().execute(
+    `SELECT b.guest_id, b.reason, b.created_at, g.first_name, LEFT(g.last_name, 1) AS last_initial
+     FROM host_blocked_guests b JOIN guests g ON g.guest_id = b.guest_id
+     WHERE b.host_id = ? ORDER BY b.created_at DESC, b.guest_id`,
+    [hostId],
+  );
+  return rows;
+}
+
 /** The status a booking had just before it moved to toStatus. Used when an outcome event is sent again. */
 async function previousStatusBefore(conn, reservationId, toStatus) {
   const [rows] = await conn.execute(
@@ -346,6 +484,20 @@ module.exports = {
   lockPropertyShared,
   lockGuestShared,
   hasBlockedDates,
+  CHANGE_TTL_HOURS,
+  findChange,
+  listChanges,
+  freshPendingChange,
+  pendingChangesForProperty,
+  insertChange,
+  supersedePending,
+  setChangeStatus,
+  applyDateChange,
+  isGuestBlocked,
+  findGuest,
+  addBlock,
+  removeBlock,
+  listBlocks,
   previousStatusBefore,
   SCHEDULER_GROUP,
   findExpirable,
