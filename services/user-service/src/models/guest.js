@@ -34,6 +34,18 @@ async function findById(guestId) {
   return rows[0] || null;
 }
 
+/** The stored password hash for one live account, or null. Only for checking a password; never send it to a client. */
+async function findPasswordHash(guestId) {
+  const [rows] = await getMysql().execute('SELECT password_hash FROM guests WHERE guest_id = ? AND is_deleted = FALSE', [guestId]);
+  return rows[0] ? rows[0].password_hash : null;
+}
+
+/** Replace the password hash. Returns true if a live account was changed. */
+async function setPasswordHash(guestId, passwordHash) {
+  const [res] = await getMysql().execute('UPDATE guests SET password_hash = ? WHERE guest_id = ? AND is_deleted = FALSE', [passwordHash, guestId]);
+  return res.affectedRows === 1;
+}
+
 /** Login lookup. Returns the full row, including password_hash; never send it to a client. */
 async function findByEmail(email) {
   const [rows] = await getMysql().execute('SELECT * FROM guests WHERE email = ? AND is_deleted = FALSE', [email]);
@@ -206,6 +218,6 @@ async function recomputeSavedCount(guestId) {
 }
 
 module.exports = {
-  toApi, findById, findByIdAnyStatus, findByEmail, insert, updateWithVersion, softDelete,
+  toApi, findById, findByIdAnyStatus, findByEmail, findPasswordHash, setPasswordHash, insert, updateWithVersion, softDelete,
   softDeleteIfNoActiveReservations, countActiveReservations, search, incrementBookingCount, recomputeSavedCount, EDITABLE,
 };

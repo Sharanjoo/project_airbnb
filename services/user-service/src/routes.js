@@ -9,6 +9,8 @@ const {
 const defaultGuests = require('./models/guest');
 const defaultHosts = require('./models/host');
 const defaultRevocation = require('./revocation');
+const defaultResets = require('./models/passwordReset');
+const defaultMailer = require('./mailer');
 const { hashPassword, verifyPassword, issueToken, BCRYPT_MAX_BYTES } = require('./auth');
 
 const PUBLISH_WAIT_MS = Number(process.env.PUBLISH_WAIT_MS || 2000);
@@ -55,6 +57,13 @@ const loginSchema = Joi.object({
   password: Joi.string().min(1).max(1024).required(),
   // Optional. The same email may have a guest and a host account; role picks one.
   role: Joi.string().valid('guest', 'host'),
+});
+
+const forgotSchema = Joi.object({ email: email.required(), role: Joi.string().valid('guest', 'host') });
+const resetSchema = Joi.object({ token: Joi.string().hex().length(64).required(), new_password: newPassword.required() });
+const passwordChangeSchema = Joi.object({
+  current_password: Joi.string().min(1).max(1024).required(),
+  new_password: newPassword.required(),
 });
 
 // ---- profile schemas (phase 2). Same shape as /properties/update: id + version + changes.
@@ -109,7 +118,9 @@ const emailTaken = () => Errors.conflict('EMAIL_TAKEN', 'An account with this em
   { field: 'email', issue: 'already registered' },
 ]);
 
-function buildRouter({ bus, guests = defaultGuests, hosts = defaultHosts, revocation = defaultRevocation }) {
+function buildRouter({
+  bus, guests = defaultGuests, hosts = defaultHosts, revocation = defaultRevocation, resets = defaultResets, mailer = defaultMailer,
+}) {
   const r = express.Router();
 
   /**
@@ -307,6 +318,61 @@ function buildRouter({ bus, guests = defaultGuests, hosts = defaultHosts, revoca
     // Admin is never self-service: it comes only from hosts.access_level, which sign-up cannot set.
     const tokenRole = accountType === 'host' && row.access_level === 'admin' ? 'admin' : accountType;
     return ok(res, issueToken({ userId, role: tokenRole }));
+  }));
+
+  // Forgot password: ask for a link. The answer is always the same, whether or not the
+  // email belongs to an account, so this cannot be used to find out who has one.
+  r.post('/auth/password/forgot', validateBody(forgotSchema), asyncHandler(async (req, res) => {
+    const { email: address, role } = req.body;
+    const base = process.env.RESET_BASE_URL || 'http://localhost:5173';
+    const found = [];
+    if (!role || role === 'guest') found.push({ type: 'guest', row: await guests.findByEmail(address), id: (row) => row.guest_id });
+    if (!role || role === 'host') found.push({ type: 'host', row: await hosts.findByEmail(address), id: (row) => row.host_id });
+    for (const f of found.filter((x) => x.row)) {
+      try {
+        const token = await resets.issue(f.type, f.id(f.row));
+        if (!token) continue; // asked too often; nothing more is sent
+        await mailer.sendMail({
+          to: address,
+          kind: 'password_reset',
+          subject: 'Reset your Staybook password',
+          text: `Someone asked to reset the password for your ${f.type} account. Open this link within 30 minutes to choose a new one:\n${base}/reset-password?token=${token}\nIf this was not you, ignore this email and your password stays as it is.`,
+        });
+      } catch (err) {
+        // A failure here must not show in the answer, or it would reveal which emails exist.
+        logger.error('password reset email failed', { trace_id: req.traceId, error: err.message });
+      }
+    }
+    return ok(res, { sent: true }, 202);
+  }));
+
+  // Reset with the link's token. A link works once and only for 30 minutes.
+  r.post('/auth/password/reset', validateBody(resetSchema), asyncHandler(async (req, res) => {
+    const invalid = () => Errors.validation([{ field: 'token', issue: 'is invalid or has expired' }], 'This reset link is invalid or has expired. Ask for a new one.');
+    const spent = await resets.consume(req.body.token);
+    if (!spent) throw invalid();
+    const model = spent.account_type === 'guest' ? guests : hosts;
+    if (!(await model.setPasswordHash(spent.account_id, await hashPassword(req.body.new_password)))) throw invalid();
+    await resets.cancelAll(spent.account_type, spent.account_id);
+    return ok(res, { changed: true });
+  }));
+
+  // Change your own password. The account is the signed-in user, never a body field.
+  //      The same message covers a wrong current password and a missing account, and the
+  //      old password is checked with bcrypt every time, so timing says nothing extra.
+  r.post('/auth/password/change', requireRole('guest', 'host'), validateBody(passwordChangeSchema), asyncHandler(async (req, res) => {
+    const { current_password: current, new_password: next } = req.body;
+    const model = req.user.id.startsWith('gst_') ? guests : req.user.id.startsWith('hst_') ? hosts : null;
+    if (!model) throw Errors.forbidden();
+    const stored = await model.findPasswordHash(req.user.id);
+    if (!(await verifyPassword(current, stored))) {
+      throw Errors.validation([{ field: 'current_password', issue: 'is not correct' }], 'The current password is not correct.');
+    }
+    if (current === next) {
+      throw Errors.validation([{ field: 'new_password', issue: 'must be different from the current password' }]);
+    }
+    if (!(await model.setPasswordHash(req.user.id, await hashPassword(next)))) throw Errors.notFound('Account');
+    return ok(res, { changed: true });
   }));
 
   return r;
