@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useParams, useSearchParams, Link } from 'react-router-dom';
+import { useParams, useSearchParams, useNavigate, Link } from 'react-router-dom';
 import { api } from '../../api/client.js';
 import { useSession } from '../../api/useSession.js';
 import { useLiveUpdates } from '../../api/useLiveUpdates.js';
 import { label } from './Search.jsx';
+import ReviewList from '../../components/ReviewList.jsx';
+import HostCard from '../../components/HostCard.jsx';
+import { Gallery } from '../../components/Photos.jsx';
 
 // Slice 2 (listing, save, calendar) + Slice 3 (booking request).
 // Live updates (13.4): when someone else books or a host blocks dates on this
@@ -14,12 +17,14 @@ const overlaps = (a1, a2, b1, b2) => a1 < b2 && b1 < a2; // [start, end) ranges
 export default function PropertyDetail() {
   const { propertyId } = useParams();
   const [params] = useSearchParams();
+  const navigate = useNavigate();
   const session = useSession(); // re-renders on login, logout, expiry or a login in another tab
   const signedIn = Boolean(session);
   const [p, setP] = useState(null);
   const [calendar, setCalendar] = useState(null);
   const [error, setError] = useState(null);
   const [saved, setSaved] = useState(false);
+  const [contactError, setContactError] = useState(null);
   const [stay, setStay] = useState({ check_in: params.get('check_in') || '', check_out: params.get('check_out') || '', guest_count: 2, guest_message: '' });
   const [notice, setNotice] = useState(null);
   const [booking, setBooking] = useState(null);
@@ -47,6 +52,13 @@ export default function PropertyDetail() {
       .catch((e) => setError(e.status === 410 ? 'This listing is no longer available.' : e.message));
   }, [propertyId]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Whether this guest already saved the listing, so the heart is right after a reload.
+  useEffect(() => {
+    setSaved(false);
+    if (session?.role !== 'guest') return;
+    api('property', '/properties/isSaved', { property_id: propertyId }).then((r) => setSaved(r.saved)).catch(() => {});
+  }, [propertyId, session?.role, session?.user_id]);
+
   useLiveUpdates([`property:${propertyId}`], (frame) => {
     if (!['availability.changed', 'booking.confirmed', 'booking.cancelled', 'booking.rejected'].includes(frame.type)) return;
     // 13.4 latency: from the event itself (booking worker / property service publishing it)
@@ -71,6 +83,16 @@ export default function PropertyDetail() {
     }
   }
 
+  async function contactHost() {
+    setContactError(null);
+    try {
+      const thread = await api('messaging', '/threads/open', { property_id: propertyId });
+      navigate(`/messages?thread=${thread.thread_id}`);
+    } catch (e) {
+      setContactError(e.message); // for example, the host does not accept messages from this guest
+    }
+  }
+
   async function requestBooking(e) {
     e.preventDefault();
     setBooking({ state: 'sending' });
@@ -91,24 +113,32 @@ export default function PropertyDetail() {
   return (
     <div className="detail">
       <section>
+        <Gallery photos={p.photos} title={p.title} />
         <p className="muted">{label(p.property_type)} · {p.address.city}, {p.address.state}</p>
         <h1>{p.title}</h1>
         <p className="muted">
           {p.rating ? `★ ${p.rating.toFixed(2)} · ${p.review_count} reviews` : 'New listing'} · up to {p.capacity} guest{p.capacity === 1 ? '' : 's'} ·{' '}
           {p.bedrooms} bedroom{p.bedrooms === 1 ? '' : 's'} · {p.bathrooms} bath
         </p>
+        {signedIn && p.host_id && <HostCard hostId={p.host_id} />}
         <p>{p.description}</p>
         <h3>Amenities</h3>
         <p>{p.amenities.map(label).join(' · ') || 'None listed'}</p>
         {session?.role === 'guest' && (
           <button onClick={toggleSave}>{saved ? '♥ Saved' : '♡ Save'}</button>
         )}
+        {session?.role === 'guest' && (
+          <button onClick={contactHost}>Message the host</button>
+        )}
+        {contactError && <p className="error">{contactError}</p>}
 
         <h3>Unavailable dates</h3>
         {!session && <p className="muted">Log in to see the calendar.</p>}
         {calendar && (calendar.unavailable.length
           ? <ul>{calendar.unavailable.map((u) => <li key={`${u.start_date}-${u.status}`}>{u.start_date} → {u.end_date} ({u.status})</li>)}</ul>
           : <p className="muted">Open for the next 90 days.</p>)}
+
+        <ReviewList propertyId={propertyId} />
       </section>
 
       <form className="panel" onSubmit={requestBooking}>
