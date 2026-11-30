@@ -1,0 +1,25 @@
+{
+ "decisions": 50,
+ "approved": 34,
+ "edited": 12,
+ "rejected": 4,
+ "approval_rate": 0.68,
+ "accepted_incl_edits": 0.92,
+ "by_mode": {
+  "consensus": {
+   "approved": 19,
+   "edited": 3,
+   "rejected": 2
+  },
+  "forced": {
+   "approved": 3,
+   "edited": 2
+  },
+  "majority": {
+   "approved": 12,
+   "edited": 7,
+   "rejected": 2
+  }
+ },
+ "computed_at": "2026-11-30T06:25:43Z"
+}

@@ -350,7 +350,13 @@ votes and the other ranked stays) and entered in a workbook; `bench.review read-
 into the same export, marked `method: review_sheet`. Those decisions are still real people's, but
 they do not go through the API, so they are not stored as feedback or on `ai.approvals`; the
 report says which way was used. The adjudication has a workbook too (`adjudication.xlsx`, the stay's
-facts next to both labels). Status: not done yet.
+facts next to both labels). **Result:** 50 decisions, approval rate (approved as-is) **0.68**
+(34), edited 12, rejected 4; approved or edited to another stay from the same debate 0.92. Prajeet
+decided R26–R50 in the app; Farzaan decided R01–R25 on the review page. All four rejections are
+requests where no stay meets every requirement (R41–R44), which matches the limitation the result
+already states. Most edits move to a cheaper stay that also meets the request (10 of 12 reasons
+mention price); the reasons are worded differently, so `bench.approvals report` counts each one
+once and proposes no change on its own. Details in `bench/reports/approvals.md`.
 
 **Qualitative cases** (`python -m bench.cases --run eval_det_1`, `bench/reports/cases_eval_det_1.md`).
 Found by rule, not picked by hand:
@@ -408,7 +414,7 @@ For a fresh benchmark number on demo day: `python -m bench.run --run eval_demo` 
 - The labellers rated the full debate's top 3 only, so the "labellers' favourite" rank in the
   7.3.1 table favours the full debate. The labellers never flagged the same fairness concern.
 - The parser does not read property type from text ("cabin-style"), see R04.
-- Still open: adjudication of the 57 disagreeing label rows, and the 7.3.2 approval study.
+- Still open: adjudication of the 57 disagreeing label rows. The 7.3.2 approval study is done (0.68).
 - The frontier model tier is built but was not called (no API key); its cost is estimated.
 - LLM latency numbers come from one 8 GB laptop.
 - The LLM debate's checks catch invented numbers and stays, broken hard constraints and false
