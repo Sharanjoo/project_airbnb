@@ -18,4 +18,4 @@ Rows both rated relevant (1 or 2): 0.707
 | Timothy | 1.48 | 1.42 | 74% | 4 |
 
 57 rows differ in at least one field: see disagreements.csv.
-Adjudication: 0 of 57 settled. Fill the *_agreed columns of disagreements.csv (only where the labellers differ), then run this again.
+Adjudication: all 57 disagreeing rows settled (adjudicated.csv). After adjudication: top pick accepted 0.88, rows relevant 0.747. The agreement above is the human agreement ceiling (measured before discussion).

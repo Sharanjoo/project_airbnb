@@ -18,6 +18,8 @@ This folder holds the fixed AI benchmark from TEAM.md: 50 requests against the 2
 | `reflection.py` | Does reflection help (spec 7.5.3): clean drafts and injected faults, with and without it |
 | `llm_eval.py` | The debate with a local model writing the votes, answers, Auditor objection and explanation, against the formula debate |
 | `approvals.py` | The 7.3.2 approval study: who enters what, export of the decisions made in the app, report |
+| `feedback.py` | Spec 7.5.4: approval-study reasons coded into themes, candidate versions against v1, v2 and the baseline, and a split check |
+| `review.py` | Review page and workbooks for the approval study and the adjudication, and reading the filled workbooks back |
 | `approvals/` | Assignments and each person's exported decisions (committed: real people's decisions) |
 | `results/` | Run output, JSON and CSV per request (committed: the evidence for the report) |
 | `reports/` | What the scripts above write |
@@ -252,3 +254,31 @@ python -m bench.approvals report                                           # rep
 
 `export` reads your local MongoDB (`BENCH_MONGO_URL`, default `mongodb://localhost:27018`) and keeps
 only the benchmark requests, so your own test requests are left out.
+
+### Faster: the review page and workbooks
+
+Entering 50 requests in the app takes a long time, so there is a second way with the same
+decisions. `python -m bench.review make` writes `bench/review/`:
+
+- `approvals.html`: every benchmark request as the app's verdict screen shows it, from the
+  recorded run `eval_det_1` (live stack, real task and trace ids): what the guest asked, what the
+  AI understood, the recommended stay and its facts, the explanation (the app's own `explain()`),
+  each agent's vote, dissent, risks and the other nine ranked stays. No labels, no answer key.
+- `approvals_farzaan.xlsx`, `approvals_prajeet.xlsx`: one row per request, with Decision
+  (approve / edit / reject), Chosen instead (for an edit) and Reason. They start empty.
+- `adjudication.xlsx`: the rows of `disagreements.csv` with the stay's facts next to both
+  labellers' values and notes; the AGREED cell is open only where the two differ.
+
+Do the approval workbook first, then the adjudication (it shows the labels). Read them back with:
+
+```bash
+python -m bench.review read-approvals --name farzaan --file bench/review/approvals_farzaan.xlsx
+python -m bench.review read-approvals --name prajeet --file bench/review/approvals_prajeet.xlsx
+python -m bench.review read-adjudication --file bench/review/adjudication.xlsx
+python -m bench.approvals report && python -m bench.agree --run eval_det_1 --record
+```
+
+`read-approvals` refuses an edit without a ranked stay or a reason and a rejection without a reason,
+and writes `approvals/<name>.json` marked `method: review_sheet`; the report says which way each
+person decided. What this way does not do: the decisions are not stored on the task, as feedback or
+on `ai.approvals`, because they are not made through the API. Needs `pip install openpyxl`.
