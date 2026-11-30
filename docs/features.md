@@ -16,15 +16,15 @@ mandatory feature (see [TEAM.md](../TEAM.md)). The remaining 13.x features are e
 | 13.1 Concurrent double-booking prevention | Core (mandatory) | Prajeet | Done | `npm run demo:booking`; `test:db` booking tests | [slice3](slice3-bookings.md) |
 | 13.2 Kafka failure and recovery | Core (mandatory) | Prajeet | Done | `npm run demo:recovery`; transitions tests | [slice3](slice3-bookings.md) |
 | 13.9 Redis cache invalidation | Core (mandatory) | Sharan | Done | `npm run demo:cache`; property `test:db` | [slice2](slice2-properties-search.md) |
-| 13.10 Agent timeout and partial result | Core (mandatory) | Kavan | Done | `npm run smoke:ai -- --timeout`; AI tests | services/ai-service |
-| 13.11 Three concurrent debates, trace isolation | Core (mandatory) | Kavan | Done | `npm run smoke:ai` ("Three debates at once"); AI tests | services/ai-service |
+| 13.10 Agent timeout and partial result | Core (mandatory) | Kavan | Done | `npm run smoke:ai -- --timeout`; `python -m bench.demo faults`; AI tests | [slice5](slice5-ai-agents.md) |
+| 13.11 Three concurrent debates, trace isolation | Core (mandatory) | Kavan | Done | `npm run smoke:ai` ("Three debates at once"); `python -m bench.demo concurrent`; AI tests | [slice5](slice5-ai-agents.md) |
 | 13.3 Dynamic availability conflict resolution | Team-assigned | Sharan | Done | property `test:db` ("13.3: concurrent blocks") | [slice2](slice2-properties-search.md) |
 | 13.4 Real-time collaborative booking state | Team-assigned | Timothy | Done | `npm run demo:realtime` | [slice4](slice4-reviews-analytics-realtime.md) |
 | 13.8 Search strategy trade-off | Team-assigned | Sharan | Done | `npm run bench:search`; results in the slice 2 note | [slice2](slice2-properties-search.md) |
-| 13.12 Live instructor change request | Team-assigned | Farzaan | To confirm | live during the demo | to confirm |
-| 13.5 AI recommendation disagreement | Extension | Kavan | Built: disagreement measure, challenges, votes and dissent stored | `npm run smoke:ai`; AI tests | services/ai-service |
-| 13.6 Explainable recommendation comparison | Extension | Kavan | Partial: comparison and scoring built; weight change and rerun to record | to add | services/ai-service |
-| 13.7 Human-designed fairness test | Extension | Kavan | Partial: auditor built; adversarial cases and write-up to record | to add | services/ai-service |
+| 13.12 Live instructor change request | Team-assigned | Farzaan | Partial: rehearsal procedure ready (change, test, rebuild one service, revert); not yet rehearsed on one of the spec's examples | live during the demo; rehearsal steps in the runbook | [slice1 runbook](slice1-change-request-runbook.md) |
+| 13.5 AI recommendation disagreement | Extension | Kavan | Built: disagreement measure, challenges, votes and dissent stored | `npm run smoke:ai`; AI tests | [slice5](slice5-ai-agents.md) |
+| 13.6 Explainable recommendation comparison | Extension | Kavan | Done: matcher-v1 vs matcher-v2 (less weight on price) on the same 50 requests, precision@3 0.815 to 0.822; matcher-v3 from approval feedback evaluated and not promoted | `python -m bench.compare eval_det_1 eval_det_2` (bench/reports/matcher-v1_vs_v2.md, feedback_eval_det_1.md) | [slice5 §3](slice5-ai-agents.md) |
+| 13.7 Human-designed fairness test | Extension | Kavan | Done: new-listing exposure, popularity twins and cheapest-only checks over 27 requests; known limitation: new listings still under-shown in the final top 3 (0.55) | `python -m bench.fairness --run eval_det_1` (bench/reports/fairness_eval_det_1.md); `test_fairness_*` in tests/test_scoring.py | [slice5 §6](slice5-ai-agents.md) |
 
 ## Three proposed extensions (13.14)
 
