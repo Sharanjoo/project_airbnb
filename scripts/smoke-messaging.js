@@ -6,7 +6,8 @@
 // 1. A new guest requests a booking with a note: exactly one thread and one message appear.
 // 2. The very same booking.requested record is delivered again: counts do not change.
 // 3. A third user cannot open, read, post to or mark the conversation.
-// 4. The host replies; the guest reads it; the live push carries ids only.
+// 4. The host replies: sent, delivered once the guest's client fetches it, then read;
+//    the live push carries ids only and reaches nobody else.
 const { randomUUID } = require('crypto');
 const { MongoClient } = require('mongodb');
 const WebSocket = require('ws');
@@ -221,7 +222,8 @@ async function main() {
     // ---- 4. reply, read status, live push
     console.log('\nReply, read status and live push');
     const guestSocket = await listen(guest.token);
-    // The gateway does not yet stop anyone joining another user's channel (see the PR notes); prove the frame has no text anyway
+    // A third user asks to join the guest's channel and the listing's: the gateway ignores the
+    // guest's channel, and message.sent never goes to a listing channel
     const snooper = await listen(outsider.token, [`user:${guest.user_id}`, `property:${propertyId}`]);
     sockets.push(guestSocket, snooper);
     const reply = `Late arrival is fine, the lockbox code comes the day before (${run})`;
@@ -233,14 +235,20 @@ async function main() {
       check(frame && !JSON.stringify(frame).includes('lockbox'), 'the push carries ids only, no message text', JSON.stringify(frame));
       await sleep(500); // the same push reaches the other socket a moment later
       const leaked = snooper.frames.filter((f) => f.type === 'message.sent');
-      check(leaked.every((f) => !JSON.stringify(f).includes('lockbox')), `a third user who joined the guest's channel sees no message text (got ${leaked.length} frame(s), ids only)`);
+      check(leaked.length === 0, "a third user who asked for the guest's channel gets no message.sent", `got ${leaked.length} frame(s)`);
     } else {
       skip(`live push: notification gateway not reachable at ${NOTIFY}`);
     }
+    // delivery_status: sent -> delivered (the guest's client fetched it) -> read
+    const replyId = sent.body?.data?.message_id;
+    const statusOf = async (token) => ((await call('messaging', '/messages/list', tid, { token })).body?.data?.items || []).find((m) => m.message_id === replyId)?.delivery_status;
+    check(sent.body?.data?.delivery_status === 'sent', 'reply delivery_status: sent (Kafka accepting it is not delivery)');
+    check(await statusOf(host.token) === 'sent', 'the host listing their own reply leaves it sent');
+    check(await statusOf(guest.token) === 'delivered', "reply delivered once the guest's client fetched it");
     const read = await call('messaging', '/messages/markRead', tid, { token: guest.token });
     check(read.status === 200 && read.body.data.marked_read === 1 && read.body.data.unread_count === 0, 'guest marked the reply read', describe(read));
     const seen = (await call('messaging', '/messages/list', tid, { token: host.token })).body?.data?.items || [];
-    check(seen.length === 2 && seen[1].read_at, 'host sees 2 messages, the reply marked read');
+    check(seen.length === 2 && seen[1].read_at && seen[1].delivery_status === 'read', 'host sees 2 messages, the reply marked read (delivery_status read)');
   } finally {
     for (const s of sockets) s?.ws.close();
     await producer.disconnect();

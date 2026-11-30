@@ -117,6 +117,17 @@ function buildRouter({ bus, store = createStore(), directory = defaultDirectory 
       if (!before || before.thread_id !== doc._id) throw Errors.validation([{ field: 'before', issue: 'not a message in this thread' }]);
     }
     const { rows, hasMore, nextBefore } = await store.messages.listPage(doc._id, { before, limit: req.body.limit });
+    // This response hands the caller the messages addressed to them: they have fetched them,
+    // which is what "delivered" means (not displayed, not acknowledged by a device). Only
+    // their own incoming messages are marked; the sender listing changes nothing.
+    const incoming = rows.filter((m) => m.receiver_id === req.user.id && !m.delivered_at && !m.read_at);
+    if (incoming.length) {
+      const ids = incoming.map((m) => m._id);
+      await store.messages.markDelivered(doc._id, req.user.id, ids);
+      // Answer with what is stored: a concurrent list or markRead may have written first.
+      const stored = await store.messages.deliveryState(ids);
+      for (const m of incoming) Object.assign(m, stored.get(m._id));
+    }
     return ok(res, { items: rows.map(messageModel.toApi), has_more: hasMore, next_before: nextBefore });
   }));
 

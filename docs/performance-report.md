@@ -36,6 +36,8 @@ Every test user, booking, event and AI task was deleted after the runs
 | 2. Booking end to end | API p95 6–14 ms; Kafka → worker → MySQL p95 5–13 ms; at 200 bookings/s nothing was lost and the backlog was gone 14 ms after the last request |
 | 4. Kafka scaling | 1 → 3 booking workers: 613 → 1,113 bookings/s (1.8×). Three consumer groups on one topic each got every event, and the booking worker kept its speed (573 → 565/s) |
 | 6. Failure recovery | Worker killed mid-backlog, and MySQL stopped for 8 s: 0 lost, 0 duplicated in both cases |
+| Rejected messages (§6.2) | 0 rejected in the load runs (all messages valid). With 20 bad messages injected under 200/s load: 80 dead-letter records (each rejected by all 4 consumer groups), 0 valid bookings lost |
+| 7. AI throughput (slide 5) | 100 JMeter users, recommendations ready per minute: B 30.0, B+S 44.8, B+S+K 106.4, B+S+K+Other 131.6 (4.4×). Kafka is in all four; K = 3 replicas of each AI consumer |
 | 3. AI debate | Rule-based parser: verdict p50 43 ms (1 debate), 87 ms (3 at once). Local LLM parser: ~10 s per request alone, and 3 of 9 timed out with 3 at once |
 
 ## 1. Property search throughput and latency
@@ -279,6 +281,42 @@ records and commits its own offset on the DLQ topic, so each one is sent once).
 The single-booking walk-through for the live demo is `npm run demo:recovery`
 (Slice 3).
 
+### Rejected messages (spec §6.2)
+
+Every service validates the shared envelope before publishing (`EventBus.publish`
+refuses an invalid one) and every consumer validates again after reading; anything
+malformed or invalid goes to `<topic>.dlq` with the reason, not to the handler.
+
+**Across the load runs above, no message was rejected.** Every message came from the
+services through `EventBus.publish`, so every one was valid, and the runs show it: in
+experiments 2, 4 and the consumer-groups run, every accepted booking was written exactly
+once (0 missing), which could not happen if the booking worker had rejected any. The
+recovery runs measured the dead-letter topic directly: 0 records in the crash test and 6
+in the MySQL outage, and those 6 failed after their retries; they were not rejected for
+their content. (The earlier runs did not count the other consumer groups' dead-letter
+records separately; the measurement below does.)
+
+Because "0 rejected" alone proves nothing, `run-rejections.sh` repeats the 200/s booking
+load (30 s) and, while it runs, publishes 10 malformed messages (not JSON) and 10 invalid
+envelopes (a missing `event_id`, or a timestamp an hour in the future) straight to
+`booking.requested`, bypassing `EventBus.publish`. Four consumer groups read that topic and
+each validates on its own, so each bad message should be rejected four times:
+
+| Measured (2026-11-28) | Result |
+|---|---|
+| Valid bookings | 5,988 accepted, 5,988 written, 0 missing; pipeline p95 16 ms |
+| Bad messages injected | 20 (10 malformed, 10 invalid envelopes) |
+| Dead-letter records for them | **80** = 20 × 4 groups (40 "malformed JSON", 40 "invalid envelope: …") |
+| Per group | booking-worker-cg 20, messaging-cg 20, analytics-cg 20, notify-cg 20 |
+| Trace steps recorded as `rejected` | 60 (the analytics worker records none, by design) |
+
+So validation runs under load, in every consumer, without slowing or losing valid traffic.
+The same rules are covered by tests: `packages/common/test/envelope.test.js` (a missing
+`trace_id`, an unknown field, a non-UTC or future timestamp, an `event_type` that does not
+match the topic, a bad `entity`) and `packages/common/test/consumer.test.js` (malformed JSON
+and an invalid envelope go to the DLQ with their reason, without calling the handler).
+Results: `tests/load/results/rejected-messages-summary.csv`.
+
 ## 3. AI debate timings
 
 `ai-timings.js` submits a trip request through the gateway as a test guest,
@@ -311,6 +349,68 @@ cost of more database reads.
 
 **Bottleneck:** the LLM parser. The demo uses the rule-based parser.
 
+## 7. AI throughput by configuration (presentation slide 5)
+
+The slide asks for 100 simultaneous JMeter users on at least 10,000 records and a
+throughput comparison of four configurations: B, B+S (semantic caching), B+S+K
+(Kafka) and B+S+K+Other.
+
+**Workload.** `tests/load/ai.jmx`, 100 JMeter threads, 300 s per configuration.
+Each thread is a signed-in guest that sends one of the 46 text requests from the AI
+benchmark (`services/ai-service/bench/requests.json`), polls the task once a second
+until the recommendation is ready (`AWAITING_APPROVAL`), then sends the next one.
+`POST /ai/requests` answers 202 at once, so the 202s say nothing about throughput:
+the number counted is **recommendations ready per minute**, from 60 s after the
+first request to the end (the first minute is all 100 users starting at once).
+The agents rank the 10,000-listing pool; the parser's model is `llama3.2:3b` on
+Ollama. Kafka carries every AI request in all four configurations, because the
+agents only talk through it.
+
+| | What changes | Recommendations per minute | Submit to ready p50 / p95 | Not ready (timed out) | Parses: model / cache / rules only |
+|---|---|---|---|---|---|
+| **B** | Every request goes to the model; 1 of each agent | **30.0** | 126 s / 226 s | 0 of 151 | 149 / 0 / 0 |
+| **B+S** | + semantic cache (`SEMANTIC_CACHE=on`) | **44.8** (1.5×) | 121 s / 179 s | 0 of 219 | 44 / 193 / 0 |
+| **B+S+K** | + Kafka consumer scaling: 3 replicas of the parser and of each analysis agent | **106.4** (3.5×) | 43 s / 117 s | 19 of 494 (4%) | 45 / 509 / 0 |
+| **B+S+K+Other** | + model routing (`LLM_ROUTING=on`): requests the rules read fully skip the model | **131.6** (4.4×) | 34 s / 69 s | 111 of 760 (15%) | 5 / 63 / 729 |
+
+![AI recommendation throughput by configuration](performance/slide5-ai-throughput.svg)
+
+**What each step shows**
+
+- **B:** one parser calls the model for every request, about 2 s each, so 100
+  users wait in a queue in front of it: a recommendation takes about 2 minutes,
+  almost all of it queueing.
+- **S:** after the first pass over the 46 requests, most parses come from the
+  semantic cache (193 hits, 44 model calls). The parser is still one consumer
+  handling one message at a time, so the gain is 1.5×, not more. The hit rate is
+  high because the workload repeats the same 46 requests; real traffic repeats
+  less.
+- **K:** `ai.requests` and the debate topics have 6 partitions. Three replicas of
+  each consumer split them, and messages are keyed by `trace_id`, so one request's
+  messages stay on one replica; the Chair keeps its state in MongoDB and stays at 1.
+  The model server ran 4 requests at once (`OLLAMA_NUM_PARALLEL=4`), so three parsers
+  really overlap. A first run that scaled only the parser reached 87.6 per minute
+  with 87 tasks timed out: the single matching, risk and fairness agents, each
+  ranking 10,000 listings, became the bottleneck (`ai-configs-parser-only-summary.csv`).
+- **Other (model routing):** our own optimization. The rules read 729 of 813
+  requests completely, so only 5 needed the model and 63 came from the cache.
+  The parser is no longer the limit; the analysis agents are again, and 15% of
+  tasks timed out because fewer than 2 agents answered within the normal round
+  deadlines (20 s and 15 s). Those are not counted as throughput. A fourth
+  replica of each agent, or a smaller candidate set before ranking, is the
+  next step.
+
+**Settings for these runs only** (`tests/load/docker-compose.ai-loadtest.yml`):
+the 10,000-listing pool; the task and parser deadlines raised from 120 s and 30 s to
+900 s, so queueing alone does not cancel a task; the model timeout at 25 s (Kavan's
+benchmark setting), after which the parser falls back to its rules (7 to 24 parses
+per configuration did); a test-only Ollama with 4 parallel slots. The round
+deadlines for the agents are the normal ones. Same laptop as every other test here.
+
+The semantic cache and model routing are Kavan's (slice 5, #30). This run used
+that branch; on `main` before #30 merges, `SEMANTIC_CACHE` and `LLM_ROUTING` do
+nothing.
+
 ## Bottlenecks found
 
 | Where | Evidence | What would help |
@@ -340,8 +440,8 @@ cost of more database reads.
 
 | | |
 |---|---|
-| Test plans | `tests/load/search.jmx`, `tests/load/booking.jmx` |
-| Runners | `run-search.sh`, `run-indexing.sh`, `run-booking.sh`, `run-kafka-scaling.sh`, `run-consumer-groups.sh`, `run-recovery.sh`, `ai-timings.js` |
-| Checks | `booking-e2e.js`, `drain-measure.js`, `groups-measure.js`, `recovery-check.js`, `summarize.js` |
+| Test plans | `tests/load/search.jmx`, `tests/load/booking.jmx`, `tests/load/ai.jmx` |
+| Runners | `run-search.sh`, `run-indexing.sh`, `run-booking.sh`, `run-kafka-scaling.sh`, `run-consumer-groups.sh`, `run-recovery.sh`, `run-rejections.sh`, `run-ai-configs.sh` (with `docker-compose.ai-loadtest.yml`), `ai-timings.js` |
+| Checks | `booking-e2e.js`, `drain-measure.js`, `groups-measure.js`, `recovery-check.js`, `rejects.js`, `ai-requests.js`, `ai-throughput.js`, `summarize.js` |
 | Charts | `tests/load/make-charts.js` → `docs/performance/*.svg` |
 | Results | `tests/load/results/`: each experiment's summary CSV and run info are committed (the numbers behind this report); raw JTL files stay local |

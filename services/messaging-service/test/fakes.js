@@ -44,7 +44,7 @@ function fakeStore() {
         clock += 1000;
         const m = {
           _id: newId('msg'), thread_id: threadId, sender_id: senderId, receiver_id: receiverId, message_text: text,
-          timestamp: timestamp || new Date(clock), read_at: null, client_ref: clientRef, reservation_id: reservationId, notified: false,
+          timestamp: timestamp || new Date(clock), delivered_at: null, read_at: null, client_ref: clientRef, reservation_id: reservationId, notified: false,
         };
         if (dedupeKey) { m.client_message_id = dedupeKey; byDedupe.set(dedupeKey, m._id); }
         messages.set(m._id, m);
@@ -58,10 +58,25 @@ function fakeStore() {
         const page = rows.slice(-limit).map((m) => structuredClone(m));
         return { rows: page, hasMore, nextBefore: hasMore ? page[0]._id : null };
       },
+      async markDelivered(threadId, receiverId, ids, { now = new Date() } = {}) {
+        let n = 0;
+        for (const id of ids) {
+          const m = messages.get(id);
+          if (m && m.thread_id === threadId && m.receiver_id === receiverId && !m.delivered_at && !m.read_at) { m.delivered_at = now; n++; }
+        }
+        return n;
+      },
+      async deliveryState(ids) {
+        return new Map(ids.filter((id) => messages.has(id)).map((id) => [id, { delivered_at: messages.get(id).delivered_at, read_at: messages.get(id).read_at }]));
+      },
       async markRead(threadId, readerId, { upTo = null } = {}) {
         let n = 0;
         for (const m of messages.values()) {
-          if (m.thread_id === threadId && m.receiver_id === readerId && !m.read_at && (!upTo || cmp(m, upTo) <= 0)) { m.read_at = new Date(); n++; }
+          if (m.thread_id === threadId && m.receiver_id === readerId && !m.read_at && (!upTo || cmp(m, upTo) <= 0)) {
+            m.read_at = new Date();
+            m.delivered_at = m.delivered_at || m.read_at;
+            n++;
+          }
         }
         return n;
       },

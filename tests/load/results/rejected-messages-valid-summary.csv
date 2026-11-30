@@ -1,0 +1,2 @@
+label,requests,send_rate_per_s,accepted,non_202,written,missing,api_p50_ms,api_p95_ms,api_p99_ms,pipeline_measured,pipeline_avg_ms,pipeline_p50_ms,pipeline_p95_ms,pipeline_p99_ms,pipeline_max_ms,drain_ms,client_e2e_p50_ms,client_e2e_p95_ms,clock_offset_ms
+rejects-20261128T192250-valid,5990,201.5,5988,2,5988,0,5,9,12,5988,6,4,16,23,52,19,-2,11,8

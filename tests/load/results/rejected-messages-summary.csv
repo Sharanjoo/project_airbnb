@@ -1,0 +1,2 @@
+label,injected,dlq_records,malformed,invalid_envelope,booking_worker_cg,messaging_cg,analytics_cg,notify_cg,trace_steps_rejected
+rejects-20261128T192250,20,80,40,40,20,20,20,20,60
