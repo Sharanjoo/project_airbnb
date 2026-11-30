@@ -343,7 +343,14 @@ the recommendation as it is, edits it to another stay from the debate, or reject
 reason; the decision is stored on the task and as feedback with the trace_id. Farzaan enters
 R01–R25 and Prajeet R26–R50, who did not label and have not seen the answer key (`bench/approvals/assignments.md`), 50 decisions in all, then
 `python -m bench.approvals export --name <person>`; `python -m bench.approvals report` writes
-`bench/reports/approvals.md` (approved as-is / edited / rejected, reasons). Status: not done yet.
+`bench/reports/approvals.md` (approved as-is / edited / rejected, reasons). Because entering 50
+requests in the app is slow, the same decisions can instead be made on a review page of the recorded
+run (`python -m bench.review make`: each request as the verdict screen shows it, with the agents'
+votes and the other ranked stays) and entered in a workbook; `bench.review read-approvals` turns it
+into the same export, marked `method: review_sheet`. Those decisions are still real people's, but
+they do not go through the API, so they are not stored as feedback or on `ai.approvals`; the
+report says which way was used. The adjudication has a workbook too (`adjudication.xlsx`, the stay's
+facts next to both labels). Status: not done yet.
 
 **Qualitative cases** (`python -m bench.cases --run eval_det_1`, `bench/reports/cases_eval_det_1.md`).
 Found by rule, not picked by hand:
