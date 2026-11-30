@@ -31,6 +31,36 @@ function fakeRepo({ reservations = [], mongoDown = false } = {}) {
       const avg = all.length ? Math.round((all.reduce((s, d) => s + d.rating, 0) / all.length) * 100) / 100 : null;
       return { items: all.slice((page - 1) * pageSize, page * pageSize), review_count: all.length, average_rating: avg };
     },
+    async listByHost(hid, { page, pageSize, answered }) {
+      const all = [...docs.values()].filter((d) => d.host_id === hid);
+      const shown = all
+        .filter((d) => (answered === 'yes' ? d.response_text : answered === 'no' ? !d.response_text : true))
+        .sort((a, b) => b.created_datetime.localeCompare(a.created_datetime));
+      const avg = all.length ? Math.round((all.reduce((t, d) => t + d.rating, 0) / all.length) * 100) / 100 : null;
+      return {
+        items: shown.slice((page - 1) * pageSize, page * pageSize),
+        matching: shown.length,
+        review_count: all.length,
+        average_rating: avg,
+        unanswered: all.filter((d) => !d.response_text).length,
+      };
+    },
+    async propertyTitles(ids) { return new Map(ids.map((id) => [id, 'Loft'])); },
+    guestDocs: new Map(),
+    async insertGuestReview(doc) {
+      const existing = [...this.guestDocs.values()].find((d) => d.reservation_id === doc.reservation_id);
+      if (existing) return { inserted: false, existing: { ...existing } };
+      this.guestDocs.set(doc.review_id, { ...doc });
+      return { inserted: true };
+    },
+    async markGuestReviewPublished(id) { this.guestDocs.get(id).event_published = true; },
+    async listByGuest(gid, { page, pageSize }) {
+      const all = [...this.guestDocs.values()].filter((d) => d.guest_id === gid).sort((a, b) => b.created_datetime.localeCompare(a.created_datetime));
+      const avg = all.length ? Math.round((all.reduce((t, d) => t + d.rating, 0) / all.length) * 100) / 100 : null;
+      return { items: all.slice((page - 1) * pageSize, page * pageSize), review_count: all.length, average_rating: avg };
+    },
+    async reviewedByHost(hid, ids) { return [...this.guestDocs.values()].filter((d) => d.host_id === hid && ids.includes(d.reservation_id)).map((d) => d.reservation_id); },
+    async hostNames(ids) { return new Map(ids.map((id) => [id, 'Maya'])); },
     async setResponse(id, text) {
       const d = docs.get(id);
       if (!d || d.response_text) return null;
@@ -275,7 +305,8 @@ test('respond: listing host answers once -> 200, review.responded published', ()
     const ev = bus.sent.find((s) => s.topic === 'review.responded');
     assert.ok(ev);
     assert.strictEqual(ev.env.actor_type, 'host');
-    assert.deepStrictEqual(ev.env.payload, { review_id: id, property_id: 'prp_1', host_id: 'hst_1' }); // API doc §10
+    // API doc §10 payload, plus the guest so the notification centre can tell them
+    assert.deepStrictEqual(ev.env.payload, { review_id: id, property_id: 'prp_1', host_id: 'hst_1', guest_id: 'gst_1' });
 
     const twice = await call(base, '/reviews/respond', { review_id: id, response_text: 'Again' }, HOST);
     assert.strictEqual(twice.status, 409);
@@ -301,4 +332,115 @@ test('respond: Kafka down still saves the answer -> 200', () =>
     const { status } = await call(base, '/reviews/respond', { review_id: created.body.data.review_id, response_text: 'Thank you!' }, HOST);
     assert.strictEqual(status, 200);
     assert.strictEqual(repo.docs.get(created.body.data.review_id).response_text, 'Thank you!');
+  }));
+
+// Reviews for a host
+test('byHost: a host sees every review on their listings with the guest id, the title and what still needs a reply', () =>
+  withService({}, async ({ base }) => {
+    const created = await call(base, '/reviews/create', review(), GUEST);
+    const id = created.body.data.review_id;
+
+    const first = await call(base, '/reviews/byHost', {}, HOST);
+    assert.strictEqual(first.status, 200);
+    assert.strictEqual(first.body.data.review_count, 1);
+    assert.strictEqual(first.body.data.unanswered, 1);
+    assert.strictEqual(first.body.data.items[0].guest_id, 'gst_1');
+    assert.strictEqual(first.body.data.items[0].property_title, 'Loft');
+    assert.strictEqual(first.body.data.items[0].guest_first_name, 'Ana');
+
+    await call(base, '/reviews/respond', { review_id: id, response_text: 'Thanks for staying!' }, HOST);
+    const after = await call(base, '/reviews/byHost', {}, HOST);
+    assert.strictEqual(after.body.data.unanswered, 0);
+    const waiting = await call(base, '/reviews/byHost', { answered: 'no' }, HOST);
+    assert.strictEqual(waiting.body.data.items.length, 0);
+    assert.strictEqual(waiting.body.data.total, 0, 'the total follows the filter, so paging works on every tab');
+    assert.strictEqual((await call(base, '/reviews/byHost', { answered: 'yes' }, HOST)).body.data.total, 1);
+    const done = await call(base, '/reviews/byHost', { answered: 'yes' }, HOST);
+    assert.strictEqual(done.body.data.items.length, 1);
+  }));
+
+test('byHost: another host sees none of it, guests are refused, a host cannot ask for someone else', () =>
+  withService({}, async ({ base }) => {
+    await call(base, '/reviews/create', review(), GUEST);
+    const other = await call(base, '/reviews/byHost', {}, OTHER_HOST);
+    assert.strictEqual(other.body.data.review_count, 0);
+    assert.strictEqual((await call(base, '/reviews/byHost', {}, GUEST)).status, 403);
+    assert.strictEqual((await call(base, '/reviews/byHost', { host_id: 'hst_1' }, OTHER_HOST)).status, 403);
+    assert.strictEqual((await call(base, '/reviews/byHost', {}, {})).status, 401);
+    assert.strictEqual((await call(base, '/reviews/byHost', { answered: 'maybe' }, HOST)).status, 400);
+  }));
+
+// Hosts reviewing guests
+const guestReview = (over = {}) => ({ reservation_id: 'res_done', rating: 4, review_text: 'Polite, tidy and left the place clean.', ...over });
+
+test('guest review: the host of a completed stay reviews the guest, and the guest is announced on review.created', () =>
+  withService({}, async ({ base, repo, bus }) => {
+    const { status, body } = await call(base, '/guestReviews/create', guestReview(), HOST);
+    assert.strictEqual(status, 201);
+    assert.match(body.data.review_id, /^grv_/);
+    assert.strictEqual(body.data.guest_id, 'gst_1');
+    assert.strictEqual('event_published' in body.data, false);
+    assert.strictEqual(repo.guestDocs.size, 1);
+    assert.strictEqual(repo.docs.size, 0, 'a guest review never lands in the listing reviews');
+
+    const ev = bus.sent.find((s) => s.topic === 'review.created');
+    assert.strictEqual(ev.env.actor_type, 'host');
+    assert.strictEqual(ev.env.payload.review_type, 'guest');
+    assert.strictEqual(ev.env.payload.guest_id, 'gst_1');
+    assert.strictEqual(ev.env.payload.host_id, 'hst_1');
+  }));
+
+test('guest review: once per stay, only the host of that stay, only after it is over, validated', () =>
+  withService({}, async ({ base }) => {
+    assert.strictEqual((await call(base, '/guestReviews/create', guestReview(), HOST)).status, 201);
+    const twice = await call(base, '/guestReviews/create', guestReview(), HOST);
+    assert.strictEqual(twice.status, 409);
+    assert.strictEqual(twice.body.error.code, 'ALREADY_REVIEWED');
+    assert.strictEqual((await call(base, '/guestReviews/create', guestReview(), OTHER_HOST)).status, 403);
+    assert.strictEqual((await call(base, '/guestReviews/create', guestReview(), GUEST)).status, 403, 'a guest cannot review a guest');
+    assert.strictEqual((await call(base, '/guestReviews/create', guestReview({ reservation_id: 'res_nope' }), HOST)).status, 404);
+    assert.strictEqual((await call(base, '/guestReviews/create', guestReview({ rating: 6 }), HOST)).status, 400);
+    assert.strictEqual((await call(base, '/guestReviews/create', guestReview({ review_text: 'short' }), HOST)).status, 400);
+    assert.strictEqual((await call(base, '/guestReviews/create', guestReview(), {})).status, 401);
+  }));
+
+test('guest review: a stay that is not completed yet is refused', () =>
+  withService({}, async ({ base }) => {
+    assert.strictEqual((await call(base, '/guestReviews/create', guestReview({ reservation_id: 'res_upcoming' }), HOST)).status, 422);
+  }));
+
+test('guest review: Kafka down keeps the review, and the same request again announces it without a second one', () =>
+  withService({}, async ({ base, repo, bus }) => {
+    bus.fail = true;
+    assert.strictEqual((await call(base, '/guestReviews/create', guestReview(), HOST)).status, 503);
+    assert.strictEqual(repo.guestDocs.size, 1);
+    bus.fail = false;
+    assert.strictEqual((await call(base, '/guestReviews/create', guestReview(), HOST)).status, 200);
+    assert.strictEqual(repo.guestDocs.size, 1);
+    assert.strictEqual(bus.sent.filter((s) => s.topic === 'review.created').length, 1);
+  }));
+
+test('byGuest: a guest reads what hosts wrote about them, a host reads any guest, a guest cannot read another guest', () =>
+  withService({}, async ({ base }) => {
+    await call(base, '/guestReviews/create', guestReview({ rating: 5 }), HOST);
+    const own = await call(base, '/guestReviews/byGuest', {}, GUEST);
+    assert.strictEqual(own.status, 200);
+    assert.strictEqual(own.body.data.review_count, 1);
+    assert.strictEqual(own.body.data.average_rating, 5);
+    assert.strictEqual(own.body.data.items[0].host_name, 'Maya');
+    assert.strictEqual('host_id' in own.body.data.items[0], false);
+    const asHost = await call(base, '/guestReviews/byGuest', { guest_id: 'gst_1' }, OTHER_HOST);
+    assert.strictEqual(asHost.body.data.review_count, 1);
+    assert.strictEqual((await call(base, '/guestReviews/byGuest', { guest_id: 'gst_1' }, OTHER_GUEST)).status, 403);
+    assert.strictEqual((await call(base, '/guestReviews/byGuest', {}, HOST)).status, 400, 'a host has to say which guest');
+  }));
+
+test('reviewed: a host learns which of their stays already have a guest review', () =>
+  withService({}, async ({ base }) => {
+    await call(base, '/guestReviews/create', guestReview(), HOST);
+    const mine = await call(base, '/guestReviews/reviewed', { reservation_ids: ['res_done', 'res_other'] }, HOST);
+    assert.deepStrictEqual(mine.body.data.reviewed, ['res_done']);
+    const other = await call(base, '/guestReviews/reviewed', { reservation_ids: ['res_done'] }, OTHER_HOST);
+    assert.deepStrictEqual(other.body.data.reviewed, []);
+    assert.strictEqual((await call(base, '/guestReviews/reviewed', { reservation_ids: [] }, HOST)).status, 400);
   }));
