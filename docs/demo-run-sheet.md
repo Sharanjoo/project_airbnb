@@ -34,7 +34,7 @@ If a smoke check fails, stop and fix it before the demo: every later step depend
 
 | # | Feature | Who | Command or screen | What to point at |
 |---|---|---|---|---|
-| 1 | Sign-up, login, gateway | Farzaan | Login page: sign up a guest, log in | The JWT carries `sub` and `role`; the gateway sets `X-User-Id` / `X-User-Role` and drops spoofed ones; an expired token on a public page continues anonymously |
+| 1 | Sign-up, login, gateway | Farzaan | Login page: sign up a guest, log in; then the two curl lines in [slice1-demo.md](slice1-demo.md) | The JWT carries `sub` and `role`; the gateway sets `X-User-Id` / `X-User-Role` and drops spoofed ones (a guest token claiming admin gets 403); an expired token on a public page continues anonymously |
 | 2 | Search, listing page | Sharan | Search page, then a listing | Filters, the `mysql · MISS · N ms` badge, unavailable dates on the listing |
 | 3 | 13.9 cache invalidation | Sharan | `npm run demo:cache` | MISS, then HIT (faster), the host changes the price, the next search is a MISS with the new price. Optional: `docker compose stop redis`, run again, every search says BYPASS and still works, then `docker compose start redis` |
 | 4 | 13.8 search strategies | Sharan | [slice2 doc, 13.8 table](slice2-properties-search.md) | MySQL 79 req/s vs MongoDB 47 (p95 566 vs 1,035 ms), cache 147; why MySQL stays the default. Live, if time allows: the same search with header `X-Search-Strategy: mongo` |
@@ -42,14 +42,14 @@ If a smoke check fails, stop and fix it before the demo: every later step depend
 | 6 | Booking request and host approval | Prajeet | Listing page as a guest: request; Reservation requests page as the host: approve | The request answers 202 PENDING at once; the host's page updates live; the guest's My trips shows CONFIRMED |
 | 7 | 13.1 no double booking | Prajeet | `npm run demo:booking` | Ten guests, same nights, at the same moment: one REQUESTED, nine REJECTED with DATE_CONFLICT; the night rows in MySQL; after the cancel, someone else gets the nights |
 | 8 | 13.2 failure and recovery | Prajeet | `npm run demo:recovery` | Worker stopped: Kafka keeps the event, nothing in MySQL; restarted: exactly one reservation; offsets rewound: the event is skipped, nothing duplicated. Show the consumer lag in Kafka UI |
-| 9 | Messaging | Farzaan | Messages page as guest and host | The booking note opened the conversation; replies arrive live; a third user gets 404 |
+| 9 | Messaging | Farzaan | Messages page as guest and host ([slice1-demo.md](slice1-demo.md)) | The booking note opened the conversation; replies arrive live; the host's reply goes Sent, Delivered (the guest's page fetched it), Read; a third user gets 404 |
 | 10 | 13.4 real-time updates | Timothy | `npm run demo:realtime` with a listing page open (`WAIT_S=20`) | "Your dates are no longer available" appears without a reload, with its latency; the stale request is still rejected by the worker |
 | 11 | Reviews | Timothy | My trips as a guest with a finished stay: leave a review | The listing rating updates through `review.created` and the property worker |
 | 12 | Dashboards (Deliverable C) | Timothy | `/dashboards/guest`, `/dashboards/host`, then as admin `/dashboards/platform` | Every number is from the activity just created. Then open one journey: `/dashboards/platform?trace_id=<id>` with a trace id printed by `demo:booking`, and walk it service by service |
 | 13 | AI match and debate | Kavan | `/ai` as a guest: "A stay in San Jose for two people under $250 a night with parking" | Parser output, the three agents' rankings, challenges, votes, the Chair's availability check, then approve and "Request to book" |
 | 14 | 13.11 three concurrent debates | Kavan | `npm run smoke:ai` ("Three debates at once") | Three traces, each debate only sees its own frames |
 | 15 | 13.10 agent timeout | Kavan | `npm run smoke:ai -- --timeout` (about 20 s) | The risk agent is stopped; an `agent.timeout` frame after 20 s; the debate still finishes with the other agents and says so |
-| 16 | 13.12 live change request readiness | Farzaan | to confirm | to confirm |
+| 16 | 13.12 live change request readiness | Farzaan | Pending the spec text. Rehearsal: [slice1-change-request-runbook.md](slice1-change-request-runbook.md) | A small slice 1 change made, tested, rebuilt with `--no-deps` and reverted live (rehearsal change: messages at most 1000 characters). Replace with the spec's criteria once confirmed |
 | 17 | Performance (Deliverable D) | Timothy | [performance-report.md](performance-report.md) | Search throughput curve, booking pipeline latency, Kafka scaling, cache and index gains, recovery numbers, the bottlenecks |
 
 ## Integration areas each person explains

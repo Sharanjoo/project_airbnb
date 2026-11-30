@@ -126,8 +126,8 @@ test('send: stored for the other participant, 201, and message.sent carries ids 
   assert.strictEqual(r.status, 201);
   const m = r.body.data;
   assert.deepStrictEqual(
-    { sender: m.sender_id, receiver: m.receiver_id, text: m.message_text, read: m.read_at, ref: m.client_message_id },
-    { sender: 'gst_1', receiver: 'hst_1', text: 'Is early check-in possible?', read: null, ref: 'u-1' },
+    { sender: m.sender_id, receiver: m.receiver_id, text: m.message_text, status: m.delivery_status, delivered: m.delivered_at, read: m.read_at, ref: m.client_message_id },
+    { sender: 'gst_1', receiver: 'hst_1', text: 'Is early check-in possible?', status: 'sent', delivered: null, read: null, ref: 'u-1' },
   );
   assert.strictEqual(ctx.bus.sent.length, 1);
   const { topic, env, key } = ctx.bus.sent[0];
@@ -249,3 +249,77 @@ test('markRead: marks only messages addressed to the caller, optionally up to on
   assert.strictEqual((await ctx.call('/messages/markRead', { thread_id: t.thread_id }, OUTSIDER)).status, 404);
   assert.strictEqual((await ctx.call('/messages/markRead', { thread_id: t.thread_id, up_to_message_id: 'msg_notinthread' }, HOST)).status, 400);
 }));
+
+// ---------------------------------------------------------------- delivery_status
+const statuses = async (ctx, threadId, as) => (await ctx.call('/messages/list', { thread_id: threadId }, as)).body.data.items
+  .map((m) => [m.message_text, m.delivery_status]);
+
+test('delivery_status: sent -> delivered when the receiver lists it -> read after markRead', withCtx(async (ctx) => {
+  const t = await ctx.openThread();
+  await ctx.call('/messages/send', { thread_id: t.thread_id, message_text: 'g1', client_message_id: 'd-1' }, GUEST);
+  assert.strictEqual(ctx.bus.sent.length, 1, 'Kafka accepted message.sent');
+  assert.deepStrictEqual(await statuses(ctx, t.thread_id, GUEST), [['g1', 'sent']], 'published to Kafka is still only "sent"');
+
+  const asHost = (await ctx.call('/messages/list', { thread_id: t.thread_id }, HOST)).body.data.items[0];
+  assert.strictEqual(asHost.delivery_status, 'delivered', 'the receiver got the message in this response');
+  assert.ok(asHost.delivered_at && asHost.read_at === null);
+  const sender = (await ctx.call('/messages/list', { thread_id: t.thread_id }, GUEST)).body.data.items[0];
+  assert.deepStrictEqual([sender.delivery_status, sender.delivered_at], ['delivered', asHost.delivered_at], 'the sender sees it delivered');
+
+  await ctx.call('/messages/markRead', { thread_id: t.thread_id }, HOST);
+  const read = (await ctx.call('/messages/list', { thread_id: t.thread_id }, GUEST)).body.data.items[0];
+  assert.deepStrictEqual([read.delivery_status, read.delivered_at], ['read', asHost.delivered_at], 'read keeps the first delivered_at');
+  assert.ok(read.read_at);
+}));
+
+test('delivery_status: only the receiver delivers or reads; sender, outsider and admin change nothing', withCtx(async (ctx) => {
+  const t = await ctx.openThread();
+  await ctx.call('/messages/send', { thread_id: t.thread_id, message_text: 'g1' }, GUEST);
+  for (const who of [OUTSIDER, OTHER_HOST, ADMIN]) {
+    assert.strictEqual((await ctx.call('/messages/list', { thread_id: t.thread_id }, who)).status, 404);
+    assert.strictEqual((await ctx.call('/messages/markRead', { thread_id: t.thread_id }, who)).status, 404);
+  }
+  assert.strictEqual((await ctx.call('/messages/markRead', { thread_id: t.thread_id }, GUEST)).body.data.marked_read, 0, 'the sender cannot mark their own message read');
+  assert.deepStrictEqual(await statuses(ctx, t.thread_id, GUEST), [['g1', 'sent']], 'the sender listing does not deliver it');
+  const [stored] = ctx.store.messages._all.values();
+  assert.deepStrictEqual([stored.delivered_at, stored.read_at], [null, null]);
+}));
+
+test('delivery_status: markRead without a list first fills delivered_at too; repeats change nothing', withCtx(async (ctx) => {
+  const t = await ctx.openThread();
+  await ctx.call('/messages/send', { thread_id: t.thread_id, message_text: 'g1' }, GUEST);
+  await ctx.call('/messages/markRead', { thread_id: t.thread_id }, HOST);
+  const [m] = (await ctx.call('/messages/list', { thread_id: t.thread_id }, HOST)).body.data.items;
+  assert.strictEqual(m.delivery_status, 'read');
+  assert.strictEqual(m.delivered_at, m.read_at);
+  const again = (await ctx.call('/messages/list', { thread_id: t.thread_id }, HOST)).body.data.items[0];
+  assert.deepStrictEqual(again, m, 'listing again changes nothing');
+}));
+
+test('delivery_status: only the page returned is delivered, in order; older pages stay "sent" until loaded', withCtx(async (ctx) => {
+  const t = await ctx.openThread();
+  for (let i = 1; i <= 5; i++) await ctx.call('/messages/send', { thread_id: t.thread_id, message_text: `g${i}` }, GUEST);
+  const page = (await ctx.call('/messages/list', { thread_id: t.thread_id, limit: 2 }, HOST)).body.data;
+  assert.deepStrictEqual(page.items.map((m) => [m.message_text, m.delivery_status]), [['g4', 'delivered'], ['g5', 'delivered']]);
+  assert.deepStrictEqual((await statuses(ctx, t.thread_id, GUEST)).map(([, st]) => st), ['sent', 'sent', 'sent', 'delivered', 'delivered']);
+  await ctx.call('/messages/list', { thread_id: t.thread_id, before: page.next_before, limit: 2 }, HOST);
+  assert.deepStrictEqual((await statuses(ctx, t.thread_id, GUEST)).map(([, st]) => st), ['sent', 'delivered', 'delivered', 'delivered', 'delivered']);
+}));
+
+test('delivery_status: a send retry returns the stored message with its current status, publishes nothing new', withCtx(async (ctx) => {
+  const t = await ctx.openThread();
+  const body = { thread_id: t.thread_id, message_text: 'g1', client_message_id: 'retry-1' };
+  await ctx.call('/messages/send', body, GUEST);
+  await ctx.call('/messages/list', { thread_id: t.thread_id }, HOST);
+  const retry = await ctx.call('/messages/send', body, GUEST);
+  assert.deepStrictEqual([retry.status, retry.body.data.delivery_status, ctx.bus.sent.length], [200, 'delivered', 1]);
+}));
+
+test('delivery_status for documents stored before delivered_at existed', () => {
+  const { toApi } = require('../src/models/messages');
+  const base = { _id: 'msg_old', thread_id: 'thr_1', sender_id: 'gst_1', receiver_id: 'hst_1', message_text: 'x', timestamp: new Date(0) };
+  assert.deepStrictEqual([toApi({ ...base, read_at: null }).delivery_status, toApi({ ...base, read_at: null }).delivered_at], ['sent', null]);
+  const readAt = new Date(5000);
+  const old = toApi({ ...base, read_at: readAt });
+  assert.deepStrictEqual([old.delivery_status, old.delivered_at, old.read_at], ['read', readAt.toISOString(), readAt.toISOString()]);
+});
