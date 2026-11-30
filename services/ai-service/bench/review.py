@@ -313,7 +313,7 @@ def adjudication_workbook(run_id: str, pool, path: Path):
     ws.title = "Adjudicate"
     ws.append([f"Adjudication · run {run_id} · {len(rows)} rows where {names[0]} and {names[1]} differ · "
                "fill the AGREED column only where the two values differ (shaded)"])
-    head = ["label_id", "Request", "Stay", "City", "Sleeps", "Price", "Rating", "Reviews", "Amenities"]
+    head = ["label_id", "Request", "Rank", "Stay", "City", "Type", "Sleeps", "Price", "Rating", "Reviews", "Amenities"]
     for f in LABEL_FIELDS:
         head += [f"{f}: {names[0]}", f"{f}: {names[1]}", f"{f}: AGREED"]
     head += [f"notes: {names[0]}", f"notes: {names[1]}", "discussion_note"]
@@ -323,7 +323,8 @@ def adjudication_workbook(run_id: str, pool, path: Path):
         ws.add_data_validation(dv)
     for r in rows:
         p = pool.by_id.get(r["property_id"]) or {}
-        line = [r["label_id"], r["request"], f"{r['title']} ({r['property_id']})", p.get("city"), p.get("capacity"),
+        line = [r["label_id"], r["request"], int(r["label_id"].rsplit("-", 1)[1]), f"{r['title']} ({r['property_id']})", p.get("city"),
+                p.get("property_type"), p.get("capacity"),
                 p.get("nightly_price"), p.get("rating"), p.get("review_count"), ", ".join(p.get("amenities") or [])]
         for f in LABEL_FIELDS:
             line += [r[f"{f}_a"], r[f"{f}_b"], r.get(f"{f}_agreed") or None]
@@ -331,7 +332,7 @@ def adjudication_workbook(run_id: str, pool, path: Path):
         ws.append(line)
         row = ws.max_row
         for k, f in enumerate(LABEL_FIELDS):
-            col = 10 + 3 * k
+            col = len(head) - len(LABEL_FIELDS) * 3 - 3 + 1 + 3 * k
             a_cell, b_cell, agreed = (ws.cell(row=row, column=col + j) for j in range(3))
             if r[f"{f}_a"] != r[f"{f}_b"]:
                 for cell in (a_cell, b_cell):
@@ -341,7 +342,7 @@ def adjudication_workbook(run_id: str, pool, path: Path):
             else:
                 agreed.fill = PatternFill("solid", fgColor=GREY)
                 agreed.value = agreed.value or None
-    _style(ws, [9, 40, 30, 12, 7, 8, 7, 8, 30] + [9, 9, 10] * 4 + [30, 30, 30], header_row=2)
+    _style(ws, [9, 40, 6, 30, 12, 12, 7, 8, 7, 8, 30] + [9, 9, 10] * 4 + [30, 30, 30], header_row=2)
     _instructions(wb, f"Adjudication, run {run_id}", [
         f"These are the {len(rows)} rows where the two labellers ({names[0]} and {names[1]}) gave different values. "
         "Farzaan and Prajeet settle them together.",
