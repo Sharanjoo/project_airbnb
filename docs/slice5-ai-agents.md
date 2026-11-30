@@ -220,7 +220,7 @@ with the model; the stack is not needed, so Docker can be stopped on an 8 GB lap
 |---|---|---|
 | precision@10 / recall@10 | 0.411 / 0.966 | 0.411 / 0.966 |
 | top pick meets every requirement (45 requests) | 45/45 | 45/45 |
-| labellers' favourite, mean rank | 1.13 | 1.27 |
+| labellers' favourite, mean rank | 1.11 | 1.24 |
 | decision: consensus / majority / forced | 24 / 21 / 5 | 12 / 27 / 11 |
 | votes keep / switch / abstain | 135 / 15 / 0 | 120 / 9 / 3 (model) + 18 formula fallbacks |
 | time for round 2, one agent (median) | under 1 ms | 14 s |
@@ -230,7 +230,7 @@ with the model; the stack is not needed, so Docker can be stopped on an 8 GB lap
 - It changed 4 of 50 recommendations (R27, R32, R33, R41). By the labels, 3 are ties (both
   labellers scored the two stays the same) and 1 is slightly worse (R41, an impossible request,
   labels 1,0 against 0,0). So it argues more (twice as many debates end without consensus), but
-  it does not pick better stays. The labellers' favourite column drops from 1.13 to 1.27 only
+  it does not pick better stays. The labellers' favourite column drops from 1.11 to 1.24 only
   because ties are broken by the formula debate's order.
 - Live, through the whole stack (`bench/results/eval_llm_debate_live_1.json`, R16, R27, R43,
   `LLM_DEBATE=on`): all three finished and waited for approval, in 79–139 s. Only 3 of 9 votes
@@ -281,12 +281,12 @@ so, median end-to-end 165 ms, precision@3 0.815, parser exact on 96%.
 
 | Configuration | Precision@10 | Recall@10 | Mean rank of top pick: first relevant (answer key) | Mean rank of top pick: labellers' favourite | Notes |
 |---|---|---|---|---|---|
-| Filter-count baseline | 0.409 | 0.963 | 1.02 | 1.67 | Ranks every stay by how many filters and amenities it meets, no model |
-| Single-agent matching only | 0.407 | 0.960 | 1.04 | 1.98 | Matching agent's round-0 list alone |
-| Full debate without Bias Auditor | 0.411 | 0.966 | 1.00 | 1.40 | Replayed: Matching + Risk debate |
-| Full debate with Bias Auditor | 0.411 | 0.966 | 1.00 | 1.13 | The live run (replay reproduces 50/50) |
-| Full debate, votes written by llama3.2:3b | 0.411 | 0.966 | 1.00 | 1.27 | Replayed; a local model writes the round-2 answers and votes (section 4) |
-| Human label agreement ceiling | – | – | – | same favourite in 41/50 | Relevant/not agreement 89%, kappa 0.73; before adjudication |
+| Filter-count baseline | 0.409 | 0.963 | 1.02 | 1.64 | Ranks every stay by how many filters and amenities it meets, no model |
+| Single-agent matching only | 0.407 | 0.960 | 1.04 | 2.02 | Matching agent's round-0 list alone |
+| Full debate without Bias Auditor | 0.411 | 0.966 | 1.00 | 1.42 | Replayed: Matching + Risk debate |
+| Full debate with Bias Auditor | 0.411 | 0.966 | 1.00 | 1.11 | The live run (replay reproduces 50/50) |
+| Full debate, votes written by llama3.2:3b | 0.411 | 0.966 | 1.00 | 1.24 | Replayed; a local model writes the round-2 answers and votes (section 4) |
+| Human label agreement ceiling | – | – | – | same favourite in 41/50 | Relevant/not agreement 89%, kappa 0.73 (agreement before adjudication; the rank columns use the adjudicated labels) |
 
 How to read it. Rows 2–4 are exact replays of the agents' own functions with the run's parsed
 requests and weights (`bench/cases.py`), so the only difference between them is which agents
@@ -295,8 +295,8 @@ meet all requirements first (score banding), so those two depend on the parser, 
 differences come from which near misses fill a list when fewer than 10 stays qualify
 (precision@10 is capped by that: 4.2 qualifying stays per request on average). What the agents
 change is the **order** among the qualifying stays. The labellers' favourite column shows it:
-the full debate puts the stay the labellers liked best at 1.13 on average, the debate without
-the Auditor at 1.40, Matching alone at 1.98. That column is biased towards row 4, because the
+the full debate puts the stay the labellers liked best at 1.11 on average, the debate without
+the Auditor at 1.42, Matching alone at 2.02. That column is biased towards row 4, because the
 labellers only judged row 4's top 3, so read it as a direction, not a final score. The human
 ceiling has no precision@10 or recall@10: that needs top-10 lists made before the run, which we
 did not make (deviation below). With matcher-v2 (eval_det_2) the same table gives 0.411 / 0.966
@@ -336,7 +336,11 @@ use it as a result. Both would accept the top pick in 42 of 50 requests (0.84, r
 matcher-v1); that is a labelling result, not the 7.3.2 approval rate below. **Adjudication:** 57
 rows differ in at least one field. Two teammates who did not label (Farzaan and Prajeet) settle them together in
 `disagreements.csv` (the `*_agreed` columns); `bench.agree` then writes `adjudicated.csv` and
-the numbers after adjudication. Status: not done yet. No label in this repo is generated.
+the numbers after adjudication. **Done:** Kavan settled all 57 rows (87 fields) in the
+adjudication workbook, since Farzaan and Prajeet had no time left. Kavan did not label, but built
+the agents, so this is not fully independent (see limitations). After adjudication the top pick is
+acceptable (suitability 1 or 2) in 0.88 of requests and 0.747 of rows are relevant; the rank
+columns of the 7.3.1 table use the adjudicated labels. No label in this repo is generated.
 
 **Human-in-the-loop approval study (7.3.2).** In the app, on the AI match page, a person approves
 the recommendation as it is, edits it to another stay from the debate, or rejects it, with a
@@ -414,7 +418,10 @@ For a fresh benchmark number on demo day: `python -m bench.run --run eval_demo` 
 - The labellers rated the full debate's top 3 only, so the "labellers' favourite" rank in the
   7.3.1 table favours the full debate. The labellers never flagged the same fairness concern.
 - The parser does not read property type from text ("cabin-style"), see R04.
-- Still open: adjudication of the 57 disagreeing label rows. The 7.3.2 approval study is done (0.68).
+- The label adjudication was done by Kavan, who did not label but built the agents, so it is
+  not fully independent of the system being judged.
+- Farzaan's half of the approval study (R01–R25) was decided on the review page of the recorded
+  run, not in the app, so those 25 decisions are not stored as feedback or on `ai.approvals`.
 - The frontier model tier is built but was not called (no API key); its cost is estimated.
 - LLM latency numbers come from one 8 GB laptop.
 - The LLM debate's checks catch invented numbers and stays, broken hard constraints and false
@@ -434,7 +441,7 @@ For a fresh benchmark number on demo day: `python -m bench.run --run eval_demo` 
 | v1 vs v2, LLM vs routing vs cache | `services/ai-service/bench/reports/*.md` |
 | Cases, fairness test | `bench/reports/cases_eval_det_1.md`, `bench/reports/fairness_eval_det_*.md` |
 | Demo transcripts | `bench/reports/demo_concurrent.json`, `demo_faults.json`, `demo_cache.json` |
-| Labelling sheets and agreement (kappa, adjudication) | `bench/labels/eval_det_1/` (`agreement.md`, `disagreements.csv`) |
+| Labelling sheets and agreement (kappa, adjudication) | `bench/labels/eval_det_1/` (`agreement.md`, `disagreements.csv`, `adjudicated.csv`) |
 | Spec 7.3.1 five-configuration table | `bench/reports/table731_eval_det_1.md`, `table731_eval_det_2.md` |
 | Reflection measurement (7.5.3) | `bench/reports/reflection_eval_det_1.md` |
 | LLM-written debate (votes, objections, explanations; v1 and v2) | `bench/reports/llm_debate_eval_det_1.md`, `bench/results/llm_eval_det_1_llama3.2-3b.json`, `bench/results/llm_v1/` |
