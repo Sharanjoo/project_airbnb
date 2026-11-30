@@ -416,8 +416,10 @@ def read_approvals(name: str, path: Path, run_id: str, out_dir: Path = APPROVALS
             problems.append(f"{rid}: decision {raw!r}, use approve, edit or reject")
             continue
         if decision == "edited":
-            m = re.search(r"prp_[a-z]+_\d+", text(r[col["Chosen instead (only for edit)"]]))
-            chosen = m[0] if m else None
+            given = text(r[col["Chosen instead (only for edit)"]])
+            m = re.search(r"prp_[a-z]+_\d+", given)
+            rank = re.fullmatch(r"#?\s*(\d+)(\.0)?", given)  # just the rank from the page, e.g. "#2"
+            chosen = m[0] if m else res["ranked"][int(rank[1]) - 1] if rank and 2 <= int(rank[1]) <= len(res["ranked"]) else None
             if not chosen or chosen == recommended or chosen not in res["ranked"]:
                 problems.append(f"{rid}: an edit needs another stay from the ranked list in 'Chosen instead'")
             if not reason:

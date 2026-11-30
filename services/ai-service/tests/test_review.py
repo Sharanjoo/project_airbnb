@@ -87,7 +87,18 @@ def test_read_approvals_round_trip(made, tmp_path):
     assert got["R01"]["trace_id"] == run["entries"]["R01"]["trace_id"]
 
 
+@pytest.mark.parametrize("given", ["#3", "3", 3])
+def test_read_approvals_accepts_just_the_rank(made, tmp_path, given):
+    third = review.load_run(RUN)["entries"]["R04"]["result"]["ranked"][2]
+    path = fill(made / "approvals_farzaan.xlsx", "Decide", "Id",
+                {"R04": {"Decision": "edit", "Chosen instead (only for edit)": given, "Reason": "a real cabin"}})
+    data = json.loads(review.read_approvals("farzaan", path, RUN, out_dir=tmp_path).read_text())
+    assert data["decisions"][0]["chosen"] == third
+
+
 @pytest.mark.parametrize("row, message", [
+    ({"Decision": "edit", "Chosen instead (only for edit)": "#1", "Reason": "x"}, "needs another stay"),
+    ({"Decision": "edit", "Chosen instead (only for edit)": "#11", "Reason": "x"}, "needs another stay"),
     ({"Decision": "edit", "Reason": "better"}, "needs another stay"),
     ({"Decision": "edit", "Chosen instead (only for edit)": "#2 prp_gen_99999", "Reason": "x"}, "needs another stay"),
     ({"Decision": "reject"}, "needs a reason"),
