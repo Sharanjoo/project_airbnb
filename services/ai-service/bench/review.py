@@ -300,9 +300,9 @@ def approval_workbook(name: str, cs: list[dict], run_id: str, path: Path):
     wb.save(path)
 
 
-def adjudication_workbook(run_id: str, pool, path: Path):
+def adjudication_workbook(run_id: str, pool, path: Path, labels: Path = LABELS):
     Workbook, _, _, _, PatternFill, DataValidation = _xl()
-    src = LABELS / run_id / "disagreements.csv"
+    src = labels / run_id / "disagreements.csv"
     if not src.exists():
         raise ReviewError(f"{src} not found; run python -m bench.agree --run {run_id} first")
     with src.open(newline="") as fh:

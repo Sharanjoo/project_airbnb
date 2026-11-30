@@ -108,16 +108,48 @@ precision@10 and recall@10 cannot move with weights, by design: a stay that miss
 requirement can never outrank one that meets all of them (score banding in
 `agents/scoring.py`), so those two depend only on the parser. The weights decide the order
 inside the eligible set, which is what precision@3, agreement and the fairness checks see. The
-change is small and in the right direction; matcher-v2 is recorded as a candidate and not
-promoted yet: the human labels judged matcher-v1 only, and the approval study (section 5) is
-still to come.
+change is small and in the right direction by the answer key, but the people disagree: against
+the approval study's decisions and the adjudicated labels it is slightly worse than matcher-v1
+(33/46 against 34/46 agreement, labellers' favourite 1.20 against 1.11; table below). It stays
+a candidate and is not promoted.
 
-**Feedback examples (7.5.4).** matcher-v2 came from the Auditor's recorded objections, not from
-guest feedback. The examples the spec asks for, one piece of feedback that caused a change and
-one that was rejected as insufficient, will come from the approval study: `bench.approvals
-report` lists every edit and rejection with its reason and marks a reason as enough to propose a
-change only when it comes back at least three times. R04 above already points to one candidate
-(the parser ignores "cabin-style").
+**Feedback examples (7.5.4)** (`python -m bench.feedback`, `bench/reports/feedback_eval_det_1.md`).
+The 16 edit and rejection reasons from the approval study are coded into themes by keyword rules
+that are listed in the report reason by reason, so anyone can check the coding. A theme can
+propose a change only if it comes back at least three times.
+
+*Feedback that caused a change.* 10 of the 12 edits chose a cheaper stay that also met the
+request ("substantially cheaper", "costs less", "much cheaper than the $340 home"). That became a
+versioned candidate, **matcher-v3** (parent matcher-v1): price weight 0.40 to 0.50, rating 0.25 to
+0.15, created through `POST /ai/versions`, not by editing matcher-v1. Same 50 requests:
+
+| Version | Agrees with the people's decision | Labellers' favourite, mean rank | Precision@10 / Recall@10 | Precision@3 | Top picks changed |
+|---|---|---|---|---|---|
+| matcher-v1 (promoted) | 34/46 | 1.11 | 0.411 / 0.966 | 0.815 | – |
+| matcher-v2 (Auditor objections) | 33/46 | 1.20 | 0.411 / 0.966 | 0.822 | 2 |
+| matcher-v3 (feedback: price) | 33/46 | 1.24 | 0.411 / 0.966 | 0.830 | 1 |
+| Filter-count baseline | 28/46 | 1.64 | 0.409 / 0.963 | 0.815 | – |
+
+matcher-v3 changes one top pick and agrees with the people less, not more; only precision@3
+against the answer key moves up a little. We also checked whether *any* weights would help: every
+combination in steps of 0.1 (286), tuned on Farzaan's decisions and scored on Prajeet's, and the
+other way round. Tuning gains 1–4 decisions on the half it was tuned on and loses 1–4 on the other
+half (Prajeet's: 14 with matcher-v1, 11.8 on average tuned; Farzaan's: 20 against 18.8). So the
+gain is noise and the price theme is not something the Matching weights can fix: no single agent
+consistently preferred the stays people chose (Matching 5 of 12, Risk 6, Fairness 3), and the
+recommendation is the majority. Decision: matcher-v3 stays a candidate and is not promoted;
+matcher-v1 stays live, so there is nothing to roll back. The evaluation did its job here: it
+stopped a change that looked reasonable from the feedback.
+
+*Feedback rejected.* Two kinds:
+
+- *Insufficient:* R30, "Request asked for quiet; near transit may be noisy", came up once, and the
+  pool has no noise or location data to act on. R04's "cabin-style" (the parser ignores property
+  type) also came up once. Both are kept as feedback and change nothing.
+- *Unreliable for a change:* 6 edits mention few or no reviews ("only 14 reviews", "no rating
+  yet"). That passes the three-times rule, but acting on it means ranking listings with few
+  reviews lower, which is the new-listing bias the Fairness agent exists to stop (section 6), so
+  we rejected it rather than trade fairness for agreement.
 
 ## 4. LLM use: rules first, small model, frontier model, semantic cache
 
@@ -446,4 +478,5 @@ For a fresh benchmark number on demo day: `python -m bench.run --run eval_demo` 
 | Reflection measurement (7.5.3) | `bench/reports/reflection_eval_det_1.md` |
 | LLM-written debate (votes, objections, explanations; v1 and v2) | `bench/reports/llm_debate_eval_det_1.md`, `bench/results/llm_eval_det_1_llama3.2-3b.json`, `bench/results/llm_v1/` |
 | Approval study (7.3.2) | `bench/approvals/` (assignments, exports), `bench/reports/approvals.md` |
+| Feedback to a versioned change (7.5.4) | `bench/reports/feedback_eval_det_1.md`, `bench/results/feedback_eval_det_1.json`; matcher-v3 in `agent_versions` (candidate) |
 | Tests | `services/ai-service/tests/` (467 with MongoDB: `TEST_MONGO_URL=mongodb://localhost:27018 pytest -q`) |

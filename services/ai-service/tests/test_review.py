@@ -116,10 +116,27 @@ def test_read_approvals_refuses_an_empty_sheet(made, tmp_path):
 
 
 def labels_copy(tmp_path):
+    """The real disagreements.csv with the adjudication cleared, so the tests don't depend
+    on whether it has been done yet."""
     (tmp_path / RUN).mkdir()
-    shutil.copy(review.LABELS / RUN / "disagreements.csv", tmp_path / RUN / "disagreements.csv")
-    with (tmp_path / RUN / "disagreements.csv").open(newline="") as fh:
-        return list(csv.DictReader(fh))
+    with (review.LABELS / RUN / "disagreements.csv").open(newline="") as fh:
+        reader = csv.DictReader(fh)
+        fields, rows = reader.fieldnames, list(reader)
+    for r in rows:
+        for c in fields:
+            if c.endswith("_agreed") or c == "discussion_note":
+                r[c] = ""
+    with (tmp_path / RUN / "disagreements.csv").open("w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=fields)
+        w.writeheader()
+        w.writerows(rows)
+    return rows
+
+
+def blank_sheet(tmp_path):
+    path = tmp_path / "adjudication.xlsx"
+    review.adjudication_workbook(RUN, load_pool(), path, labels=tmp_path)
+    return path
 
 
 def test_read_adjudication_writes_only_disagreeing_fields(made, tmp_path):
@@ -127,7 +144,7 @@ def test_read_adjudication_writes_only_disagreeing_fields(made, tmp_path):
     r = rows[0]
     differ = next(f for f in review.LABEL_FIELDS if r[f"{f}_a"] != r[f"{f}_b"])
     value = review.LABEL_FIELDS[differ][-1]
-    path = fill(made / "adjudication.xlsx", "Adjudicate", "label_id",
+    path = fill(blank_sheet(tmp_path), "Adjudicate", "label_id",
                 {r["label_id"]: {f"{differ}: AGREED": int(value) if value.isdigit() else value, "discussion_note": "checked the price"}})
     review.read_adjudication_sheet(path, RUN, labels=tmp_path)
     adj = read_adjudication(tmp_path / RUN / "disagreements.csv")
@@ -140,7 +157,8 @@ def test_read_adjudication_refuses_a_value_where_labellers_agree(made, tmp_path)
     rows = labels_copy(tmp_path)
     r = next(r for r in rows if any(r[f"{f}_a"] == r[f"{f}_b"] for f in review.LABEL_FIELDS))
     same = next(f for f in review.LABEL_FIELDS if r[f"{f}_a"] == r[f"{f}_b"])
-    path = fill(made / "adjudication.xlsx", "Adjudicate", "label_id", {r["label_id"]: {f"{same}: AGREED": r[f"{same}_a"]}})
+    before = (tmp_path / RUN / "disagreements.csv").read_text()
+    path = fill(blank_sheet(tmp_path), "Adjudicate", "label_id", {r["label_id"]: {f"{same}: AGREED": r[f"{same}_a"]}})
     with pytest.raises(review.ReviewError, match="already agree"):
         review.read_adjudication_sheet(path, RUN, labels=tmp_path)
-    assert (tmp_path / RUN / "disagreements.csv").read_text() == (review.LABELS / RUN / "disagreements.csv").read_text()
+    assert (tmp_path / RUN / "disagreements.csv").read_text() == before

@@ -125,7 +125,7 @@ def summarize(rows: list[dict]) -> dict:
 
 
 def report(pool):
-    files = sorted(FOLDER.glob("*.json"))
+    files = sorted(f for f in FOLDER.glob("*.json") if f.name != "summary.json")
     if not files:
         sys.exit(f"No exports in {FOLDER}; run export first")
     rows = latest([{**r, "person": json.loads(f.read_text())["person"]} for f in files for r in json.loads(f.read_text())["decisions"]])

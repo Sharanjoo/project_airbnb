@@ -18,6 +18,7 @@ This folder holds the fixed AI benchmark from TEAM.md: 50 requests against the 2
 | `reflection.py` | Does reflection help (spec 7.5.3): clean drafts and injected faults, with and without it |
 | `llm_eval.py` | The debate with a local model writing the votes, answers, Auditor objection and explanation, against the formula debate |
 | `approvals.py` | The 7.3.2 approval study: who enters what, export of the decisions made in the app, report |
+| `feedback.py` | Spec 7.5.4: approval-study reasons coded into themes, candidate versions against v1, v2 and the baseline, and a split check |
 | `review.py` | Review page and workbooks for the approval study and the adjudication, and reading the filled workbooks back |
 | `approvals/` | Assignments and each person's exported decisions (committed: real people's decisions) |
 | `results/` | Run output, JSON and CSV per request (committed: the evidence for the report) |
