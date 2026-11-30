@@ -17,6 +17,9 @@ booking.confirmed          6
 booking.rejected           6
 booking.cancelled          6
 booking.completed          6
+booking.change_requested   6
+booking.change_decided     6
+booking.changed            6
 payment.completed          3
 message.sent               3
 review.created             3
