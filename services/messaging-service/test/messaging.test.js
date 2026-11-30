@@ -249,3 +249,36 @@ test('markRead: marks only messages addressed to the caller, optionally up to on
   assert.strictEqual((await ctx.call('/messages/markRead', { thread_id: t.thread_id }, OUTSIDER)).status, 404);
   assert.strictEqual((await ctx.call('/messages/markRead', { thread_id: t.thread_id, up_to_message_id: 'msg_notinthread' }, HOST)).status, 400);
 }));
+
+// Blocked guests
+test('a guest the host blocked cannot open a thread or write to the host; the host can still write', withCtx(async (ctx) => {
+  const { call, directory } = ctx;
+  const thread = await ctx.openThread();
+  const sent = await call('/messages/send', { thread_id: thread.thread_id, message_text: 'Hello before the block' }, GUEST);
+  assert.strictEqual(sent.status, 201);
+
+  directory.blocked.add('hst_1:gst_1');
+
+  const send = await call('/messages/send', { thread_id: thread.thread_id, message_text: 'Still there?' }, GUEST);
+  assert.strictEqual(send.status, 403);
+  assert.strictEqual(send.body.error.code, 'GUEST_BLOCKED');
+
+  const open = await call('/threads/open', { property_id: 'prp_active' }, GUEST);
+  assert.strictEqual(open.status, 403);
+  assert.strictEqual(open.body.error.code, 'GUEST_BLOCKED');
+  const byReservation = await call('/threads/open', { reservation_id: 'res_1' }, GUEST);
+  assert.strictEqual(byReservation.status, 403);
+
+  const reply = await call('/messages/send', { thread_id: thread.thread_id, message_text: 'Host can still reply' }, HOST);
+  assert.strictEqual(reply.status, 201, 'a block never stops the host');
+  const history = await call('/messages/list', { thread_id: thread.thread_id }, GUEST);
+  assert.strictEqual(history.status, 200, 'the guest can still read the old conversation');
+}));
+
+test('a block on one host does not stop the guest writing to another host', withCtx(async (ctx) => {
+  const { call, directory } = ctx;
+  directory.properties.set('prp_other', { property_id: 'prp_other', host_id: 'hst_2', title: 'Other', status: 'active' });
+  directory.blocked.add('hst_1:gst_1');
+  const open = await call('/threads/open', { property_id: 'prp_other' }, GUEST);
+  assert.strictEqual(open.status, 201);
+}));

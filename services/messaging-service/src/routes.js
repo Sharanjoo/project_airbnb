@@ -8,7 +8,7 @@
 const express = require('express');
 const Joi = require('joi');
 const {
-  asyncHandler, validateBody, requireRole, ok, Errors, logger,
+  asyncHandler, validateBody, requireRole, ok, Errors, AppError, logger,
 } = require('@airbnb/common');
 const { createStore } = require('./models');
 const defaultDirectory = require('./models/directory');
@@ -58,6 +58,14 @@ function buildRouter({ bus, store = createStore(), directory = defaultDirectory 
     return doc;
   }
 
+  /** A guest the host has blocked cannot start a conversation or write to that host. Hosts are never stopped. */
+  async function assertNotBlocked(req, hostId, guestId) {
+    if (req.user.role !== 'guest') return;
+    if (await directory.isBlocked(hostId, guestId)) {
+      throw new AppError(403, 'GUEST_BLOCKED', 'This host is not accepting messages from you.');
+    }
+  }
+
   /** Thread as the caller sees it: who they are talking to, the listing title, unread count. */
   async function present(docs, userId) {
     const counterparts = docs.map((d) => threadModel.counterpartOf(d, userId));
@@ -89,6 +97,7 @@ function buildRouter({ bus, store = createStore(), directory = defaultDirectory 
       if (prop.status !== 'active') throw Errors.gone();
       link = { guestId: id, hostId: prop.host_id, propertyId: prop.property_id };
     }
+    await assertNotBlocked(req, link.hostId, link.guestId);
     const { thread, created } = await store.threads.openThread(link);
     const [view] = await present([thread], id);
     return ok(res, view, created ? 201 : 200);
@@ -125,6 +134,7 @@ function buildRouter({ bus, store = createStore(), directory = defaultDirectory 
   r.post('/messages/send', participant, validateBody(sendSchema), asyncHandler(async (req, res) => {
     const { thread_id: tid, message_text: text, client_message_id: clientRef } = req.body;
     const doc = await loadOwnThread(req, tid);
+    await assertNotBlocked(req, doc.host_id, doc.guest_id);
     const senderId = req.user.id;
     const { message, created } = await store.messages.insert({
       threadId: doc._id,

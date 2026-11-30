@@ -20,6 +20,15 @@ async function findReservation(reservationId) {
   return rows[0] || null;
 }
 
+/** Has this host blocked this guest? A blocked guest cannot start a conversation or send a message to that host. */
+async function isBlocked(hostId, guestId) {
+  const [rows] = await getMysql().execute(
+    'SELECT 1 FROM host_blocked_guests WHERE host_id = ? AND guest_id = ? LIMIT 1',
+    [hostId, guestId],
+  );
+  return rows.length > 0;
+}
+
 const placeholders = (n) => Array(n).fill('?').join(', ');
 
 /**
@@ -48,4 +57,4 @@ async function describe({ userIds = [], propertyIds = [] }) {
   };
 }
 
-module.exports = { findProperty, findReservation, describe };
+module.exports = { findProperty, findReservation, isBlocked, describe };
