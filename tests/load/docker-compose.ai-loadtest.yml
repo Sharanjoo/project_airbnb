@@ -1,0 +1,33 @@
+# AI load-test override (Slice 4, Deliverable D: slide 5, B / B+S / B+S+K / B+S+K+Other).
+# Use with the main file and the gateway override; run-ai-configs.sh does this for you:
+#   docker compose -f docker-compose.yml -f tests/load/docker-compose.loadtest.yml \
+#     -f tests/load/docker-compose.ai-loadtest.yml up -d --build --no-deps ai-service ai-parser ...
+# What it changes, for the test runs only:
+#   - the agents rank the 10,000-listing pool (npm run gen:properties) instead of the 200 one
+#   - a task (and the Chair, waiting for the parser) may wait in the queue longer than the
+#     normal 120 s and 30 s: with 100 users and one local
+#     model, the baseline queue is several minutes long, and a task timing out would not count
+#   - a model call may take up to 25 s before the parser falls back to rules (Kavan's
+#     benchmark setting; the normal 15 s would turn more slow calls into fallbacks).
+#     llama3.2 sometimes runs away and writes thousands of tokens; the timeout caps that.
+#     ai-throughput.js reports how many parses fell back.
+#   - the model is a test-only Ollama on port 11435 with 4 parallel slots, started by
+#     run-ai-configs.sh (OLLAMA_NUM_PARALLEL=4). The desktop Ollama app runs one request at a
+#     time, so extra parser replicas (the K bar) would only queue behind each other there.
+# The LLM_* and SEMANTIC_CACHE settings come from the shell, per configuration.
+x-ai-test: &ai-test
+  volumes: ["./data/property-pool-10000.json:/app/data/property-pool-10000.json:ro"]
+  environment:
+    PROPERTY_POOL_PATH: /app/data/property-pool-10000.json
+    TASK_DEADLINE_S: "900"
+    PARSE_DEADLINE_S: "900" # the Chair's wait for the parser includes the queue in front of it
+    LLM_TIMEOUT_S: "25"
+    LLM_BASE_URL: http://host.docker.internal:11435
+
+services:
+  ai-service: *ai-test
+  ai-parser: *ai-test
+  ai-chair: *ai-test
+  ai-matching: *ai-test
+  ai-risk: *ai-test
+  ai-fairness: *ai-test

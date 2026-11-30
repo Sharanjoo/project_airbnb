@@ -1,0 +1,738 @@
+{
+ "run_id": "eval_llm_debate_live_1",
+ "benchmark": "slice5-ai-50",
+ "pool_ref": "active-pool-v1",
+ "requests": 50,
+ "created_at": "2026-11-30T00:46:51Z",
+ "gateway": "http://localhost:8080",
+ "note": "LLM_DEBATE=on llama3.2:3b debate-llm-v2",
+ "entries": {
+  "R16": {
+   "id": "R16",
+   "category": "text",
+   "request": {
+    "request_text": "Oakland for 4 guests with AC and wifi, below $250 per night"
+   },
+   "started_at": "2026-11-30T00:46:53Z",
+   "task_id": "tsk_a9d13558589f4112ad0483a9f48c9e0e",
+   "trace_id": "b718f91b-b993-408f-8ade-5163dca18d17",
+   "wall_ms": 155572,
+   "close_code": 1000,
+   "provider": "deterministic",
+   "fallback": null,
+   "llm_fields": [],
+   "route": null,
+   "cache": null,
+   "usage": null,
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 23,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00016",
+     "score": 0.71
+    },
+    "ranked": [
+     "prp_gen_00016",
+     "prp_gen_00015",
+     "prp_gen_00083",
+     "prp_gen_00195",
+     "prp_gen_00086",
+     "prp_gen_00003",
+     "prp_gen_00162",
+     "prp_gen_00182",
+     "prp_gen_00185",
+     "prp_gen_00116"
+    ],
+    "parsed_request": {
+     "city": "Oakland",
+     "check_in": null,
+     "check_out": null,
+     "guests": 4,
+     "price_max": 250.0,
+     "amenities": [
+      "wifi",
+      "ac"
+     ],
+     "min_rating": null,
+     "nights": null
+    },
+    "disagreement_score": 0.8,
+    "decision": {
+     "mode": "consensus",
+     "votes": {
+      "keep": 3,
+      "switch": 0,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 1,
+    "timings_ms": {
+     "total": 138951,
+     "parse": 824,
+     "round0": 31764,
+     "debate": 106345,
+     "decide": 18
+    },
+    "confidence": 0.63,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00016",
+       "prp_gen_00015",
+       "prp_gen_00185"
+      ],
+      "confidence": 0.63
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00016",
+       "prp_gen_00182",
+       "prp_gen_00083"
+      ],
+      "confidence": 0.63
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00016",
+       "prp_gen_00182",
+       "prp_gen_00083"
+      ],
+      "confidence": 0.63
+     }
+    ],
+    "dissent": [],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00015",
+     "why_lower": "does not meet capacity"
+    },
+    "risks": [
+     "Low rating: 3.51"
+    ],
+    "challenges": [
+     {
+      "challenge_id": "chl_tsk_a9d13558589f4112ad0483a9f48c9e0e_1",
+      "to_agent": "matching",
+      "about_property_id": "prp_gen_00016",
+      "question": "prp_gen_00016 carries a High risk flag. Why keep it first?",
+      "evidence_refs": [
+       "property:prp_gen_00016"
+      ]
+     },
+     {
+      "challenge_id": "chl_tsk_a9d13558589f4112ad0483a9f48c9e0e_2",
+      "to_agent": "risk",
+      "about_property_id": "prp_gen_00016",
+      "question": "prp_gen_00016 carries a High risk flag. Why keep it first?",
+      "evidence_refs": [
+       "property:prp_gen_00016"
+      ]
+     },
+     {
+      "challenge_id": "chl_tsk_a9d13558589f4112ad0483a9f48c9e0e_3",
+      "to_agent": "fairness",
+      "about_property_id": "prp_gen_00016",
+      "question": "prp_gen_00016 carries a High risk flag. Why keep it first?",
+      "evidence_refs": [
+       "property:prp_gen_00016"
+      ]
+     },
+     {
+      "challenge_id": "chl_tsk_a9d13558589f4112ad0483a9f48c9e0e_4",
+      "to_agent": "matching",
+      "about_property_id": "prp_gen_00016",
+      "question": "Fairness concern (price_weight): The ranking of stays based on price_weight may inadvertently favor properties with lower price_vs_similar percentages, potentially leading to a bias towards more expensive properties being prioritized over cheaper ones with similar amenities and guest requirements. How does your ranking account for it?",
+      "evidence_refs": [
+       "property:prp_gen_00016"
+      ]
+     }
+    ],
+    "vote_details": [
+     {
+      "agent": "matching",
+      "choice": "keep",
+      "chosen": "prp_gen_00016",
+      "reason": "prp_gen_00016 still holds at 0.54 after weighing the other opinions",
+      "source": "formula"
+     },
+     {
+      "agent": "fairness",
+      "choice": "keep",
+      "chosen": "prp_gen_00016",
+      "reason": "prp_gen_00016 still holds at 0.57 after weighing the other opinions",
+      "source": "formula"
+     },
+     {
+      "agent": "risk",
+      "choice": "keep",
+      "chosen": "prp_gen_00016",
+      "reason": "prp_gen_00016 still holds at 0.57 after weighing the other opinions",
+      "source": "formula"
+     }
+    ],
+    "debate_engine": "formula",
+    "explanation": "The Garden entire home near campus was picked because it meets all stated requirements and has a good rating of 3.51 over 119 reviews. The closest alternative, Modern apartment with a view, does not meet the capacity requirement. The agents agreed on this recommendation. The only risk to consider is the low rating, but it is still within a reasonable range. No dates were given, so availability was not checked.",
+    "explanation_engine": {
+     "prompt_version": "debate-llm-v2",
+     "model": "llama3.2:3b",
+     "source": "llm",
+     "usage": {
+      "model": "llama3.2:3b",
+      "prompt_tokens": 247,
+      "completion_tokens": 92,
+      "cost_usd": 0.0
+     }
+    }
+   },
+   "metrics": {
+    "relevant_count": 1,
+    "parser_diff": [],
+    "parsed_filter_count": 1,
+    "precision_at_10": 0.1,
+    "recall_at_10": 1.0,
+    "precision_at_3": 0.3333333333333333,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00016"
+    ],
+    "baseline_precision_at_10": 0.1,
+    "baseline_recall_at_10": 1.0,
+    "baseline_precision_at_3": 0.3333333333333333,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R27": {
+   "id": "R27",
+   "category": "structured",
+   "request": {
+    "structured": {
+     "city": "San Jose",
+     "guests": 2,
+     "price_max": 200,
+     "amenities": [
+      "wifi"
+     ]
+    }
+   },
+   "started_at": "2026-11-30T00:49:29Z",
+   "task_id": "tsk_254655fe0ba94faf8d6963d689b56998",
+   "trace_id": "29cbbe98-8d11-49bd-a639-5fb46a7ffb0f",
+   "wall_ms": 98695,
+   "close_code": 1000,
+   "provider": "deterministic",
+   "fallback": null,
+   "llm_fields": [],
+   "route": null,
+   "cache": null,
+   "usage": null,
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 23,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00191",
+     "score": 0.91
+    },
+    "ranked": [
+     "prp_gen_00191",
+     "prp_gen_00188",
+     "prp_gen_00007",
+     "prp_gen_00120",
+     "prp_gen_00182",
+     "prp_gen_00109",
+     "prp_gen_00133",
+     "prp_gen_00180",
+     "prp_gen_00138",
+     "prp_gen_00107"
+    ],
+    "parsed_request": {
+     "city": "San Jose",
+     "check_in": null,
+     "check_out": null,
+     "guests": 2,
+     "price_max": 200.0,
+     "amenities": [
+      "wifi"
+     ],
+     "min_rating": null,
+     "nights": null
+    },
+    "disagreement_score": 0.8,
+    "decision": {
+     "mode": "majority",
+     "votes": {
+      "keep": 2,
+      "switch": 1,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 12,
+    "timings_ms": {
+     "total": 78665,
+     "parse": 273,
+     "round0": 13267,
+     "debate": 64567,
+     "decide": 558
+    },
+    "confidence": 0.66,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00191",
+       "prp_gen_00133",
+       "prp_gen_00188"
+      ],
+      "confidence": 0.79
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00182",
+       "prp_gen_00188",
+       "prp_gen_00120"
+      ],
+      "confidence": 0.73
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00182",
+       "prp_gen_00188",
+       "prp_gen_00007"
+      ],
+      "confidence": 0.76
+     }
+    ],
+    "dissent": [
+     {
+      "agent": "fairness",
+      "position": "prp_gen_00182",
+      "reason": "The guest requires a private room with wifi, and prp_gen_00182 meets all stated requirements, including a lower price per night than prp_gen_00191."
+     }
+    ],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00182",
+     "why_lower": "the agents' combined score is 0.04 lower"
+    },
+    "risks": [],
+    "challenges": [
+     {
+      "challenge_id": "chl_tsk_254655fe0ba94faf8d6963d689b56998_1",
+      "to_agent": "matching",
+      "about_property_id": "prp_gen_00191",
+      "question": "The fairness agent puts prp_gen_00182 first (Meets every stated requirement; Price is 81% of similar listings). Why should prp_gen_00191 rank higher?",
+      "evidence_refs": [
+       "property:prp_gen_00191",
+       "property:prp_gen_00182"
+      ]
+     },
+     {
+      "challenge_id": "chl_tsk_254655fe0ba94faf8d6963d689b56998_2",
+      "to_agent": "risk",
+      "about_property_id": "prp_gen_00182",
+      "question": "The matching agent puts prp_gen_00191 first (Meets every stated requirement; $82/night, $118 under budget). Why should prp_gen_00182 rank higher?",
+      "evidence_refs": [
+       "property:prp_gen_00182",
+       "property:prp_gen_00191"
+      ]
+     },
+     {
+      "challenge_id": "chl_tsk_254655fe0ba94faf8d6963d689b56998_3",
+      "to_agent": "fairness",
+      "about_property_id": "prp_gen_00182",
+      "question": "The matching agent puts prp_gen_00191 first (Meets every stated requirement; $82/night, $118 under budget). Why should prp_gen_00182 rank higher?",
+      "evidence_refs": [
+       "property:prp_gen_00182",
+       "property:prp_gen_00191"
+      ]
+     },
+     {
+      "challenge_id": "chl_tsk_254655fe0ba94faf8d6963d689b56998_4",
+      "to_agent": "matching",
+      "about_property_id": "prp_gen_00028",
+      "question": "Fairness concern (new_listing): The ranking of stays with no reviews may be biased towards stays with higher ratings or popularity signals, potentially burying stays that meet all requirements but lack reviews. How does your ranking account for it?",
+      "evidence_refs": [
+       "property:prp_gen_00028"
+      ]
+     }
+    ],
+    "vote_details": [
+     {
+      "agent": "fairness",
+      "choice": "keep",
+      "chosen": "prp_gen_00182",
+      "reason": "The guest requires a private room with wifi, and prp_gen_00182 meets all stated requirements, including a lower price per night than prp_gen_00191.",
+      "source": "llm"
+     },
+     {
+      "agent": "risk",
+      "choice": "switch",
+      "chosen": "prp_gen_00191",
+      "reason": "Under budget and higher rated, making it a better fit for the guest's requirements.",
+      "source": "llm"
+     },
+     {
+      "agent": "matching",
+      "choice": "keep",
+      "chosen": "prp_gen_00191",
+      "reason": "prp_gen_00191 still holds at 0.90 after weighing the other opinions",
+      "source": "formula"
+     }
+    ],
+    "debate_engine": "mixed",
+    "explanation": "We picked Restored private room by the water in San Jose. Meets every stated requirement; $82 per night; 4.7 rating over 44 reviews; Sleeps 2 in San Jose. Most voting agents agreed. The closest alternative was Quiet entire home with a view: the agents' combined score is 0.04 lower.",
+    "explanation_engine": {
+     "prompt_version": "debate-llm-v2",
+     "model": "llama3.2:3b",
+     "source": "template",
+     "usage": {
+      "model": "llama3.2:3b",
+      "prompt_tokens": 284,
+      "completion_tokens": 85,
+      "cost_usd": 0.0
+     },
+     "fallback": "it says the agents agreed, but the decision was majority",
+     "rejected_text": "The 'Restored private room by the water' stay was picked because it meets every stated requirement. The closest alternative is 'Quiet entire home with a view', which has a slightly lower combined score. The agents agreed on this recommendation. Note that the guest's requirements for a private room with wifi were not fully met, and the lack of provided dates limited the check of availability."
+    }
+   },
+   "metrics": {
+    "relevant_count": 12,
+    "parser_diff": [],
+    "parsed_filter_count": 12,
+    "precision_at_10": 1.0,
+    "recall_at_10": 0.8333333333333334,
+    "precision_at_3": 1.0,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00182",
+     "prp_gen_00188",
+     "prp_gen_00191",
+     "prp_gen_00007",
+     "prp_gen_00109",
+     "prp_gen_00120",
+     "prp_gen_00107",
+     "prp_gen_00138",
+     "prp_gen_00180",
+     "prp_gen_00133"
+    ],
+    "baseline_precision_at_10": 1.0,
+    "baseline_recall_at_10": 0.8333333333333334,
+    "baseline_precision_at_3": 1.0,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R43": {
+   "id": "R43",
+   "category": "no_match",
+   "request": {
+    "request_text": "Fresno for 9 guests with a pool, pet friendly, rating at least 4.9"
+   },
+   "started_at": "2026-11-30T00:51:08Z",
+   "task_id": "tsk_6c1f3a4bc9fc45f1ba77d15290e0cadb",
+   "trace_id": "8d5d0832-de32-4a6c-90ba-fad49063995c",
+   "wall_ms": 102412,
+   "close_code": 1000,
+   "provider": "deterministic",
+   "fallback": null,
+   "llm_fields": [],
+   "route": null,
+   "cache": null,
+   "usage": null,
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 21,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00019",
+     "score": 0.23
+    },
+    "ranked": [
+     "prp_gen_00019",
+     "prp_gen_00149",
+     "prp_gen_00156",
+     "prp_gen_00108",
+     "prp_gen_00030",
+     "prp_gen_00090",
+     "prp_gen_00185",
+     "prp_gen_00012",
+     "prp_gen_00192",
+     "prp_gen_00013"
+    ],
+    "parsed_request": {
+     "city": "Fresno",
+     "check_in": null,
+     "check_out": null,
+     "guests": 9,
+     "price_max": null,
+     "amenities": [
+      "pool",
+      "pet_friendly"
+     ],
+     "min_rating": 4.9,
+     "nights": null
+    },
+    "disagreement_score": 0.5,
+    "decision": {
+     "mode": "majority",
+     "votes": {
+      "keep": 2,
+      "switch": 1,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No property meets every stated requirement; this is the closest match.",
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 0,
+    "timings_ms": {
+     "total": 81407,
+     "parse": 184,
+     "round0": 13493,
+     "debate": 67719,
+     "decide": 11
+    },
+    "confidence": 0.22,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00019",
+       "prp_gen_00149",
+       "prp_gen_00090"
+      ],
+      "confidence": 0.25
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00019",
+       "prp_gen_00149",
+       "prp_gen_00156"
+      ],
+      "confidence": 0.25
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00019",
+       "prp_gen_00149",
+       "prp_gen_00156"
+      ],
+      "confidence": 0.25
+     }
+    ],
+    "dissent": [
+     {
+      "agent": "matching",
+      "position": "prp_gen_00149",
+      "reason": "This property meets the guest's requirements for city, capacity, and amenities, and has a lower price than the first choice, which is a plus for the guest's emphasis on affordability."
+     }
+    ],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00149",
+     "why_lower": "does not meet amenity:pool, min_rating"
+    },
+    "risks": [],
+    "challenges": [
+     {
+      "challenge_id": "chl_tsk_6c1f3a4bc9fc45f1ba77d15290e0cadb_1",
+      "to_agent": "matching",
+      "about_property_id": "prp_gen_00019",
+      "question": "Fairness concern (price_weight): The ranking of stays based on price_weight may inadvertently favor properties with higher price_vs_similar ratios, potentially leading to a bias towards more expensive options, which may not align with the guest_requirements' emphasis on affordability and amenities. How does your ranking account for it?",
+      "evidence_refs": [
+       "property:prp_gen_00019"
+      ]
+     },
+     {
+      "challenge_id": "chl_tsk_6c1f3a4bc9fc45f1ba77d15290e0cadb_2",
+      "to_agent": "fairness",
+      "about_property_id": "prp_gen_00019",
+      "question": "All agents lean towards prp_gen_00019. Does it depend on an inappropriate signal such as popularity or price alone?",
+      "evidence_refs": [
+       "property:prp_gen_00019"
+      ]
+     }
+    ],
+    "vote_details": [
+     {
+      "agent": "matching",
+      "choice": "switch",
+      "chosen": "prp_gen_00149",
+      "reason": "This property meets the guest's requirements for city, capacity, and amenities, and has a lower price than the first choice, which is a plus for the guest's emphasis on affordability.",
+      "source": "llm"
+     },
+     {
+      "agent": "fairness",
+      "choice": "keep",
+      "chosen": "prp_gen_00019",
+      "reason": "prp_gen_00019 still holds at 0.23 after weighing the other opinions",
+      "source": "formula"
+     },
+     {
+      "agent": "risk",
+      "choice": "keep",
+      "chosen": "prp_gen_00019",
+      "reason": "prp_gen_00019 still holds at 0.24 after weighing the other opinions",
+      "source": "formula"
+     }
+    ],
+    "debate_engine": "mixed",
+    "explanation": "We picked Bright condo near campus in Palo Alto. Does not meet: city, capacity; $269 per night; 5 rating over 117 reviews; Sleeps 3 in Palo Alto. Most voting agents agreed. The closest alternative was Spacious entire home with patio: does not meet amenity:pool, min_rating.",
+    "explanation_engine": {
+     "prompt_version": "debate-llm-v2",
+     "model": "llama3.2:3b",
+     "source": "template",
+     "usage": {
+      "model": "llama3.2:3b",
+      "prompt_tokens": 298,
+      "completion_tokens": 109,
+      "cost_usd": 0.0
+     },
+     "fallback": "it says the agents agreed, but the decision was majority",
+     "rejected_text": "The 'Bright condo near campus' was picked because it meets the guest's requirements for city and capacity, and has a 5-star rating over 117 reviews. The closest alternative is the 'Spacious entire home with patio', but it does not meet the amenity requirement of a pool. The agents agreed on this choice, but noted that no property meets every stated requirement and that the guest's emphasis on affordability is a plus for this option. There is no risk worth noting in this case."
+    }
+   },
+   "metrics": {
+    "relevant_count": 0,
+    "parser_diff": [],
+    "parsed_filter_count": 0,
+    "precision_at_10": 0.0,
+    "recall_at_10": null,
+    "precision_at_3": 0.0,
+    "first_relevant_rank": null,
+    "top_pick_relevant": false,
+    "baseline_top10": [],
+    "baseline_precision_at_10": 0.0,
+    "baseline_recall_at_10": null,
+    "baseline_precision_at_3": 0.0,
+    "baseline_first_relevant_rank": null,
+    "said_no_exact_match": true
+   }
+  }
+ },
+ "summary": {
+  "requests": 3,
+  "completed": 3,
+  "statuses": {
+   "AWAITING_APPROVAL": 3
+  },
+  "agent_timeouts": 0,
+  "harness_rejections": 0,
+  "providers": {
+   "deterministic": 3
+  },
+  "llm_fallbacks": {},
+  "latency_ms": {
+   "total": {
+    "p50": 81407,
+    "p95": 138951,
+    "mean": 99674.333
+   },
+   "parse": {
+    "p50": 273,
+    "p95": 824,
+    "mean": 427
+   },
+   "round0": {
+    "p50": 13493,
+    "p95": 31764,
+    "mean": 19508
+   },
+   "debate": {
+    "p50": 67719,
+    "p95": 106345,
+    "mean": 79543.667
+   },
+   "decide": {
+    "p50": 18,
+    "p95": 558,
+    "mean": 195.667
+   }
+  },
+  "disagreement": {
+   "mean": 0.7,
+   "median": 0.8
+  },
+  "decision_modes": {
+   "consensus": 1,
+   "majority": 2
+  },
+  "parser": {
+   "exact": 1,
+   "wrong_fields": {}
+  },
+  "scored_requests": 2,
+  "agents": {
+   "precision_at_10": 0.55,
+   "recall_at_10": 0.917,
+   "precision_at_3": 0.667,
+   "mean_rank": 1,
+   "top_pick_relevant": 1
+  },
+  "baseline": {
+   "precision_at_10": 0.55,
+   "recall_at_10": 0.917,
+   "precision_at_3": 0.667,
+   "mean_rank": 1
+  },
+  "filter_count": {
+   "expected_mean": 4.333,
+   "parsed_mean": 4.333
+  },
+  "no_match": {
+   "requests": 1,
+   "said_so": 1
+  },
+  "by_category": {
+   "text": {
+    "done": 1,
+    "parser_exact": 1,
+    "precision_at_10": 0.1
+   },
+   "structured": {
+    "done": 1,
+    "parser_exact": 1,
+    "precision_at_10": 1.0
+   },
+   "no_match": {
+    "done": 1,
+    "parser_exact": 1,
+    "precision_at_10": null
+   }
+  },
+  "llm": {
+   "tiers": {},
+   "cache": {},
+   "cache_hit_rate": null,
+   "llm_calls": 0,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "cost_usd": 0.0
+  }
+ },
+ "updated_at": "2026-11-30T00:52:51Z"
+}

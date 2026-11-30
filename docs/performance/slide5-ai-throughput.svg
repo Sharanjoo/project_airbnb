@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="AI recommendation throughput, 100 concurrent users (JMeter)">
+<rect width="760" height="400" fill="#ffffff"/>
+<text x="64" y="26" font-size="16" font-weight="600" fill="#1f2328">AI recommendation throughput, 100 concurrent users (JMeter)</text>
+<text x="64" y="45" font-size="12" fill="#5d6670">Recommendations ready per minute; 10,000 listings; llama3.2:3b; Kafka carries every request in all four</text>
+<line x1="64" x2="740" y1="344" y2="344" stroke="#e6e8eb" stroke-width="1"/>
+<text x="56" y="348" font-size="11" fill="#5d6670" text-anchor="end">0</text>
+<line x1="64" x2="740" y1="211" y2="211" stroke="#e6e8eb" stroke-width="1"/>
+<text x="56" y="215" font-size="11" fill="#5d6670" text-anchor="end">100</text>
+<line x1="64" x2="740" y1="78" y2="78" stroke="#e6e8eb" stroke-width="1"/>
+<text x="56" y="82" font-size="11" fill="#5d6670" text-anchor="end">200</text>
+<text x="16" y="211" font-size="11" fill="#5d6670" text-anchor="middle" transform="rotate(-90 16 211)">recommendations per minute</text>
+<path d="M103.5,344 V308.1 Q103.5,304.1 107.5,304.1 H189.5 Q193.5,304.1 193.5,308.1 V344 Z" fill="#2a78d6"><title>Recommendations per minute, B: 30 per min</title></path>
+<text x="148.5" y="300.1" font-size="10" fill="#1f2328" text-anchor="middle">30</text>
+<text x="148.5" y="362" font-size="12" fill="#1f2328" text-anchor="middle">B</text>
+<path d="M272.5,344 V288.416 Q272.5,284.416 276.5,284.416 H358.5 Q362.5,284.416 362.5,288.416 V344 Z" fill="#2a78d6"><title>Recommendations per minute, B+S: 44.8 per min</title></path>
+<text x="317.5" y="280.416" font-size="10" fill="#1f2328" text-anchor="middle">44.8</text>
+<text x="317.5" y="362" font-size="12" fill="#1f2328" text-anchor="middle">B+S</text>
+<path d="M441.5,344 V206.488 Q441.5,202.488 445.5,202.488 H527.5 Q531.5,202.488 531.5,206.488 V344 Z" fill="#2a78d6"><title>Recommendations per minute, B+S+K: 106.4 per min</title></path>
+<text x="486.5" y="198.488" font-size="10" fill="#1f2328" text-anchor="middle">106</text>
+<text x="486.5" y="362" font-size="12" fill="#1f2328" text-anchor="middle">B+S+K</text>
+<path d="M610.5,344 V172.972 Q610.5,168.972 614.5,168.972 H696.5 Q700.5,168.972 700.5,172.972 V344 Z" fill="#2a78d6"><title>Recommendations per minute, B+S+K+Other: 131.6 per min</title></path>
+<text x="655.5" y="164.972" font-size="10" fill="#1f2328" text-anchor="middle">132</text>
+<text x="655.5" y="362" font-size="12" fill="#1f2328" text-anchor="middle">B+S+K+Other</text>
+<line x1="64" x2="740" y1="344" y2="344" stroke="#c9ced3"/>
+</svg>

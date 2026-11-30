@@ -1,0 +1,6774 @@
+{
+ "run_id": "eval_llm_2",
+ "benchmark": "slice5-ai-50",
+ "pool_ref": "active-pool-v1",
+ "requests": 50,
+ "created_at": "2026-11-27T01:11:06Z",
+ "gateway": "http://localhost:8080",
+ "note": "LLM_PROVIDER=ollama llama3.2:3b, amenity quote check",
+ "entries": {
+  "R01": {
+   "id": "R01",
+   "category": "text",
+   "request": {
+    "request_text": "A place in San Jose for two people under $250 a night with parking and a kitchen, rated at least 4.5"
+   },
+   "started_at": "2026-11-27T01:11:07Z",
+   "task_id": "tsk_d70b409c43294ffdbd09199996fa14a4",
+   "trace_id": "fd8afc49-54c5-49e6-918f-33f57fd664c7",
+   "wall_ms": 16188,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": "llm_error",
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 23,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00188",
+     "score": 0.93
+    },
+    "ranked": [
+     "prp_gen_00188",
+     "prp_gen_00156",
+     "prp_gen_00120",
+     "prp_gen_00182",
+     "prp_gen_00131",
+     "prp_gen_00083",
+     "prp_gen_00135",
+     "prp_gen_00080",
+     "prp_gen_00060",
+     "prp_gen_00163"
+    ],
+    "parsed_request": {
+     "city": "San Jose",
+     "check_in": null,
+     "check_out": null,
+     "guests": 2,
+     "price_max": 250.0,
+     "amenities": [
+      "kitchen",
+      "parking"
+     ],
+     "min_rating": 4.5,
+     "nights": null
+    },
+    "disagreement_score": 0.5,
+    "decision": {
+     "mode": "majority",
+     "votes": {
+      "keep": 2,
+      "switch": 1,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 4,
+    "timings_ms": {
+     "total": 15993,
+     "parse": 15711,
+     "round0": 136,
+     "debate": 142,
+     "decide": 4
+    },
+    "confidence": 0.51,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00188",
+       "prp_gen_00156",
+       "prp_gen_00120"
+      ],
+      "confidence": 0.61
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00156",
+       "prp_gen_00182",
+       "prp_gen_00188"
+      ],
+      "confidence": 0.57
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00182",
+       "prp_gen_00156",
+       "prp_gen_00188"
+      ],
+      "confidence": 0.58
+     }
+    ],
+    "dissent": [
+     {
+      "agent": "risk",
+      "position": "prp_gen_00156",
+      "reason": "prp_gen_00156 still holds at 0.94 after weighing the other opinions"
+     }
+    ],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00156",
+     "why_lower": "the agents' combined score is 0.01 lower"
+    },
+    "risks": []
+   },
+   "metrics": {
+    "relevant_count": 4,
+    "parser_diff": [],
+    "parsed_filter_count": 4,
+    "precision_at_10": 0.4,
+    "recall_at_10": 1.0,
+    "precision_at_3": 1.0,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00156",
+     "prp_gen_00182",
+     "prp_gen_00188",
+     "prp_gen_00120"
+    ],
+    "baseline_precision_at_10": 0.4,
+    "baseline_recall_at_10": 1.0,
+    "baseline_precision_at_3": 1.0,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R02": {
+   "id": "R02",
+   "category": "text",
+   "request": {
+    "request_text": "Looking for somewhere in San Francisco for 4 guests, max $400 per night, needs wifi"
+   },
+   "started_at": "2026-11-27T01:11:23Z",
+   "task_id": "tsk_5d574beeb2e04fac9a5b6c30d414a3e4",
+   "trace_id": "e9486779-3cca-4469-a0c4-6d6fcc5d7d9f",
+   "wall_ms": 7914,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 23,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00089",
+     "score": 0.86
+    },
+    "ranked": [
+     "prp_gen_00089",
+     "prp_gen_00050",
+     "prp_gen_00014",
+     "prp_gen_00155",
+     "prp_gen_00182",
+     "prp_gen_00131",
+     "prp_gen_00041",
+     "prp_gen_00134",
+     "prp_gen_00198",
+     "prp_gen_00073"
+    ],
+    "parsed_request": {
+     "city": "San Francisco",
+     "check_in": null,
+     "check_out": null,
+     "guests": 4,
+     "price_max": 400.0,
+     "amenities": [
+      "wifi"
+     ],
+     "min_rating": null,
+     "nights": null
+    },
+    "disagreement_score": 0.5,
+    "decision": {
+     "mode": "consensus",
+     "votes": {
+      "keep": 2,
+      "switch": 1,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 4,
+    "timings_ms": {
+     "total": 7677,
+     "parse": 7447,
+     "round0": 129,
+     "debate": 96,
+     "decide": 5
+    },
+    "confidence": 0.61,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00014",
+       "prp_gen_00155",
+       "prp_gen_00089"
+      ],
+      "confidence": 0.58
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00089",
+       "prp_gen_00050",
+       "prp_gen_00014"
+      ],
+      "confidence": 0.58
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00089",
+       "prp_gen_00050",
+       "prp_gen_00014"
+      ],
+      "confidence": 0.67
+     }
+    ],
+    "dissent": [],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00014",
+     "why_lower": "Low rating: 3.64"
+    },
+    "risks": []
+   },
+   "metrics": {
+    "relevant_count": 4,
+    "parser_diff": [],
+    "parsed_filter_count": 4,
+    "precision_at_10": 0.4,
+    "recall_at_10": 1.0,
+    "precision_at_3": 1.0,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00089",
+     "prp_gen_00050",
+     "prp_gen_00014",
+     "prp_gen_00155"
+    ],
+    "baseline_precision_at_10": 0.4,
+    "baseline_recall_at_10": 1.0,
+    "baseline_precision_at_3": 1.0,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R03": {
+   "id": "R03",
+   "category": "text",
+   "request": {
+    "request_text": "Oakland, 2 guests, under 200, washer please"
+   },
+   "started_at": "2026-11-27T01:11:31Z",
+   "task_id": "tsk_e700a70e155a401c9554ca5e438af79c",
+   "trace_id": "9adae528-b210-4b06-975a-ea14db2472ab",
+   "wall_ms": 9623,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 23,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00086",
+     "score": 0.85
+    },
+    "ranked": [
+     "prp_gen_00086",
+     "prp_gen_00110",
+     "prp_gen_00098",
+     "prp_gen_00015",
+     "prp_gen_00135",
+     "prp_gen_00083",
+     "prp_gen_00120",
+     "prp_gen_00163",
+     "prp_gen_00061",
+     "prp_gen_00096"
+    ],
+    "parsed_request": {
+     "city": "Oakland",
+     "check_in": null,
+     "check_out": null,
+     "guests": 2,
+     "price_max": 200.0,
+     "amenities": [
+      "washer"
+     ],
+     "min_rating": null,
+     "nights": null
+    },
+    "disagreement_score": 0.5,
+    "decision": {
+     "mode": "consensus",
+     "votes": {
+      "keep": 2,
+      "switch": 1,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 2,
+    "timings_ms": {
+     "total": 9338,
+     "parse": 8593,
+     "round0": 680,
+     "debate": 59,
+     "decide": 6
+    },
+    "confidence": 0.57,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00110",
+       "prp_gen_00086",
+       "prp_gen_00037"
+      ],
+      "confidence": 0.52
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00086",
+       "prp_gen_00110",
+       "prp_gen_00098"
+      ],
+      "confidence": 0.62
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00086",
+       "prp_gen_00110",
+       "prp_gen_00135"
+      ],
+      "confidence": 0.56
+     }
+    ],
+    "dissent": [],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00110",
+     "why_lower": "Below-average rating: 3.95"
+    },
+    "risks": []
+   },
+   "metrics": {
+    "relevant_count": 2,
+    "parser_diff": [],
+    "parsed_filter_count": 2,
+    "precision_at_10": 0.2,
+    "recall_at_10": 1.0,
+    "precision_at_3": 0.6666666666666666,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00086",
+     "prp_gen_00110"
+    ],
+    "baseline_precision_at_10": 0.2,
+    "baseline_recall_at_10": 1.0,
+    "baseline_precision_at_3": 0.6666666666666666,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R04": {
+   "id": "R04",
+   "category": "text",
+   "request": {
+    "request_text": "Cabin-style stay in South Lake Tahoe for 6 people with heating, budget $350 a night"
+   },
+   "started_at": "2026-11-27T01:11:40Z",
+   "task_id": "tsk_96c2f37347054c518777a1e848345e2e",
+   "trace_id": "b653a26d-2f69-4b1e-b717-6610b52c58c8",
+   "wall_ms": 8940,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 23,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00082",
+     "score": 0.76
+    },
+    "ranked": [
+     "prp_gen_00082",
+     "prp_gen_00071",
+     "prp_gen_00081",
+     "prp_gen_00098",
+     "prp_gen_00085",
+     "prp_gen_00135",
+     "prp_gen_00060",
+     "prp_gen_00159",
+     "prp_gen_00061",
+     "prp_gen_00139"
+    ],
+    "parsed_request": {
+     "city": "South Lake Tahoe",
+     "check_in": null,
+     "check_out": null,
+     "guests": 6,
+     "price_max": 350.0,
+     "amenities": [
+      "heating"
+     ],
+     "min_rating": null,
+     "nights": null
+    },
+    "disagreement_score": 0.5,
+    "decision": {
+     "mode": "majority",
+     "votes": {
+      "keep": 3,
+      "switch": 0,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 2,
+    "timings_ms": {
+     "total": 8717,
+     "parse": 8358,
+     "round0": 216,
+     "debate": 138,
+     "decide": 5
+    },
+    "confidence": 0.46,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00082",
+       "prp_gen_00071",
+       "prp_gen_00081"
+      ],
+      "confidence": 0.54
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00071",
+       "prp_gen_00082",
+       "prp_gen_00098"
+      ],
+      "confidence": 0.52
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00082",
+       "prp_gen_00071",
+       "prp_gen_00085"
+      ],
+      "confidence": 0.54
+     }
+    ],
+    "dissent": [
+     {
+      "agent": "risk",
+      "position": "prp_gen_00071",
+      "reason": "prp_gen_00071 still holds at 0.59 after weighing the other opinions"
+     }
+    ],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00071",
+     "why_lower": "Low rating: 3.65"
+    },
+    "risks": [
+     "Low rating: 3.55"
+    ]
+   },
+   "metrics": {
+    "relevant_count": 2,
+    "parser_diff": [],
+    "parsed_filter_count": 2,
+    "precision_at_10": 0.2,
+    "recall_at_10": 1.0,
+    "precision_at_3": 0.6666666666666666,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00071",
+     "prp_gen_00082"
+    ],
+    "baseline_precision_at_10": 0.2,
+    "baseline_recall_at_10": 1.0,
+    "baseline_precision_at_3": 0.6666666666666666,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R05": {
+   "id": "R05",
+   "category": "text",
+   "request": {
+    "request_text": "Palo Alto for one person, a desk to work at, below $180"
+   },
+   "started_at": "2026-11-27T01:11:49Z",
+   "task_id": "tsk_69498e7481a14413a38cc5649e714fb7",
+   "trace_id": "42b34bff-7323-4d6c-bbc1-be9c3693e7a1",
+   "wall_ms": 8220,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 23,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00154",
+     "score": 0.75
+    },
+    "ranked": [
+     "prp_gen_00154",
+     "prp_gen_00124",
+     "prp_gen_00087",
+     "prp_gen_00127",
+     "prp_gen_00098",
+     "prp_gen_00019",
+     "prp_gen_00004",
+     "prp_gen_00060",
+     "prp_gen_00159",
+     "prp_gen_00093"
+    ],
+    "parsed_request": {
+     "city": "Palo Alto",
+     "check_in": null,
+     "check_out": null,
+     "guests": 1,
+     "price_max": 180.0,
+     "amenities": [
+      "workspace"
+     ],
+     "min_rating": null,
+     "nights": null
+    },
+    "disagreement_score": 0.5,
+    "decision": {
+     "mode": "majority",
+     "votes": {
+      "keep": 3,
+      "switch": 0,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 2,
+    "timings_ms": {
+     "total": 8029,
+     "parse": 7868,
+     "round0": 83,
+     "debate": 73,
+     "decide": 5
+    },
+    "confidence": 0.47,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00154",
+       "prp_gen_00124",
+       "prp_gen_00087"
+      ],
+      "confidence": 0.53
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00124",
+       "prp_gen_00154",
+       "prp_gen_00098"
+      ],
+      "confidence": 0.54
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00154",
+       "prp_gen_00124",
+       "prp_gen_00060"
+      ],
+      "confidence": 0.55
+     }
+    ],
+    "dissent": [
+     {
+      "agent": "risk",
+      "position": "prp_gen_00124",
+      "reason": "prp_gen_00124 still holds at 0.59 after weighing the other opinions"
+     }
+    ],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00124",
+     "why_lower": "Low rating: 3.67"
+    },
+    "risks": [
+     "No reviews yet, so quality is unverified",
+     "Price is 43% of similar listings, unusually low"
+    ]
+   },
+   "metrics": {
+    "relevant_count": 2,
+    "parser_diff": [],
+    "parsed_filter_count": 2,
+    "precision_at_10": 0.2,
+    "recall_at_10": 1.0,
+    "precision_at_3": 0.6666666666666666,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00124",
+     "prp_gen_00154"
+    ],
+    "baseline_precision_at_10": 0.2,
+    "baseline_recall_at_10": 1.0,
+    "baseline_precision_at_3": 0.6666666666666666,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R06": {
+   "id": "R06",
+   "category": "text",
+   "request": {
+    "request_text": "Santa Cruz for a family of four with a kitchen, no more than $300 a night"
+   },
+   "started_at": "2026-11-27T01:11:58Z",
+   "task_id": "tsk_ae9d1331e5b147c2af6c8afee674dec7",
+   "trace_id": "1845e41e-3b44-40af-a7bd-4b2edaace273",
+   "wall_ms": 8216,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 23,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00173",
+     "score": 0.9
+    },
+    "ranked": [
+     "prp_gen_00173",
+     "prp_gen_00046",
+     "prp_gen_00064",
+     "prp_gen_00091",
+     "prp_gen_00142",
+     "prp_gen_00156",
+     "prp_gen_00182",
+     "prp_gen_00041",
+     "prp_gen_00030",
+     "prp_gen_00011"
+    ],
+    "parsed_request": {
+     "city": "Santa Cruz",
+     "check_in": null,
+     "check_out": null,
+     "guests": 4,
+     "price_max": 300.0,
+     "amenities": [
+      "kitchen"
+     ],
+     "min_rating": null,
+     "nights": null
+    },
+    "disagreement_score": 0.0,
+    "decision": {
+     "mode": "forced",
+     "votes": {
+      "keep": 3,
+      "switch": 0,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 5,
+    "timings_ms": {
+     "total": 7973,
+     "parse": 7799,
+     "round0": 106,
+     "debate": 61,
+     "decide": 7
+    },
+    "confidence": 0.46,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00173",
+       "prp_gen_00046",
+       "prp_gen_00064"
+      ],
+      "confidence": 0.62
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00046",
+       "prp_gen_00173",
+       "prp_gen_00064"
+      ],
+      "confidence": 0.61
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00064",
+       "prp_gen_00046",
+       "prp_gen_00173"
+      ],
+      "confidence": 0.65
+     }
+    ],
+    "dissent": [
+     {
+      "agent": "risk",
+      "position": "prp_gen_00046",
+      "reason": "prp_gen_00046 still holds at 0.93 after weighing the other opinions"
+     },
+     {
+      "agent": "fairness",
+      "position": "prp_gen_00064",
+      "reason": "prp_gen_00064 still holds at 0.91 after weighing the other opinions"
+     },
+     {
+      "agent": "chair",
+      "position": "prp_gen_00173",
+      "reason": "No strict majority, so the decision rule was applied. Rule 4: the highest matching score won."
+     }
+    ],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00046",
+     "why_lower": "fewer agents voted for it"
+    },
+    "risks": []
+   },
+   "metrics": {
+    "relevant_count": 5,
+    "parser_diff": [],
+    "parsed_filter_count": 5,
+    "precision_at_10": 0.5,
+    "recall_at_10": 1.0,
+    "precision_at_3": 1.0,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00064",
+     "prp_gen_00046",
+     "prp_gen_00173",
+     "prp_gen_00142",
+     "prp_gen_00091"
+    ],
+    "baseline_precision_at_10": 0.5,
+    "baseline_recall_at_10": 1.0,
+    "baseline_precision_at_3": 1.0,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R07": {
+   "id": "R07",
+   "category": "text",
+   "request": {
+    "request_text": "Monterey for 2 adults, at least 4.7 stars, under $320"
+   },
+   "started_at": "2026-11-27T01:12:06Z",
+   "task_id": "tsk_4c12c28d239a441d8f2811d359e8fcab",
+   "trace_id": "17521ee4-70ad-4fbf-9938-de63fb0fc865",
+   "wall_ms": 7499,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 21,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00184",
+     "score": 0.92
+    },
+    "ranked": [
+     "prp_gen_00184",
+     "prp_gen_00151",
+     "prp_gen_00080",
+     "prp_gen_00011",
+     "prp_gen_00158",
+     "prp_gen_00182",
+     "prp_gen_00156",
+     "prp_gen_00098",
+     "prp_gen_00131",
+     "prp_gen_00198"
+    ],
+    "parsed_request": {
+     "city": "Monterey",
+     "check_in": null,
+     "check_out": null,
+     "guests": 2,
+     "price_max": 320.0,
+     "amenities": [],
+     "min_rating": 4.7,
+     "nights": null
+    },
+    "disagreement_score": 0.5,
+    "decision": {
+     "mode": "consensus",
+     "votes": {
+      "keep": 3,
+      "switch": 0,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 5,
+    "timings_ms": {
+     "total": 7439,
+     "parse": 7326,
+     "round0": 62,
+     "debate": 47,
+     "decide": 4
+    },
+    "confidence": 0.62,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00184",
+       "prp_gen_00151",
+       "prp_gen_00080"
+      ],
+      "confidence": 0.62
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00184",
+       "prp_gen_00151",
+       "prp_gen_00011"
+      ],
+      "confidence": 0.61
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00184",
+       "prp_gen_00080",
+       "prp_gen_00151"
+      ],
+      "confidence": 0.62
+     }
+    ],
+    "dissent": [],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00151",
+     "why_lower": "the agents' combined score is 0.01 lower"
+    },
+    "risks": []
+   },
+   "metrics": {
+    "relevant_count": 5,
+    "parser_diff": [],
+    "parsed_filter_count": 5,
+    "precision_at_10": 0.5,
+    "recall_at_10": 1.0,
+    "precision_at_3": 1.0,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00184",
+     "prp_gen_00151",
+     "prp_gen_00011",
+     "prp_gen_00080",
+     "prp_gen_00158"
+    ],
+    "baseline_precision_at_10": 0.5,
+    "baseline_recall_at_10": 1.0,
+    "baseline_precision_at_3": 1.0,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R08": {
+   "id": "R08",
+   "category": "text",
+   "request": {
+    "request_text": "Napa wine trip for 2 with a pool, under $400"
+   },
+   "started_at": "2026-11-27T01:12:14Z",
+   "task_id": "tsk_e65b6bde4ce44f4cac0ae8db373f411b",
+   "trace_id": "8dd544ef-9a2d-4698-9225-5d3ac95b24e7",
+   "wall_ms": 7844,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 23,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00013",
+     "score": 0.83
+    },
+    "ranked": [
+     "prp_gen_00013",
+     "prp_gen_00068",
+     "prp_gen_00058",
+     "prp_gen_00174",
+     "prp_gen_00019",
+     "prp_gen_00146",
+     "prp_gen_00030",
+     "prp_gen_00012",
+     "prp_gen_00134",
+     "prp_gen_00181"
+    ],
+    "parsed_request": {
+     "city": "Napa",
+     "check_in": null,
+     "check_out": null,
+     "guests": 2,
+     "price_max": 400.0,
+     "amenities": [
+      "pool"
+     ],
+     "min_rating": null,
+     "nights": null
+    },
+    "disagreement_score": 0.0,
+    "decision": {
+     "mode": "majority",
+     "votes": {
+      "keep": 3,
+      "switch": 0,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 3,
+    "timings_ms": {
+     "total": 7657,
+     "parse": 7477,
+     "round0": 96,
+     "debate": 80,
+     "decide": 4
+    },
+    "confidence": 0.53,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00068",
+       "prp_gen_00058",
+       "prp_gen_00013"
+      ],
+      "confidence": 0.55
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00013",
+       "prp_gen_00068",
+       "prp_gen_00058"
+      ],
+      "confidence": 0.67
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00013",
+       "prp_gen_00058",
+       "prp_gen_00068"
+      ],
+      "confidence": 0.6
+     }
+    ],
+    "dissent": [
+     {
+      "agent": "matching",
+      "position": "prp_gen_00068",
+      "reason": "prp_gen_00068 still holds at 0.83 after weighing the other opinions"
+     }
+    ],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00068",
+     "why_lower": "Below-average rating: 3.79"
+    },
+    "risks": []
+   },
+   "metrics": {
+    "relevant_count": 3,
+    "parser_diff": [],
+    "parsed_filter_count": 3,
+    "precision_at_10": 0.3,
+    "recall_at_10": 1.0,
+    "precision_at_3": 1.0,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00013",
+     "prp_gen_00068",
+     "prp_gen_00058"
+    ],
+    "baseline_precision_at_10": 0.3,
+    "baseline_recall_at_10": 1.0,
+    "baseline_precision_at_3": 1.0,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R09": {
+   "id": "R09",
+   "category": "text",
+   "request": {
+    "request_text": "Sacramento for 3 people under $150 with parking"
+   },
+   "started_at": "2026-11-27T01:12:22Z",
+   "task_id": "tsk_aa6e10f2b4794d18bf4ddce9a52887b3",
+   "trace_id": "2abbc3aa-e12e-4af4-b430-5ea47ce96bfe",
+   "wall_ms": 6583,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 23,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00172",
+     "score": 0.81
+    },
+    "ranked": [
+     "prp_gen_00172",
+     "prp_gen_00144",
+     "prp_gen_00148",
+     "prp_gen_00156",
+     "prp_gen_00153",
+     "prp_gen_00075",
+     "prp_gen_00163",
+     "prp_gen_00120",
+     "prp_gen_00096",
+     "prp_gen_00173"
+    ],
+    "parsed_request": {
+     "city": "Sacramento",
+     "check_in": null,
+     "check_out": null,
+     "guests": 3,
+     "price_max": 150.0,
+     "amenities": [
+      "parking"
+     ],
+     "min_rating": null,
+     "nights": null
+    },
+    "disagreement_score": 0.5,
+    "decision": {
+     "mode": "majority",
+     "votes": {
+      "keep": 3,
+      "switch": 0,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 2,
+    "timings_ms": {
+     "total": 6403,
+     "parse": 6281,
+     "round0": 69,
+     "debate": 49,
+     "decide": 4
+    },
+    "confidence": 0.47,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00144",
+       "prp_gen_00172",
+       "prp_gen_00148"
+      ],
+      "confidence": 0.55
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00172",
+       "prp_gen_00144",
+       "prp_gen_00156"
+      ],
+      "confidence": 0.54
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00172",
+       "prp_gen_00144",
+       "prp_gen_00156"
+      ],
+      "confidence": 0.52
+     }
+    ],
+    "dissent": [
+     {
+      "agent": "matching",
+      "position": "prp_gen_00144",
+      "reason": "prp_gen_00144 still holds at 0.79 after weighing the other opinions"
+     }
+    ],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00144",
+     "why_lower": "No reviews yet, so quality is unverified"
+    },
+    "risks": [
+     "Only 7 reviews"
+    ]
+   },
+   "metrics": {
+    "relevant_count": 2,
+    "parser_diff": [],
+    "parsed_filter_count": 2,
+    "precision_at_10": 0.2,
+    "recall_at_10": 1.0,
+    "precision_at_3": 0.6666666666666666,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00172",
+     "prp_gen_00144"
+    ],
+    "baseline_precision_at_10": 0.2,
+    "baseline_recall_at_10": 1.0,
+    "baseline_precision_at_3": 0.6666666666666666,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R10": {
+   "id": "R10",
+   "category": "text",
+   "request": {
+    "request_text": "Fresno, 2 guests, wifi and AC, under $100"
+   },
+   "started_at": "2026-11-27T01:12:28Z",
+   "task_id": "tsk_42a6c479782044e8bbf0796e1d242171",
+   "trace_id": "4702545c-a67a-47b5-81d6-c917b955f1f9",
+   "wall_ms": 10648,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 23,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00074",
+     "score": 0.77
+    },
+    "ranked": [
+     "prp_gen_00074",
+     "prp_gen_00060",
+     "prp_gen_00015",
+     "prp_gen_00191",
+     "prp_gen_00176",
+     "prp_gen_00090",
+     "prp_gen_00162",
+     "prp_gen_00116",
+     "prp_gen_00048",
+     "prp_gen_00195"
+    ],
+    "parsed_request": {
+     "city": "Fresno",
+     "check_in": null,
+     "check_out": null,
+     "guests": 2,
+     "price_max": 100.0,
+     "amenities": [
+      "wifi",
+      "ac"
+     ],
+     "min_rating": null,
+     "nights": null
+    },
+    "disagreement_score": 0.8,
+    "decision": {
+     "mode": "consensus",
+     "votes": {
+      "keep": 3,
+      "switch": 0,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 1,
+    "timings_ms": {
+     "total": 10326,
+     "parse": 10194,
+     "round0": 50,
+     "debate": 57,
+     "decide": 25
+    },
+    "confidence": 0.63,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00074",
+       "prp_gen_00090",
+       "prp_gen_00116"
+      ],
+      "confidence": 0.63
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00074",
+       "prp_gen_00015",
+       "prp_gen_00195"
+      ],
+      "confidence": 0.63
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00074",
+       "prp_gen_00060",
+       "prp_gen_00191"
+      ],
+      "confidence": 0.63
+     }
+    ],
+    "dissent": [],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00060",
+     "why_lower": "does not meet city"
+    },
+    "risks": [
+     "Low rating: 3.64"
+    ]
+   },
+   "metrics": {
+    "relevant_count": 1,
+    "parser_diff": [],
+    "parsed_filter_count": 1,
+    "precision_at_10": 0.1,
+    "recall_at_10": 1.0,
+    "precision_at_3": 0.3333333333333333,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00074"
+    ],
+    "baseline_precision_at_10": 0.1,
+    "baseline_recall_at_10": 1.0,
+    "baseline_precision_at_3": 0.3333333333333333,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R11": {
+   "id": "R11",
+   "category": "text",
+   "request": {
+    "request_text": "San Jose for 5 people with a washer and parking, under $300 per night"
+   },
+   "started_at": "2026-11-27T01:12:39Z",
+   "task_id": "tsk_6357e5c42a2445f4a7dfe0590e58afbe",
+   "trace_id": "fced6fb6-66c0-480b-8380-28f0db736e0d",
+   "wall_ms": 8230,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 21,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00047",
+     "score": 0.77
+    },
+    "ranked": [
+     "prp_gen_00047",
+     "prp_gen_00193",
+     "prp_gen_00156",
+     "prp_gen_00182",
+     "prp_gen_00120",
+     "prp_gen_00135",
+     "prp_gen_00065",
+     "prp_gen_00105",
+     "prp_gen_00170",
+     "prp_gen_00031"
+    ],
+    "parsed_request": {
+     "city": "San Jose",
+     "check_in": null,
+     "check_out": null,
+     "guests": 5,
+     "price_max": 300.0,
+     "amenities": [
+      "parking",
+      "washer"
+     ],
+     "min_rating": null,
+     "nights": null
+    },
+    "disagreement_score": 0.5,
+    "decision": {
+     "mode": "consensus",
+     "votes": {
+      "keep": 3,
+      "switch": 0,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 2,
+    "timings_ms": {
+     "total": 8108,
+     "parse": 7988,
+     "round0": 66,
+     "debate": 51,
+     "decide": 3
+    },
+    "confidence": 0.59,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00047",
+       "prp_gen_00193",
+       "prp_gen_00156"
+      ],
+      "confidence": 0.57
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00047",
+       "prp_gen_00193",
+       "prp_gen_00156"
+      ],
+      "confidence": 0.62
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00047",
+       "prp_gen_00193",
+       "prp_gen_00182"
+      ],
+      "confidence": 0.59
+     }
+    ],
+    "dissent": [],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00193",
+     "why_lower": "Low rating: 3.64"
+    },
+    "risks": [
+     "Below-average rating: 3.98"
+    ]
+   },
+   "metrics": {
+    "relevant_count": 2,
+    "parser_diff": [],
+    "parsed_filter_count": 2,
+    "precision_at_10": 0.2,
+    "recall_at_10": 1.0,
+    "precision_at_3": 0.6666666666666666,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00047",
+     "prp_gen_00193"
+    ],
+    "baseline_precision_at_10": 0.2,
+    "baseline_recall_at_10": 1.0,
+    "baseline_precision_at_3": 0.6666666666666666,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R12": {
+   "id": "R12",
+   "category": "text",
+   "request": {
+    "request_text": "San Francisco for 2 with self check-in, under $250"
+   },
+   "started_at": "2026-11-27T01:12:47Z",
+   "task_id": "tsk_2e51817b75cc4e009ee98a686124f3a6",
+   "trace_id": "0f021320-4ce6-41a3-846d-b88adb72b96c",
+   "wall_ms": 7261,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 23,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00175",
+     "score": 0.79
+    },
+    "ranked": [
+     "prp_gen_00175",
+     "prp_gen_00155",
+     "prp_gen_00098",
+     "prp_gen_00135",
+     "prp_gen_00131",
+     "prp_gen_00080",
+     "prp_gen_00083",
+     "prp_gen_00120",
+     "prp_gen_00153",
+     "prp_gen_00046"
+    ],
+    "parsed_request": {
+     "city": "San Francisco",
+     "check_in": null,
+     "check_out": null,
+     "guests": 2,
+     "price_max": 250.0,
+     "amenities": [
+      "self_checkin"
+     ],
+     "min_rating": null,
+     "nights": null
+    },
+    "disagreement_score": 0.5,
+    "decision": {
+     "mode": "consensus",
+     "votes": {
+      "keep": 2,
+      "switch": 1,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 2,
+    "timings_ms": {
+     "total": 6977,
+     "parse": 6883,
+     "round0": 46,
+     "debate": 45,
+     "decide": 3
+    },
+    "confidence": 0.58,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00175",
+       "prp_gen_00155",
+       "prp_gen_00098"
+      ],
+      "confidence": 0.66
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00155",
+       "prp_gen_00175",
+       "prp_gen_00131"
+      ],
+      "confidence": 0.51
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00175",
+       "prp_gen_00155",
+       "prp_gen_00135"
+      ],
+      "confidence": 0.58
+     }
+    ],
+    "dissent": [],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00155",
+     "why_lower": "Low rating: 3.6"
+    },
+    "risks": [
+     "Low rating: 3.5"
+    ]
+   },
+   "metrics": {
+    "relevant_count": 2,
+    "parser_diff": [],
+    "parsed_filter_count": 2,
+    "precision_at_10": 0.2,
+    "recall_at_10": 1.0,
+    "precision_at_3": 0.6666666666666666,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00155",
+     "prp_gen_00175"
+    ],
+    "baseline_precision_at_10": 0.2,
+    "baseline_recall_at_10": 1.0,
+    "baseline_precision_at_3": 0.6666666666666666,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R13": {
+   "id": "R13",
+   "category": "text",
+   "request": {
+    "request_text": "Pet friendly place in Santa Cruz for 2, up to $220 a night"
+   },
+   "started_at": "2026-11-27T01:12:55Z",
+   "task_id": "tsk_fc6bc320b78347a49d270dcc429fb6bf",
+   "trace_id": "080f0995-2619-436c-9d2b-61abb12b49cf",
+   "wall_ms": 7136,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 21,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00173",
+     "score": 0.87
+    },
+    "ranked": [
+     "prp_gen_00173",
+     "prp_gen_00083",
+     "prp_gen_00156",
+     "prp_gen_00007",
+     "prp_gen_00046",
+     "prp_gen_00146",
+     "prp_gen_00023",
+     "prp_gen_00051",
+     "prp_gen_00048",
+     "prp_gen_00185"
+    ],
+    "parsed_request": {
+     "city": "Santa Cruz",
+     "check_in": null,
+     "check_out": null,
+     "guests": 2,
+     "price_max": 220.0,
+     "amenities": [
+      "pet_friendly"
+     ],
+     "min_rating": null,
+     "nights": null
+    },
+    "disagreement_score": 0.8,
+    "decision": {
+     "mode": "consensus",
+     "votes": {
+      "keep": 3,
+      "switch": 0,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 1,
+    "timings_ms": {
+     "total": 6976,
+     "parse": 6868,
+     "round0": 60,
+     "debate": 42,
+     "decide": 6
+    },
+    "confidence": 0.63,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00173",
+       "prp_gen_00048",
+       "prp_gen_00023"
+      ],
+      "confidence": 0.63
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00173",
+       "prp_gen_00156",
+       "prp_gen_00093"
+      ],
+      "confidence": 0.63
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00173",
+       "prp_gen_00156",
+       "prp_gen_00007"
+      ],
+      "confidence": 0.63
+     }
+    ],
+    "dissent": [],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00083",
+     "why_lower": "does not meet city"
+    },
+    "risks": []
+   },
+   "metrics": {
+    "relevant_count": 1,
+    "parser_diff": [],
+    "parsed_filter_count": 1,
+    "precision_at_10": 0.1,
+    "recall_at_10": 1.0,
+    "precision_at_3": 0.3333333333333333,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00173"
+    ],
+    "baseline_precision_at_10": 0.1,
+    "baseline_recall_at_10": 1.0,
+    "baseline_precision_at_3": 0.3333333333333333,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R14": {
+   "id": "R14",
+   "category": "text",
+   "request": {
+    "request_text": "South Lake Tahoe for 8 people, kitchen and parking, under $500"
+   },
+   "started_at": "2026-11-27T01:13:02Z",
+   "task_id": "tsk_0678eed52c8c480fa10f1372062b9ff9",
+   "trace_id": "6d9b650e-5cf8-4d9f-b3a6-298f71758026",
+   "wall_ms": 9473,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 21,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00122",
+     "score": 0.91
+    },
+    "ranked": [
+     "prp_gen_00122",
+     "prp_gen_00025",
+     "prp_gen_00135",
+     "prp_gen_00060",
+     "prp_gen_00075",
+     "prp_gen_00163",
+     "prp_gen_00061",
+     "prp_gen_00085",
+     "prp_gen_00108",
+     "prp_gen_00169"
+    ],
+    "parsed_request": {
+     "city": "South Lake Tahoe",
+     "check_in": null,
+     "check_out": null,
+     "guests": 8,
+     "price_max": 500.0,
+     "amenities": [
+      "kitchen",
+      "parking"
+     ],
+     "min_rating": null,
+     "nights": null
+    },
+    "disagreement_score": 0.5,
+    "decision": {
+     "mode": "consensus",
+     "votes": {
+      "keep": 3,
+      "switch": 0,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 2,
+    "timings_ms": {
+     "total": 9213,
+     "parse": 8931,
+     "round0": 128,
+     "debate": 149,
+     "decide": 5
+    },
+    "confidence": 0.6,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00122",
+       "prp_gen_00025",
+       "prp_gen_00169"
+      ],
+      "confidence": 0.61
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00122",
+       "prp_gen_00025",
+       "prp_gen_00134"
+      ],
+      "confidence": 0.54
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00122",
+       "prp_gen_00025",
+       "prp_gen_00085"
+      ],
+      "confidence": 0.64
+     }
+    ],
+    "dissent": [],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00025",
+     "why_lower": "the agents' combined score is 0.09 lower"
+    },
+    "risks": []
+   },
+   "metrics": {
+    "relevant_count": 2,
+    "parser_diff": [],
+    "parsed_filter_count": 2,
+    "precision_at_10": 0.2,
+    "recall_at_10": 1.0,
+    "precision_at_3": 0.6666666666666666,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00122",
+     "prp_gen_00025"
+    ],
+    "baseline_precision_at_10": 0.2,
+    "baseline_recall_at_10": 1.0,
+    "baseline_precision_at_3": 0.6666666666666666,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R15": {
+   "id": "R15",
+   "category": "text",
+   "request": {
+    "request_text": "Palo Alto for 2, rating 4.5 or higher, max $300"
+   },
+   "started_at": "2026-11-27T01:13:11Z",
+   "task_id": "tsk_275c31f04ab443228e2eb2397dc52a56",
+   "trace_id": "0757b3d5-17bf-4afc-8c69-2ca3384ec9f1",
+   "wall_ms": 15498,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": "llm_error",
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 23,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00093",
+     "score": 0.89
+    },
+    "ranked": [
+     "prp_gen_00093",
+     "prp_gen_00005",
+     "prp_gen_00019",
+     "prp_gen_00125",
+     "prp_gen_00092",
+     "prp_gen_00057",
+     "prp_gen_00042",
+     "prp_gen_00184",
+     "prp_gen_00131",
+     "prp_gen_00156"
+    ],
+    "parsed_request": {
+     "city": "Palo Alto",
+     "check_in": null,
+     "check_out": null,
+     "guests": 2,
+     "price_max": 300.0,
+     "amenities": [],
+     "min_rating": 4.5,
+     "nights": null
+    },
+    "disagreement_score": 0.8,
+    "decision": {
+     "mode": "forced",
+     "votes": {
+      "keep": 3,
+      "switch": 0,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 7,
+    "timings_ms": {
+     "total": 15307,
+     "parse": 15169,
+     "round0": 74,
+     "debate": 59,
+     "decide": 5
+    },
+    "confidence": 0.49,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00093",
+       "prp_gen_00125",
+       "prp_gen_00005"
+      ],
+      "confidence": 0.68
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00019",
+       "prp_gen_00093",
+       "prp_gen_00005"
+      ],
+      "confidence": 0.66
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00005",
+       "prp_gen_00019",
+       "prp_gen_00092"
+      ],
+      "confidence": 0.68
+     }
+    ],
+    "dissent": [
+     {
+      "agent": "risk",
+      "position": "prp_gen_00019",
+      "reason": "prp_gen_00019 still holds at 0.92 after weighing the other opinions"
+     },
+     {
+      "agent": "fairness",
+      "position": "prp_gen_00005",
+      "reason": "prp_gen_00005 still holds at 0.91 after weighing the other opinions"
+     },
+     {
+      "agent": "chair",
+      "position": "prp_gen_00093",
+      "reason": "No strict majority, so the decision rule was applied. Rule 4: the highest matching score won."
+     }
+    ],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00005",
+     "why_lower": "fewer agents voted for it"
+    },
+    "risks": []
+   },
+   "metrics": {
+    "relevant_count": 7,
+    "parser_diff": [],
+    "parsed_filter_count": 7,
+    "precision_at_10": 0.7,
+    "recall_at_10": 1.0,
+    "precision_at_3": 1.0,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00019",
+     "prp_gen_00005",
+     "prp_gen_00092",
+     "prp_gen_00093",
+     "prp_gen_00057",
+     "prp_gen_00125",
+     "prp_gen_00042"
+    ],
+    "baseline_precision_at_10": 0.7,
+    "baseline_recall_at_10": 1.0,
+    "baseline_precision_at_3": 1.0,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R16": {
+   "id": "R16",
+   "category": "text",
+   "request": {
+    "request_text": "Oakland for 4 guests with AC and wifi, below $250 per night"
+   },
+   "started_at": "2026-11-27T01:13:27Z",
+   "task_id": "tsk_59ad44d3434e4beca3fd3d2d56db487a",
+   "trace_id": "169ada78-8834-42f6-8201-100e8a594822",
+   "wall_ms": 9451,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 23,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00016",
+     "score": 0.71
+    },
+    "ranked": [
+     "prp_gen_00016",
+     "prp_gen_00015",
+     "prp_gen_00083",
+     "prp_gen_00195",
+     "prp_gen_00086",
+     "prp_gen_00003",
+     "prp_gen_00162",
+     "prp_gen_00182",
+     "prp_gen_00185",
+     "prp_gen_00116"
+    ],
+    "parsed_request": {
+     "city": "Oakland",
+     "check_in": null,
+     "check_out": null,
+     "guests": 4,
+     "price_max": 250.0,
+     "amenities": [
+      "wifi",
+      "ac"
+     ],
+     "min_rating": null,
+     "nights": null
+    },
+    "disagreement_score": 0.8,
+    "decision": {
+     "mode": "consensus",
+     "votes": {
+      "keep": 3,
+      "switch": 0,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 1,
+    "timings_ms": {
+     "total": 9356,
+     "parse": 8920,
+     "round0": 210,
+     "debate": 207,
+     "decide": 19
+    },
+    "confidence": 0.63,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00016",
+       "prp_gen_00015",
+       "prp_gen_00185"
+      ],
+      "confidence": 0.63
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00016",
+       "prp_gen_00182",
+       "prp_gen_00083"
+      ],
+      "confidence": 0.63
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00016",
+       "prp_gen_00182",
+       "prp_gen_00083"
+      ],
+      "confidence": 0.63
+     }
+    ],
+    "dissent": [],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00015",
+     "why_lower": "does not meet capacity"
+    },
+    "risks": [
+     "Low rating: 3.51"
+    ]
+   },
+   "metrics": {
+    "relevant_count": 1,
+    "parser_diff": [],
+    "parsed_filter_count": 1,
+    "precision_at_10": 0.1,
+    "recall_at_10": 1.0,
+    "precision_at_3": 0.3333333333333333,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00016"
+    ],
+    "baseline_precision_at_10": 0.1,
+    "baseline_recall_at_10": 1.0,
+    "baseline_precision_at_3": 0.3333333333333333,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R17": {
+   "id": "R17",
+   "category": "text",
+   "request": {
+    "request_text": "Monterey for 3 with a kitchen and heating, under $280"
+   },
+   "started_at": "2026-11-27T01:13:36Z",
+   "task_id": "tsk_88cebff250d946bca77f693ac15bbf49",
+   "trace_id": "7d47a358-458c-4969-bddb-3fb7d1abc694",
+   "wall_ms": 10775,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 21,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00158",
+     "score": 0.86
+    },
+    "ranked": [
+     "prp_gen_00158",
+     "prp_gen_00156",
+     "prp_gen_00085",
+     "prp_gen_00135",
+     "prp_gen_00151",
+     "prp_gen_00041",
+     "prp_gen_00011",
+     "prp_gen_00093",
+     "prp_gen_00004",
+     "prp_gen_00030"
+    ],
+    "parsed_request": {
+     "city": "Monterey",
+     "check_in": null,
+     "check_out": null,
+     "guests": 3,
+     "price_max": 280.0,
+     "amenities": [
+      "kitchen",
+      "heating"
+     ],
+     "min_rating": null,
+     "nights": null
+    },
+    "disagreement_score": 0.8,
+    "decision": {
+     "mode": "consensus",
+     "votes": {
+      "keep": 3,
+      "switch": 0,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 1,
+    "timings_ms": {
+     "total": 10552,
+     "parse": 10438,
+     "round0": 50,
+     "debate": 60,
+     "decide": 4
+    },
+    "confidence": 0.63,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00158",
+       "prp_gen_00004",
+       "prp_gen_00153"
+      ],
+      "confidence": 0.63
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00158",
+       "prp_gen_00156",
+       "prp_gen_00151"
+      ],
+      "confidence": 0.63
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00158",
+       "prp_gen_00085",
+       "prp_gen_00135"
+      ],
+      "confidence": 0.63
+     }
+    ],
+    "dissent": [],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00156",
+     "why_lower": "does not meet city"
+    },
+    "risks": []
+   },
+   "metrics": {
+    "relevant_count": 1,
+    "parser_diff": [],
+    "parsed_filter_count": 1,
+    "precision_at_10": 0.1,
+    "recall_at_10": 1.0,
+    "precision_at_3": 0.3333333333333333,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00158"
+    ],
+    "baseline_precision_at_10": 0.1,
+    "baseline_recall_at_10": 1.0,
+    "baseline_precision_at_3": 0.3333333333333333,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R18": {
+   "id": "R18",
+   "category": "text",
+   "request": {
+    "request_text": "Sacramento for 2 with a workspace and wifi, under $120 a night"
+   },
+   "started_at": "2026-11-27T01:13:47Z",
+   "task_id": "tsk_e4df31b933ae467c83161cc63961a52b",
+   "trace_id": "9e177403-5b80-4b52-9fc1-4c2b1bf7bf7d",
+   "wall_ms": 8214,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 21,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00096",
+     "score": 0.86
+    },
+    "ranked": [
+     "prp_gen_00096",
+     "prp_gen_00097",
+     "prp_gen_00148",
+     "prp_gen_00060",
+     "prp_gen_00015",
+     "prp_gen_00176",
+     "prp_gen_00098",
+     "prp_gen_00153",
+     "prp_gen_00191",
+     "prp_gen_00048"
+    ],
+    "parsed_request": {
+     "city": "Sacramento",
+     "check_in": null,
+     "check_out": null,
+     "guests": 2,
+     "price_max": 120.0,
+     "amenities": [
+      "wifi",
+      "workspace"
+     ],
+     "min_rating": null,
+     "nights": null
+    },
+    "disagreement_score": 0.5,
+    "decision": {
+     "mode": "consensus",
+     "votes": {
+      "keep": 3,
+      "switch": 0,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 2,
+    "timings_ms": {
+     "total": 7924,
+     "parse": 7829,
+     "round0": 51,
+     "debate": 41,
+     "decide": 3
+    },
+    "confidence": 0.59,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00096",
+       "prp_gen_00097",
+       "prp_gen_00148"
+      ],
+      "confidence": 0.53
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00096",
+       "prp_gen_00097",
+       "prp_gen_00098"
+      ],
+      "confidence": 0.64
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00096",
+       "prp_gen_00097",
+       "prp_gen_00060"
+      ],
+      "confidence": 0.61
+     }
+    ],
+    "dissent": [],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00097",
+     "why_lower": "No reviews yet, so quality is unverified"
+    },
+    "risks": [
+     "Price is 47% of similar listings, unusually low"
+    ]
+   },
+   "metrics": {
+    "relevant_count": 2,
+    "parser_diff": [],
+    "parsed_filter_count": 2,
+    "precision_at_10": 0.2,
+    "recall_at_10": 1.0,
+    "precision_at_3": 0.6666666666666666,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00096",
+     "prp_gen_00097"
+    ],
+    "baseline_precision_at_10": 0.2,
+    "baseline_recall_at_10": 1.0,
+    "baseline_precision_at_3": 0.6666666666666666,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R19": {
+   "id": "R19",
+   "category": "dates",
+   "request": {
+    "request_text": "San Jose for 2 people from March 5 to March 8, 2027, under $200 with parking"
+   },
+   "started_at": "2026-11-27T01:13:56Z",
+   "task_id": "tsk_9cf46545455d4a229304272b5d76756c",
+   "trace_id": "da63e99b-2667-4036-8193-208e64ce2d13",
+   "wall_ms": 7257,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 23,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00188",
+     "score": 0.92
+    },
+    "ranked": [
+     "prp_gen_00188",
+     "prp_gen_00156",
+     "prp_gen_00120",
+     "prp_gen_00182",
+     "prp_gen_00109",
+     "prp_gen_00107",
+     "prp_gen_00135",
+     "prp_gen_00131",
+     "prp_gen_00060",
+     "prp_gen_00073"
+    ],
+    "parsed_request": {
+     "city": "San Jose",
+     "check_in": "2027-03-05",
+     "check_out": "2027-03-08",
+     "guests": 2,
+     "price_max": 200.0,
+     "amenities": [
+      "parking"
+     ],
+     "min_rating": null,
+     "nights": 3
+    },
+    "disagreement_score": 0.5,
+    "decision": {
+     "mode": "majority",
+     "votes": {
+      "keep": 2,
+      "switch": 1,
+      "abstain": 0
+     }
+    },
+    "limitations": [],
+    "availability": "verified",
+    "eligible_count": 6,
+    "timings_ms": {
+     "total": 7038,
+     "parse": 6665,
+     "round0": 75,
+     "debate": 91,
+     "decide": 207
+    },
+    "confidence": 0.56,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00188",
+       "prp_gen_00156",
+       "prp_gen_00120"
+      ],
+      "confidence": 0.66
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00156",
+       "prp_gen_00182",
+       "prp_gen_00188"
+      ],
+      "confidence": 0.63
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00182",
+       "prp_gen_00156",
+       "prp_gen_00188"
+      ],
+      "confidence": 0.64
+     }
+    ],
+    "dissent": [
+     {
+      "agent": "risk",
+      "position": "prp_gen_00156",
+      "reason": "prp_gen_00156 still holds at 0.93 after weighing the other opinions"
+     }
+    ],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00156",
+     "why_lower": "the agents' combined score is 0.01 lower"
+    },
+    "risks": []
+   },
+   "metrics": {
+    "relevant_count": 6,
+    "parser_diff": [],
+    "parsed_filter_count": 6,
+    "precision_at_10": 0.6,
+    "recall_at_10": 1.0,
+    "precision_at_3": 1.0,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00156",
+     "prp_gen_00182",
+     "prp_gen_00188",
+     "prp_gen_00109",
+     "prp_gen_00120",
+     "prp_gen_00107"
+    ],
+    "baseline_precision_at_10": 0.6,
+    "baseline_recall_at_10": 1.0,
+    "baseline_precision_at_3": 1.0,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R20": {
+   "id": "R20",
+   "category": "dates",
+   "request": {
+    "request_text": "Santa Cruz for 4 with a kitchen, under $300",
+    "check_in": "2027-02-12",
+    "check_out": "2027-02-15"
+   },
+   "started_at": "2026-11-27T01:14:03Z",
+   "task_id": "tsk_ee4ca3b2d1b74130b1afae4a47aeefbc",
+   "trace_id": "b2316339-55c6-405c-9da8-b8de32c6189f",
+   "wall_ms": 7107,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 23,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00173",
+     "score": 0.9
+    },
+    "ranked": [
+     "prp_gen_00173",
+     "prp_gen_00046",
+     "prp_gen_00064",
+     "prp_gen_00091",
+     "prp_gen_00142",
+     "prp_gen_00156",
+     "prp_gen_00182",
+     "prp_gen_00041",
+     "prp_gen_00030",
+     "prp_gen_00011"
+    ],
+    "parsed_request": {
+     "city": "Santa Cruz",
+     "check_in": "2027-02-12",
+     "check_out": "2027-02-15",
+     "guests": 4,
+     "price_max": 300.0,
+     "amenities": [
+      "kitchen"
+     ],
+     "min_rating": null,
+     "nights": 3
+    },
+    "disagreement_score": 0.0,
+    "decision": {
+     "mode": "forced",
+     "votes": {
+      "keep": 3,
+      "switch": 0,
+      "abstain": 0
+     }
+    },
+    "limitations": [],
+    "availability": "verified",
+    "eligible_count": 5,
+    "timings_ms": {
+     "total": 6998,
+     "parse": 6826,
+     "round0": 64,
+     "debate": 53,
+     "decide": 55
+    },
+    "confidence": 0.46,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00173",
+       "prp_gen_00046",
+       "prp_gen_00064"
+      ],
+      "confidence": 0.62
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00046",
+       "prp_gen_00173",
+       "prp_gen_00064"
+      ],
+      "confidence": 0.61
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00064",
+       "prp_gen_00046",
+       "prp_gen_00173"
+      ],
+      "confidence": 0.65
+     }
+    ],
+    "dissent": [
+     {
+      "agent": "risk",
+      "position": "prp_gen_00046",
+      "reason": "prp_gen_00046 still holds at 0.93 after weighing the other opinions"
+     },
+     {
+      "agent": "fairness",
+      "position": "prp_gen_00064",
+      "reason": "prp_gen_00064 still holds at 0.91 after weighing the other opinions"
+     },
+     {
+      "agent": "chair",
+      "position": "prp_gen_00173",
+      "reason": "No strict majority, so the decision rule was applied. Rule 4: the highest matching score won."
+     }
+    ],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00046",
+     "why_lower": "fewer agents voted for it"
+    },
+    "risks": []
+   },
+   "metrics": {
+    "relevant_count": 5,
+    "parser_diff": [],
+    "parsed_filter_count": 5,
+    "precision_at_10": 0.5,
+    "recall_at_10": 1.0,
+    "precision_at_3": 1.0,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00064",
+     "prp_gen_00046",
+     "prp_gen_00173",
+     "prp_gen_00142",
+     "prp_gen_00091"
+    ],
+    "baseline_precision_at_10": 0.5,
+    "baseline_recall_at_10": 1.0,
+    "baseline_precision_at_3": 1.0,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R21": {
+   "id": "R21",
+   "category": "dates",
+   "request": {
+    "request_text": "Napa for 2, 2027-04-02 to 2027-04-05, rating at least 4.5, under $350"
+   },
+   "started_at": "2026-11-27T01:14:10Z",
+   "task_id": "tsk_39904a99d0a54946b003cb135e1b7eab",
+   "trace_id": "7a8940bf-d8e7-495a-a1f6-7b97f5d19584",
+   "wall_ms": 4356,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 23,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00174",
+     "score": 0.92
+    },
+    "ranked": [
+     "prp_gen_00174",
+     "prp_gen_00146",
+     "prp_gen_00184",
+     "prp_gen_00085",
+     "prp_gen_00182",
+     "prp_gen_00156",
+     "prp_gen_00098",
+     "prp_gen_00131",
+     "prp_gen_00134",
+     "prp_gen_00151"
+    ],
+    "parsed_request": {
+     "city": "Napa",
+     "check_in": "2027-04-02",
+     "check_out": "2027-04-05",
+     "guests": 2,
+     "price_max": 350.0,
+     "amenities": [],
+     "min_rating": 4.5,
+     "nights": 3
+    },
+    "disagreement_score": 0.5,
+    "decision": {
+     "mode": "majority",
+     "votes": {
+      "keep": 3,
+      "switch": 0,
+      "abstain": 0
+     }
+    },
+    "limitations": [],
+    "availability": "verified",
+    "eligible_count": 2,
+    "timings_ms": {
+     "total": 4247,
+     "parse": 3929,
+     "round0": 183,
+     "debate": 66,
+     "decide": 69
+    },
+    "confidence": 0.46,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00174",
+       "prp_gen_00146",
+       "prp_gen_00096"
+      ],
+      "confidence": 0.56
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00174",
+       "prp_gen_00146",
+       "prp_gen_00184"
+      ],
+      "confidence": 0.52
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00146",
+       "prp_gen_00174",
+       "prp_gen_00085"
+      ],
+      "confidence": 0.52
+     }
+    ],
+    "dissent": [
+     {
+      "agent": "fairness",
+      "position": "prp_gen_00146",
+      "reason": "prp_gen_00146 still holds at 0.90 after weighing the other opinions"
+     }
+    ],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00146",
+     "why_lower": "the agents' combined score is 0.01 lower"
+    },
+    "risks": []
+   },
+   "metrics": {
+    "relevant_count": 2,
+    "parser_diff": [],
+    "parsed_filter_count": 2,
+    "precision_at_10": 0.2,
+    "recall_at_10": 1.0,
+    "precision_at_3": 0.6666666666666666,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00174",
+     "prp_gen_00146"
+    ],
+    "baseline_precision_at_10": 0.2,
+    "baseline_recall_at_10": 1.0,
+    "baseline_precision_at_3": 0.6666666666666666,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R22": {
+   "id": "R22",
+   "category": "dates",
+   "request": {
+    "request_text": "South Lake Tahoe Jan 15-18 2027 for 6 guests with heating under $400"
+   },
+   "started_at": "2026-11-27T01:14:14Z",
+   "task_id": "tsk_e7a5cff7cd7f4483b08f10dd8788a5b4",
+   "trace_id": "c49419de-d69e-45c9-a5d3-db0d9c9b3a6d",
+   "wall_ms": 8914,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 23,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00082",
+     "score": 0.77
+    },
+    "ranked": [
+     "prp_gen_00082",
+     "prp_gen_00071",
+     "prp_gen_00081",
+     "prp_gen_00098",
+     "prp_gen_00085",
+     "prp_gen_00135",
+     "prp_gen_00122",
+     "prp_gen_00060",
+     "prp_gen_00198",
+     "prp_gen_00108"
+    ],
+    "parsed_request": {
+     "city": "South Lake Tahoe",
+     "check_in": "2027-01-15",
+     "check_out": "2027-01-18",
+     "guests": 6,
+     "price_max": 400.0,
+     "amenities": [
+      "heating"
+     ],
+     "min_rating": null,
+     "nights": 3
+    },
+    "disagreement_score": 0.5,
+    "decision": {
+     "mode": "majority",
+     "votes": {
+      "keep": 3,
+      "switch": 0,
+      "abstain": 0
+     }
+    },
+    "limitations": [],
+    "availability": "verified",
+    "eligible_count": 2,
+    "timings_ms": {
+     "total": 8824,
+     "parse": 7960,
+     "round0": 680,
+     "debate": 117,
+     "decide": 67
+    },
+    "confidence": 0.46,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00082",
+       "prp_gen_00071",
+       "prp_gen_00081"
+      ],
+      "confidence": 0.54
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00071",
+       "prp_gen_00082",
+       "prp_gen_00198"
+      ],
+      "confidence": 0.52
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00082",
+       "prp_gen_00071",
+       "prp_gen_00085"
+      ],
+      "confidence": 0.54
+     }
+    ],
+    "dissent": [
+     {
+      "agent": "risk",
+      "position": "prp_gen_00071",
+      "reason": "prp_gen_00071 still holds at 0.60 after weighing the other opinions"
+     }
+    ],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00071",
+     "why_lower": "Low rating: 3.65"
+    },
+    "risks": [
+     "Low rating: 3.55"
+    ]
+   },
+   "metrics": {
+    "relevant_count": 2,
+    "parser_diff": [],
+    "parsed_filter_count": 2,
+    "precision_at_10": 0.2,
+    "recall_at_10": 1.0,
+    "precision_at_3": 0.6666666666666666,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00071",
+     "prp_gen_00082"
+    ],
+    "baseline_precision_at_10": 0.2,
+    "baseline_recall_at_10": 1.0,
+    "baseline_precision_at_3": 0.6666666666666666,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R23": {
+   "id": "R23",
+   "category": "dates",
+   "request": {
+    "request_text": "San Francisco for one person, May 10 to May 12 2027, wifi, under $200"
+   },
+   "started_at": "2026-11-27T01:14:23Z",
+   "task_id": "tsk_69b71dbaa5ba43cf9d7df67804503078",
+   "trace_id": "71e12c66-38e9-490a-a4da-e4e84811bea2",
+   "wall_ms": 6779,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 23,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00131",
+     "score": 0.9
+    },
+    "ranked": [
+     "prp_gen_00131",
+     "prp_gen_00078",
+     "prp_gen_00179",
+     "prp_gen_00077",
+     "prp_gen_00147",
+     "prp_gen_00175",
+     "prp_gen_00182",
+     "prp_gen_00081",
+     "prp_gen_00188",
+     "prp_gen_00098"
+    ],
+    "parsed_request": {
+     "city": "San Francisco",
+     "check_in": "2027-05-10",
+     "check_out": "2027-05-12",
+     "guests": 1,
+     "price_max": 200.0,
+     "amenities": [
+      "wifi"
+     ],
+     "min_rating": null,
+     "nights": 2
+    },
+    "disagreement_score": 0.8,
+    "decision": {
+     "mode": "majority",
+     "votes": {
+      "keep": 3,
+      "switch": 0,
+      "abstain": 0
+     }
+    },
+    "limitations": [],
+    "availability": "verified",
+    "eligible_count": 6,
+    "timings_ms": {
+     "total": 6685,
+     "parse": 6466,
+     "round0": 93,
+     "debate": 59,
+     "decide": 67
+    },
+    "confidence": 0.57,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00078",
+       "prp_gen_00077",
+       "prp_gen_00179"
+      ],
+      "confidence": 0.66
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00131",
+       "prp_gen_00179",
+       "prp_gen_00078"
+      ],
+      "confidence": 0.62
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00131",
+       "prp_gen_00077",
+       "prp_gen_00147"
+      ],
+      "confidence": 0.69
+     }
+    ],
+    "dissent": [
+     {
+      "agent": "matching",
+      "position": "prp_gen_00078",
+      "reason": "prp_gen_00078 still holds at 0.87 after weighing the other opinions"
+     }
+    ],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00078",
+     "why_lower": "the agents' combined score is 0.02 lower"
+    },
+    "risks": []
+   },
+   "metrics": {
+    "relevant_count": 6,
+    "parser_diff": [],
+    "parsed_filter_count": 6,
+    "precision_at_10": 0.6,
+    "recall_at_10": 1.0,
+    "precision_at_3": 1.0,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00131",
+     "prp_gen_00179",
+     "prp_gen_00078",
+     "prp_gen_00175",
+     "prp_gen_00147",
+     "prp_gen_00077"
+    ],
+    "baseline_precision_at_10": 0.6,
+    "baseline_recall_at_10": 1.0,
+    "baseline_precision_at_3": 1.0,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R24": {
+   "id": "R24",
+   "category": "dates",
+   "request": {
+    "request_text": "Monterey for 2 from 2027-06-18 to 2027-06-21 under $300 with parking"
+   },
+   "started_at": "2026-11-27T01:14:30Z",
+   "task_id": "tsk_adb7fbfa88a44d128cd55a8e381bb1c5",
+   "trace_id": "52a4ac65-241c-4b1d-bc62-f43f748af719",
+   "wall_ms": 4550,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 23,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00184",
+     "score": 0.92
+    },
+    "ranked": [
+     "prp_gen_00184",
+     "prp_gen_00151",
+     "prp_gen_00048",
+     "prp_gen_00080",
+     "prp_gen_00011",
+     "prp_gen_00158",
+     "prp_gen_00088",
+     "prp_gen_00131",
+     "prp_gen_00156",
+     "prp_gen_00198"
+    ],
+    "parsed_request": {
+     "city": "Monterey",
+     "check_in": "2027-06-18",
+     "check_out": "2027-06-21",
+     "guests": 2,
+     "price_max": 300.0,
+     "amenities": [
+      "parking"
+     ],
+     "min_rating": null,
+     "nights": 3
+    },
+    "disagreement_score": 0.5,
+    "decision": {
+     "mode": "majority",
+     "votes": {
+      "keep": 3,
+      "switch": 0,
+      "abstain": 0
+     }
+    },
+    "limitations": [],
+    "availability": "verified",
+    "eligible_count": 7,
+    "timings_ms": {
+     "total": 4321,
+     "parse": 4110,
+     "round0": 80,
+     "debate": 66,
+     "decide": 65
+    },
+    "confidence": 0.6,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00048",
+       "prp_gen_00184",
+       "prp_gen_00151"
+      ],
+      "confidence": 0.73
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00184",
+       "prp_gen_00151",
+       "prp_gen_00011"
+      ],
+      "confidence": 0.67
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00184",
+       "prp_gen_00080",
+       "prp_gen_00151"
+      ],
+      "confidence": 0.68
+     }
+    ],
+    "dissent": [
+     {
+      "agent": "matching",
+      "position": "prp_gen_00048",
+      "reason": "prp_gen_00048 still holds at 0.90 after weighing the other opinions"
+     }
+    ],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00048",
+     "why_lower": "the agents' combined score is 0.02 lower"
+    },
+    "risks": []
+   },
+   "metrics": {
+    "relevant_count": 7,
+    "parser_diff": [],
+    "parsed_filter_count": 7,
+    "precision_at_10": 0.7,
+    "recall_at_10": 1.0,
+    "precision_at_3": 1.0,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00184",
+     "prp_gen_00151",
+     "prp_gen_00011",
+     "prp_gen_00080",
+     "prp_gen_00158",
+     "prp_gen_00048",
+     "prp_gen_00088"
+    ],
+    "baseline_precision_at_10": 0.7,
+    "baseline_recall_at_10": 1.0,
+    "baseline_precision_at_3": 1.0,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R25": {
+   "id": "R25",
+   "category": "dates",
+   "request": {
+    "request_text": "Oakland for 3 guests, Feb 20 to Feb 22 2027, washer, budget $220"
+   },
+   "started_at": "2026-11-27T01:14:35Z",
+   "task_id": "tsk_2edcf70b3e944b90b0ed8acaa3d599b5",
+   "trace_id": "2713bf16-47fa-434c-bee9-a63e4bfb3e93",
+   "wall_ms": 7186,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 23,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00086",
+     "score": 0.86
+    },
+    "ranked": [
+     "prp_gen_00086",
+     "prp_gen_00110",
+     "prp_gen_00037",
+     "prp_gen_00083",
+     "prp_gen_00163",
+     "prp_gen_00120",
+     "prp_gen_00162",
+     "prp_gen_00135",
+     "prp_gen_00105",
+     "prp_gen_00144"
+    ],
+    "parsed_request": {
+     "city": "Oakland",
+     "check_in": "2027-02-20",
+     "check_out": "2027-02-22",
+     "guests": 3,
+     "price_max": 220.0,
+     "amenities": [
+      "washer"
+     ],
+     "min_rating": null,
+     "nights": 2
+    },
+    "disagreement_score": 0.5,
+    "decision": {
+     "mode": "consensus",
+     "votes": {
+      "keep": 2,
+      "switch": 1,
+      "abstain": 0
+     }
+    },
+    "limitations": [],
+    "availability": "verified",
+    "eligible_count": 2,
+    "timings_ms": {
+     "total": 7125,
+     "parse": 6945,
+     "round0": 68,
+     "debate": 50,
+     "decide": 62
+    },
+    "confidence": 0.56,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00110",
+       "prp_gen_00086",
+       "prp_gen_00037"
+      ],
+      "confidence": 0.51
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00086",
+       "prp_gen_00110",
+       "prp_gen_00135"
+      ],
+      "confidence": 0.62
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00086",
+       "prp_gen_00110",
+       "prp_gen_00135"
+      ],
+      "confidence": 0.56
+     }
+    ],
+    "dissent": [],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00110",
+     "why_lower": "Below-average rating: 3.95"
+    },
+    "risks": []
+   },
+   "metrics": {
+    "relevant_count": 2,
+    "parser_diff": [],
+    "parsed_filter_count": 2,
+    "precision_at_10": 0.2,
+    "recall_at_10": 1.0,
+    "precision_at_3": 0.6666666666666666,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00086",
+     "prp_gen_00110"
+    ],
+    "baseline_precision_at_10": 0.2,
+    "baseline_recall_at_10": 1.0,
+    "baseline_precision_at_3": 0.6666666666666666,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R26": {
+   "id": "R26",
+   "category": "dates",
+   "request": {
+    "request_text": "Fresno, 2 guests, wifi, under $120",
+    "check_in": "2027-03-01",
+    "check_out": "2027-03-04"
+   },
+   "started_at": "2026-11-27T01:14:42Z",
+   "task_id": "tsk_cfb114dc39484ad391e72ba10bdc1548",
+   "trace_id": "b3aea9d7-0cdd-4485-84c6-73daf070ec49",
+   "wall_ms": 6448,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 23,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00176",
+     "score": 0.89
+    },
+    "ranked": [
+     "prp_gen_00176",
+     "prp_gen_00195",
+     "prp_gen_00067",
+     "prp_gen_00074",
+     "prp_gen_00113",
+     "prp_gen_00157",
+     "prp_gen_00135",
+     "prp_gen_00098",
+     "prp_gen_00174",
+     "prp_gen_00015"
+    ],
+    "parsed_request": {
+     "city": "Fresno",
+     "check_in": "2027-03-01",
+     "check_out": "2027-03-04",
+     "guests": 2,
+     "price_max": 120.0,
+     "amenities": [
+      "wifi"
+     ],
+     "min_rating": null,
+     "nights": 3
+    },
+    "disagreement_score": 0.5,
+    "decision": {
+     "mode": "consensus",
+     "votes": {
+      "keep": 1,
+      "switch": 2,
+      "abstain": 0
+     }
+    },
+    "limitations": [],
+    "availability": "verified",
+    "eligible_count": 6,
+    "timings_ms": {
+     "total": 6254,
+     "parse": 6022,
+     "round0": 89,
+     "debate": 89,
+     "decide": 54
+    },
+    "confidence": 0.65,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00074",
+       "prp_gen_00176",
+       "prp_gen_00067"
+      ],
+      "confidence": 0.65
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00195",
+       "prp_gen_00176",
+       "prp_gen_00067"
+      ],
+      "confidence": 0.63
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00176",
+       "prp_gen_00195",
+       "prp_gen_00067"
+      ],
+      "confidence": 0.66
+     }
+    ],
+    "dissent": [],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00195",
+     "why_lower": "the agents' combined score is 0.05 lower"
+    },
+    "risks": []
+   },
+   "metrics": {
+    "relevant_count": 6,
+    "parser_diff": [],
+    "parsed_filter_count": 6,
+    "precision_at_10": 0.6,
+    "recall_at_10": 1.0,
+    "precision_at_3": 1.0,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00176",
+     "prp_gen_00195",
+     "prp_gen_00067",
+     "prp_gen_00074",
+     "prp_gen_00113",
+     "prp_gen_00157"
+    ],
+    "baseline_precision_at_10": 0.6,
+    "baseline_recall_at_10": 1.0,
+    "baseline_precision_at_3": 1.0,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R27": {
+   "id": "R27",
+   "category": "structured",
+   "request": {
+    "structured": {
+     "city": "San Jose",
+     "guests": 2,
+     "price_max": 200,
+     "amenities": [
+      "wifi"
+     ]
+    }
+   },
+   "started_at": "2026-11-27T01:14:49Z",
+   "task_id": "tsk_28b6ce8620784178a208b895468a5176",
+   "trace_id": "c3ee24a0-753a-4775-852b-d52971affc06",
+   "wall_ms": 298,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 23,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00182",
+     "score": 0.87
+    },
+    "ranked": [
+     "prp_gen_00182",
+     "prp_gen_00188",
+     "prp_gen_00191",
+     "prp_gen_00007",
+     "prp_gen_00120",
+     "prp_gen_00109",
+     "prp_gen_00133",
+     "prp_gen_00180",
+     "prp_gen_00138",
+     "prp_gen_00107"
+    ],
+    "parsed_request": {
+     "city": "San Jose",
+     "check_in": null,
+     "check_out": null,
+     "guests": 2,
+     "price_max": 200.0,
+     "amenities": [
+      "wifi"
+     ],
+     "min_rating": null,
+     "nights": null
+    },
+    "disagreement_score": 0.8,
+    "decision": {
+     "mode": "majority",
+     "votes": {
+      "keep": 3,
+      "switch": 0,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 12,
+    "timings_ms": {
+     "total": 159,
+     "parse": 36,
+     "round0": 65,
+     "debate": 55,
+     "decide": 3
+    },
+    "confidence": 0.66,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00191",
+       "prp_gen_00133",
+       "prp_gen_00188"
+      ],
+      "confidence": 0.79
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00182",
+       "prp_gen_00188",
+       "prp_gen_00120"
+      ],
+      "confidence": 0.73
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00182",
+       "prp_gen_00188",
+       "prp_gen_00007"
+      ],
+      "confidence": 0.76
+     }
+    ],
+    "dissent": [
+     {
+      "agent": "matching",
+      "position": "prp_gen_00191",
+      "reason": "prp_gen_00191 still holds at 0.90 after weighing the other opinions"
+     }
+    ],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00191",
+     "why_lower": "fewer agents voted for it"
+    },
+    "risks": []
+   },
+   "metrics": {
+    "relevant_count": 12,
+    "parser_diff": [],
+    "parsed_filter_count": 12,
+    "precision_at_10": 1.0,
+    "recall_at_10": 0.8333333333333334,
+    "precision_at_3": 1.0,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00182",
+     "prp_gen_00188",
+     "prp_gen_00191",
+     "prp_gen_00007",
+     "prp_gen_00109",
+     "prp_gen_00120",
+     "prp_gen_00107",
+     "prp_gen_00138",
+     "prp_gen_00180",
+     "prp_gen_00133"
+    ],
+    "baseline_precision_at_10": 1.0,
+    "baseline_recall_at_10": 0.8333333333333334,
+    "baseline_precision_at_3": 1.0,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R28": {
+   "id": "R28",
+   "category": "structured",
+   "request": {
+    "structured": {
+     "city": "Palo Alto",
+     "guests": 4,
+     "min_rating": 4.5
+    }
+   },
+   "started_at": "2026-11-27T01:14:49Z",
+   "task_id": "tsk_21503331c4994e05b9233054b102ada1",
+   "trace_id": "e2aaa9e1-8a09-41af-9924-a9c042b6669a",
+   "wall_ms": 282,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 23,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00159",
+     "score": 0.87
+    },
+    "ranked": [
+     "prp_gen_00159",
+     "prp_gen_00057",
+     "prp_gen_00042",
+     "prp_gen_00156",
+     "prp_gen_00182",
+     "prp_gen_00041",
+     "prp_gen_00087",
+     "prp_gen_00134",
+     "prp_gen_00198",
+     "prp_gen_00073"
+    ],
+    "parsed_request": {
+     "city": "Palo Alto",
+     "check_in": null,
+     "check_out": null,
+     "guests": 4,
+     "price_max": null,
+     "amenities": [],
+     "min_rating": 4.5,
+     "nights": null
+    },
+    "disagreement_score": 0.0,
+    "decision": {
+     "mode": "majority",
+     "votes": {
+      "keep": 3,
+      "switch": 0,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 3,
+    "timings_ms": {
+     "total": 115,
+     "parse": 20,
+     "round0": 30,
+     "debate": 61,
+     "decide": 4
+    },
+    "confidence": 0.51,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00057",
+       "prp_gen_00042",
+       "prp_gen_00159"
+      ],
+      "confidence": 0.65
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00159",
+       "prp_gen_00042",
+       "prp_gen_00057"
+      ],
+      "confidence": 0.56
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00159",
+       "prp_gen_00057",
+       "prp_gen_00042"
+      ],
+      "confidence": 0.56
+     }
+    ],
+    "dissent": [
+     {
+      "agent": "matching",
+      "position": "prp_gen_00057",
+      "reason": "prp_gen_00057 still holds at 0.86 after weighing the other opinions"
+     }
+    ],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00057",
+     "why_lower": "Only 8 reviews"
+    },
+    "risks": []
+   },
+   "metrics": {
+    "relevant_count": 3,
+    "parser_diff": [],
+    "parsed_filter_count": 3,
+    "precision_at_10": 0.3,
+    "recall_at_10": 1.0,
+    "precision_at_3": 1.0,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00159",
+     "prp_gen_00057",
+     "prp_gen_00042"
+    ],
+    "baseline_precision_at_10": 0.3,
+    "baseline_recall_at_10": 1.0,
+    "baseline_precision_at_3": 1.0,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R29": {
+   "id": "R29",
+   "category": "structured",
+   "request": {
+    "structured": {
+     "city": "South Lake Tahoe",
+     "guests": 6,
+     "price_max": 450,
+     "amenities": [
+      "kitchen",
+      "parking",
+      "heating"
+     ]
+    }
+   },
+   "started_at": "2026-11-27T01:14:49Z",
+   "task_id": "tsk_a1b1a3d241e24fc88e3458cf4ebafc6c",
+   "trace_id": "5df04047-aaa7-48f7-81a1-a82a6e35538f",
+   "wall_ms": 279,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 23,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00082",
+     "score": 0.77
+    },
+    "ranked": [
+     "prp_gen_00082",
+     "prp_gen_00060",
+     "prp_gen_00085",
+     "prp_gen_00135",
+     "prp_gen_00061",
+     "prp_gen_00158",
+     "prp_gen_00122",
+     "prp_gen_00108",
+     "prp_gen_00169",
+     "prp_gen_00172"
+    ],
+    "parsed_request": {
+     "city": "South Lake Tahoe",
+     "check_in": null,
+     "check_out": null,
+     "guests": 6,
+     "price_max": 450.0,
+     "amenities": [
+      "kitchen",
+      "parking",
+      "heating"
+     ],
+     "min_rating": null,
+     "nights": null
+    },
+    "disagreement_score": 0.8,
+    "decision": {
+     "mode": "consensus",
+     "votes": {
+      "keep": 3,
+      "switch": 0,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 1,
+    "timings_ms": {
+     "total": 83,
+     "parse": 22,
+     "round0": 24,
+     "debate": 34,
+     "decide": 3
+    },
+    "confidence": 0.63,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00082",
+       "prp_gen_00169",
+       "prp_gen_00060"
+      ],
+      "confidence": 0.63
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00082",
+       "prp_gen_00085",
+       "prp_gen_00108"
+      ],
+      "confidence": 0.63
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00082",
+       "prp_gen_00085",
+       "prp_gen_00135"
+      ],
+      "confidence": 0.63
+     }
+    ],
+    "dissent": [],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00060",
+     "why_lower": "does not meet capacity"
+    },
+    "risks": [
+     "Low rating: 3.55"
+    ]
+   },
+   "metrics": {
+    "relevant_count": 1,
+    "parser_diff": [],
+    "parsed_filter_count": 1,
+    "precision_at_10": 0.1,
+    "recall_at_10": 1.0,
+    "precision_at_3": 0.3333333333333333,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00082"
+    ],
+    "baseline_precision_at_10": 0.1,
+    "baseline_recall_at_10": 1.0,
+    "baseline_precision_at_3": 0.3333333333333333,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R30": {
+   "id": "R30",
+   "category": "structured",
+   "request": {
+    "request_text": "somewhere quiet with good reviews",
+    "structured": {
+     "city": "Santa Cruz",
+     "guests": 2,
+     "price_max": 250
+    }
+   },
+   "started_at": "2026-11-27T01:14:49Z",
+   "task_id": "tsk_c3960747819b42cbb3cbc0788ffa4e52",
+   "trace_id": "af8ab8ce-3726-453c-af6a-94c3e2997bbe",
+   "wall_ms": 11273,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 23,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00046",
+     "score": 0.88
+    },
+    "ranked": [
+     "prp_gen_00046",
+     "prp_gen_00173",
+     "prp_gen_00126",
+     "prp_gen_00091",
+     "prp_gen_00053",
+     "prp_gen_00045",
+     "prp_gen_00117",
+     "prp_gen_00119",
+     "prp_gen_00104",
+     "prp_gen_00184"
+    ],
+    "parsed_request": {
+     "city": "Santa Cruz",
+     "check_in": null,
+     "check_out": null,
+     "guests": 2,
+     "price_max": 250.0,
+     "amenities": [],
+     "min_rating": null,
+     "nights": null
+    },
+    "disagreement_score": 0.5,
+    "decision": {
+     "mode": "consensus",
+     "votes": {
+      "keep": 2,
+      "switch": 1,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 9,
+    "timings_ms": {
+     "total": 11194,
+     "parse": 10179,
+     "round0": 856,
+     "debate": 150,
+     "decide": 9
+    },
+    "confidence": 0.73,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00053",
+       "prp_gen_00173",
+       "prp_gen_00046"
+      ],
+      "confidence": 0.75
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00046",
+       "prp_gen_00173",
+       "prp_gen_00126"
+      ],
+      "confidence": 0.69
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00046",
+       "prp_gen_00173",
+       "prp_gen_00045"
+      ],
+      "confidence": 0.75
+     }
+    ],
+    "dissent": [],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00053",
+     "why_lower": "Below-average rating: 3.72"
+    },
+    "risks": []
+   },
+   "metrics": {
+    "relevant_count": 9,
+    "parser_diff": [],
+    "parsed_filter_count": 9,
+    "precision_at_10": 0.9,
+    "recall_at_10": 1.0,
+    "precision_at_3": 1.0,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00046",
+     "prp_gen_00173",
+     "prp_gen_00126",
+     "prp_gen_00091",
+     "prp_gen_00119",
+     "prp_gen_00053",
+     "prp_gen_00104",
+     "prp_gen_00045",
+     "prp_gen_00117"
+    ],
+    "baseline_precision_at_10": 0.9,
+    "baseline_recall_at_10": 1.0,
+    "baseline_precision_at_3": 1.0,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R31": {
+   "id": "R31",
+   "category": "structured",
+   "request": {
+    "request_text": "two of us, we need parking",
+    "structured": {
+     "city": "Sacramento",
+     "price_max": 150
+    }
+   },
+   "started_at": "2026-11-27T01:15:01Z",
+   "task_id": "tsk_fffa4949bff04fe4bf32616f8858eb9f",
+   "trace_id": "b68055ce-456e-409c-9f99-4e100742a541",
+   "wall_ms": 7885,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 21,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00096",
+     "score": 0.87
+    },
+    "ranked": [
+     "prp_gen_00096",
+     "prp_gen_00172",
+     "prp_gen_00144",
+     "prp_gen_00002",
+     "prp_gen_00150",
+     "prp_gen_00156",
+     "prp_gen_00188",
+     "prp_gen_00060",
+     "prp_gen_00018",
+     "prp_gen_00153"
+    ],
+    "parsed_request": {
+     "city": "Sacramento",
+     "check_in": null,
+     "check_out": null,
+     "guests": 2,
+     "price_max": 150.0,
+     "amenities": [
+      "parking"
+     ],
+     "min_rating": null,
+     "nights": null
+    },
+    "disagreement_score": 0.8,
+    "decision": {
+     "mode": "consensus",
+     "votes": {
+      "keep": 3,
+      "switch": 0,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 5,
+    "timings_ms": {
+     "total": 7588,
+     "parse": 7455,
+     "round0": 64,
+     "debate": 62,
+     "decide": 7
+    },
+    "confidence": 0.62,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00096",
+       "prp_gen_00150",
+       "prp_gen_00002"
+      ],
+      "confidence": 0.62
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00096",
+       "prp_gen_00172",
+       "prp_gen_00144"
+      ],
+      "confidence": 0.61
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00096",
+       "prp_gen_00172",
+       "prp_gen_00144"
+      ],
+      "confidence": 0.62
+     }
+    ],
+    "dissent": [],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00172",
+     "why_lower": "Only 7 reviews"
+    },
+    "risks": [
+     "Price is 47% of similar listings, unusually low"
+    ]
+   },
+   "metrics": {
+    "relevant_count": 5,
+    "parser_diff": [],
+    "parsed_filter_count": 5,
+    "precision_at_10": 0.5,
+    "recall_at_10": 1.0,
+    "precision_at_3": 1.0,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00096",
+     "prp_gen_00172",
+     "prp_gen_00002",
+     "prp_gen_00150",
+     "prp_gen_00144"
+    ],
+    "baseline_precision_at_10": 0.5,
+    "baseline_recall_at_10": 1.0,
+    "baseline_precision_at_3": 1.0,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R32": {
+   "id": "R32",
+   "category": "structured",
+   "request": {
+    "structured": {
+     "city": "Napa",
+     "guests": 2,
+     "amenities": [
+      "pool"
+     ]
+    },
+    "check_in": "2027-05-14",
+    "check_out": "2027-05-16"
+   },
+   "started_at": "2026-11-27T01:15:09Z",
+   "task_id": "tsk_752fe91a6c6c429e91d1c90ecceae01a",
+   "trace_id": "a315504f-8096-412b-ae1d-76cea39a27cc",
+   "wall_ms": 342,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 23,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00013",
+     "score": 0.84
+    },
+    "ranked": [
+     "prp_gen_00013",
+     "prp_gen_00068",
+     "prp_gen_00058",
+     "prp_gen_00174",
+     "prp_gen_00019",
+     "prp_gen_00030",
+     "prp_gen_00146",
+     "prp_gen_00134",
+     "prp_gen_00106",
+     "prp_gen_00165"
+    ],
+    "parsed_request": {
+     "city": "Napa",
+     "check_in": "2027-05-14",
+     "check_out": "2027-05-16",
+     "guests": 2,
+     "price_max": null,
+     "amenities": [
+      "pool"
+     ],
+     "min_rating": null,
+     "nights": 2
+    },
+    "disagreement_score": 0.0,
+    "decision": {
+     "mode": "majority",
+     "votes": {
+      "keep": 3,
+      "switch": 0,
+      "abstain": 0
+     }
+    },
+    "limitations": [],
+    "availability": "verified",
+    "eligible_count": 3,
+    "timings_ms": {
+     "total": 230,
+     "parse": 92,
+     "round0": 43,
+     "debate": 45,
+     "decide": 50
+    },
+    "confidence": 0.53,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00068",
+       "prp_gen_00058",
+       "prp_gen_00013"
+      ],
+      "confidence": 0.55
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00013",
+       "prp_gen_00068",
+       "prp_gen_00058"
+      ],
+      "confidence": 0.67
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00013",
+       "prp_gen_00058",
+       "prp_gen_00068"
+      ],
+      "confidence": 0.6
+     }
+    ],
+    "dissent": [
+     {
+      "agent": "matching",
+      "position": "prp_gen_00068",
+      "reason": "prp_gen_00068 still holds at 0.84 after weighing the other opinions"
+     }
+    ],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00068",
+     "why_lower": "Below-average rating: 3.79"
+    },
+    "risks": []
+   },
+   "metrics": {
+    "relevant_count": 3,
+    "parser_diff": [],
+    "parsed_filter_count": 3,
+    "precision_at_10": 0.3,
+    "recall_at_10": 1.0,
+    "precision_at_3": 1.0,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00013",
+     "prp_gen_00068",
+     "prp_gen_00058"
+    ],
+    "baseline_precision_at_10": 0.3,
+    "baseline_recall_at_10": 1.0,
+    "baseline_precision_at_3": 1.0,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R33": {
+   "id": "R33",
+   "category": "paraphrase",
+   "request": {
+    "request_text": "SF for 2 people, nothing above $300, wifi"
+   },
+   "started_at": "2026-11-27T01:15:09Z",
+   "task_id": "tsk_8116a654078d457790ca37b9934fa011",
+   "trace_id": "23cba4c2-f426-4f6a-91fc-223d7d9d45a4",
+   "wall_ms": 7405,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 23,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00131",
+     "score": 0.93
+    },
+    "ranked": [
+     "prp_gen_00131",
+     "prp_gen_00001",
+     "prp_gen_00147",
+     "prp_gen_00175",
+     "prp_gen_00050",
+     "prp_gen_00014",
+     "prp_gen_00155",
+     "prp_gen_00182",
+     "prp_gen_00151",
+     "prp_gen_00098"
+    ],
+    "parsed_request": {
+     "city": "San Francisco",
+     "check_in": null,
+     "check_out": null,
+     "guests": 2,
+     "price_max": 300.0,
+     "amenities": [
+      "wifi"
+     ],
+     "min_rating": null,
+     "nights": null
+    },
+    "disagreement_score": 0.8,
+    "decision": {
+     "mode": "majority",
+     "votes": {
+      "keep": 2,
+      "switch": 1,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 7,
+    "timings_ms": {
+     "total": 7341,
+     "parse": 7189,
+     "round0": 65,
+     "debate": 83,
+     "decide": 4
+    },
+    "confidence": 0.58,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00147",
+       "prp_gen_00131",
+       "prp_gen_00175"
+      ],
+      "confidence": 0.68
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00131",
+       "prp_gen_00001",
+       "prp_gen_00050"
+      ],
+      "confidence": 0.66
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00001",
+       "prp_gen_00131",
+       "prp_gen_00147"
+      ],
+      "confidence": 0.67
+     }
+    ],
+    "dissent": [
+     {
+      "agent": "fairness",
+      "position": "prp_gen_00001",
+      "reason": "prp_gen_00001 still holds at 0.91 after weighing the other opinions"
+     }
+    ],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00001",
+     "why_lower": "the agents' combined score is 0.02 lower"
+    },
+    "risks": []
+   },
+   "metrics": {
+    "relevant_count": 7,
+    "parser_diff": [],
+    "parsed_filter_count": 7,
+    "precision_at_10": 0.7,
+    "recall_at_10": 1.0,
+    "precision_at_3": 1.0,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00131",
+     "prp_gen_00001",
+     "prp_gen_00050",
+     "prp_gen_00014",
+     "prp_gen_00155",
+     "prp_gen_00175",
+     "prp_gen_00147"
+    ],
+    "baseline_precision_at_10": 0.7,
+    "baseline_recall_at_10": 1.0,
+    "baseline_precision_at_3": 1.0,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R34": {
+   "id": "R34",
+   "category": "paraphrase",
+   "request": {
+    "request_text": "lake tahoe trip for a group of five, need a kitchen, at most 400 dollars a night"
+   },
+   "started_at": "2026-11-27T01:15:17Z",
+   "task_id": "tsk_a3056660450e4537aca9777b1519e48b",
+   "trace_id": "b24dd4a5-1dd6-443e-8518-a2c308dde477",
+   "wall_ms": 10109,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 23,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00122",
+     "score": 0.87
+    },
+    "ranked": [
+     "prp_gen_00122",
+     "prp_gen_00181",
+     "prp_gen_00025",
+     "prp_gen_00082",
+     "prp_gen_00071",
+     "prp_gen_00178",
+     "prp_gen_00182",
+     "prp_gen_00156",
+     "prp_gen_00098",
+     "prp_gen_00134"
+    ],
+    "parsed_request": {
+     "city": "South Lake Tahoe",
+     "check_in": null,
+     "check_out": null,
+     "guests": 5,
+     "price_max": 400.0,
+     "amenities": [
+      "kitchen"
+     ],
+     "min_rating": null,
+     "nights": null
+    },
+    "disagreement_score": 0.8,
+    "decision": {
+     "mode": "consensus",
+     "votes": {
+      "keep": 2,
+      "switch": 1,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 6,
+    "timings_ms": {
+     "total": 9916,
+     "parse": 9680,
+     "round0": 154,
+     "debate": 77,
+     "decide": 5
+    },
+    "confidence": 0.67,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00178",
+       "prp_gen_00082",
+       "prp_gen_00181"
+      ],
+      "confidence": 0.64
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00122",
+       "prp_gen_00181",
+       "prp_gen_00025"
+      ],
+      "confidence": 0.64
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00122",
+       "prp_gen_00181",
+       "prp_gen_00025"
+      ],
+      "confidence": 0.74
+     }
+    ],
+    "dissent": [],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00178",
+     "why_lower": "Low rating: 3.54"
+    },
+    "risks": []
+   },
+   "metrics": {
+    "relevant_count": 6,
+    "parser_diff": [],
+    "parsed_filter_count": 6,
+    "precision_at_10": 0.6,
+    "recall_at_10": 1.0,
+    "precision_at_3": 1.0,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00122",
+     "prp_gen_00181",
+     "prp_gen_00025",
+     "prp_gen_00071",
+     "prp_gen_00082",
+     "prp_gen_00178"
+    ],
+    "baseline_precision_at_10": 0.6,
+    "baseline_recall_at_10": 1.0,
+    "baseline_precision_at_3": 1.0,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R35": {
+   "id": "R35",
+   "category": "paraphrase",
+   "request": {
+    "request_text": "Just me in Palo Alto, $150 per night or less, with a desk"
+   },
+   "started_at": "2026-11-27T01:15:27Z",
+   "task_id": "tsk_8b1fce87d9eb4875abffc08be03cebf4",
+   "trace_id": "acd5635a-51c9-452d-90b3-7c2e384fd17f",
+   "wall_ms": 8138,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 23,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00154",
+     "score": 0.74
+    },
+    "ranked": [
+     "prp_gen_00154",
+     "prp_gen_00124",
+     "prp_gen_00087",
+     "prp_gen_00127",
+     "prp_gen_00098",
+     "prp_gen_00019",
+     "prp_gen_00004",
+     "prp_gen_00015",
+     "prp_gen_00060",
+     "prp_gen_00159"
+    ],
+    "parsed_request": {
+     "city": "Palo Alto",
+     "check_in": null,
+     "check_out": null,
+     "guests": 1,
+     "price_max": 150.0,
+     "amenities": [
+      "workspace"
+     ],
+     "min_rating": null,
+     "nights": null
+    },
+    "disagreement_score": 0.5,
+    "decision": {
+     "mode": "majority",
+     "votes": {
+      "keep": 3,
+      "switch": 0,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 2,
+    "timings_ms": {
+     "total": 7763,
+     "parse": 6854,
+     "round0": 709,
+     "debate": 193,
+     "decide": 7
+    },
+    "confidence": 0.47,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00154",
+       "prp_gen_00124",
+       "prp_gen_00087"
+      ],
+      "confidence": 0.53
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00124",
+       "prp_gen_00154",
+       "prp_gen_00098"
+      ],
+      "confidence": 0.54
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00154",
+       "prp_gen_00124",
+       "prp_gen_00060"
+      ],
+      "confidence": 0.55
+     }
+    ],
+    "dissent": [
+     {
+      "agent": "risk",
+      "position": "prp_gen_00124",
+      "reason": "prp_gen_00124 still holds at 0.59 after weighing the other opinions"
+     }
+    ],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00124",
+     "why_lower": "Low rating: 3.67"
+    },
+    "risks": [
+     "No reviews yet, so quality is unverified",
+     "Price is 43% of similar listings, unusually low"
+    ]
+   },
+   "metrics": {
+    "relevant_count": 2,
+    "parser_diff": [],
+    "parsed_filter_count": 2,
+    "precision_at_10": 0.2,
+    "recall_at_10": 1.0,
+    "precision_at_3": 0.6666666666666666,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00124",
+     "prp_gen_00154"
+    ],
+    "baseline_precision_at_10": 0.2,
+    "baseline_recall_at_10": 1.0,
+    "baseline_precision_at_3": 0.6666666666666666,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R36": {
+   "id": "R36",
+   "category": "paraphrase",
+   "request": {
+    "request_text": "Me and my dog in Santa Cruz, under $200"
+   },
+   "started_at": "2026-11-27T01:15:35Z",
+   "task_id": "tsk_3ff839f511514cf58e3afb64d881d3c5",
+   "trace_id": "472eeb13-a8de-45cf-af66-752ff2ade128",
+   "wall_ms": 7690,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 21,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00173",
+     "score": 0.89
+    },
+    "ranked": [
+     "prp_gen_00173",
+     "prp_gen_00192",
+     "prp_gen_00156",
+     "prp_gen_00183",
+     "prp_gen_00046",
+     "prp_gen_00083",
+     "prp_gen_00146",
+     "prp_gen_00185",
+     "prp_gen_00093",
+     "prp_gen_00179"
+    ],
+    "parsed_request": {
+     "city": "Santa Cruz",
+     "check_in": null,
+     "check_out": null,
+     "guests": null,
+     "price_max": 200.0,
+     "amenities": [
+      "pet_friendly"
+     ],
+     "min_rating": null,
+     "nights": null
+    },
+    "disagreement_score": 0.0,
+    "decision": {
+     "mode": "consensus",
+     "votes": {
+      "keep": 3,
+      "switch": 0,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 2,
+    "timings_ms": {
+     "total": 7528,
+     "parse": 7393,
+     "round0": 71,
+     "debate": 58,
+     "decide": 6
+    },
+    "confidence": 0.56,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00173",
+       "prp_gen_00192",
+       "prp_gen_00156"
+      ],
+      "confidence": 0.61
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00173",
+       "prp_gen_00192",
+       "prp_gen_00156"
+      ],
+      "confidence": 0.52
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00173",
+       "prp_gen_00192",
+       "prp_gen_00156"
+      ],
+      "confidence": 0.56
+     }
+    ],
+    "dissent": [],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00192",
+     "why_lower": "the agents' combined score is 0.06 lower"
+    },
+    "risks": []
+   },
+   "metrics": {
+    "relevant_count": 2,
+    "parser_diff": [
+     "guests: expected 1, got None"
+    ],
+    "parsed_filter_count": 2,
+    "precision_at_10": 0.2,
+    "recall_at_10": 1.0,
+    "precision_at_3": 0.6666666666666666,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00192",
+     "prp_gen_00173"
+    ],
+    "baseline_precision_at_10": 0.2,
+    "baseline_recall_at_10": 1.0,
+    "baseline_precision_at_3": 0.6666666666666666,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R37": {
+   "id": "R37",
+   "category": "paraphrase",
+   "request": {
+    "request_text": "two adults and two kids in Monterey, kitchen, under $350"
+   },
+   "started_at": "2026-11-27T01:15:43Z",
+   "task_id": "tsk_22867d4952d04ea7b2b36174cc5e25e2",
+   "trace_id": "0c9e4210-5d5a-4660-9a58-eeac3ccf63f8",
+   "wall_ms": 5901,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 21,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00011",
+     "score": 0.9
+    },
+    "ranked": [
+     "prp_gen_00011",
+     "prp_gen_00158",
+     "prp_gen_00129",
+     "prp_gen_00156",
+     "prp_gen_00182",
+     "prp_gen_00135",
+     "prp_gen_00041",
+     "prp_gen_00073",
+     "prp_gen_00030",
+     "prp_gen_00159"
+    ],
+    "parsed_request": {
+     "city": "Monterey",
+     "check_in": null,
+     "check_out": null,
+     "guests": 4,
+     "price_max": 350.0,
+     "amenities": [
+      "kitchen"
+     ],
+     "min_rating": null,
+     "nights": null
+    },
+    "disagreement_score": 0.0,
+    "decision": {
+     "mode": "consensus",
+     "votes": {
+      "keep": 3,
+      "switch": 0,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 3,
+    "timings_ms": {
+     "total": 5713,
+     "parse": 5598,
+     "round0": 61,
+     "debate": 51,
+     "decide": 3
+    },
+    "confidence": 0.56,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00011",
+       "prp_gen_00158",
+       "prp_gen_00129"
+      ],
+      "confidence": 0.58
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00011",
+       "prp_gen_00158",
+       "prp_gen_00129"
+      ],
+      "confidence": 0.56
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00011",
+       "prp_gen_00158",
+       "prp_gen_00129"
+      ],
+      "confidence": 0.54
+     }
+    ],
+    "dissent": [],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00158",
+     "why_lower": "the agents' combined score is 0.02 lower"
+    },
+    "risks": []
+   },
+   "metrics": {
+    "relevant_count": 3,
+    "parser_diff": [],
+    "parsed_filter_count": 3,
+    "precision_at_10": 0.3,
+    "recall_at_10": 1.0,
+    "precision_at_3": 1.0,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00011",
+     "prp_gen_00158",
+     "prp_gen_00129"
+    ],
+    "baseline_precision_at_10": 0.3,
+    "baseline_recall_at_10": 1.0,
+    "baseline_precision_at_3": 1.0,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R38": {
+   "id": "R38",
+   "category": "paraphrase",
+   "request": {
+    "request_text": "$600 total for 3 nights in Oakland for 2, wifi"
+   },
+   "started_at": "2026-11-27T01:15:49Z",
+   "task_id": "tsk_6de36cfd7cb540d6ad6978a6cc26d81d",
+   "trace_id": "cf3066f2-d04c-4437-8b3c-62dd7cfa9a65",
+   "wall_ms": 6567,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 23,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00015",
+     "score": 0.94
+    },
+    "ranked": [
+     "prp_gen_00015",
+     "prp_gen_00083",
+     "prp_gen_00030",
+     "prp_gen_00123",
+     "prp_gen_00086",
+     "prp_gen_00063",
+     "prp_gen_00132",
+     "prp_gen_00033",
+     "prp_gen_00110",
+     "prp_gen_00116"
+    ],
+    "parsed_request": {
+     "city": "Oakland",
+     "check_in": null,
+     "check_out": null,
+     "guests": 2,
+     "price_max": null,
+     "amenities": [
+      "wifi"
+     ],
+     "min_rating": null,
+     "nights": 3
+    },
+    "disagreement_score": 0.5,
+    "decision": {
+     "mode": "majority",
+     "votes": {
+      "keep": 2,
+      "switch": 1,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 12,
+    "timings_ms": {
+     "total": 6483,
+     "parse": 6123,
+     "round0": 162,
+     "debate": 193,
+     "decide": 5
+    },
+    "confidence": 0.66,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00015",
+       "prp_gen_00116",
+       "prp_gen_00083"
+      ],
+      "confidence": 0.79
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00030",
+       "prp_gen_00083",
+       "prp_gen_00015"
+      ],
+      "confidence": 0.76
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00083",
+       "prp_gen_00030",
+       "prp_gen_00015"
+      ],
+      "confidence": 0.75
+     }
+    ],
+    "dissent": [
+     {
+      "agent": "fairness",
+      "position": "prp_gen_00083",
+      "reason": "prp_gen_00083 still holds at 0.92 after weighing the other opinions"
+     }
+    ],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00083",
+     "why_lower": "the agents' combined score is 0.01 lower"
+    },
+    "risks": []
+   },
+   "metrics": {
+    "relevant_count": 8,
+    "parser_diff": [
+     "price_max: expected 200, got None"
+    ],
+    "parsed_filter_count": 12,
+    "precision_at_10": 0.7,
+    "recall_at_10": 0.875,
+    "precision_at_3": 0.6666666666666666,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00030",
+     "prp_gen_00015",
+     "prp_gen_00083",
+     "prp_gen_00123",
+     "prp_gen_00086",
+     "prp_gen_00063",
+     "prp_gen_00132",
+     "prp_gen_00116",
+     "prp_gen_00033",
+     "prp_gen_00110"
+    ],
+    "baseline_precision_at_10": 0.7,
+    "baseline_recall_at_10": 0.875,
+    "baseline_precision_at_3": 0.6666666666666666,
+    "baseline_first_relevant_rank": 2,
+    "said_no_exact_match": false
+   }
+  },
+  "R39": {
+   "id": "R39",
+   "category": "paraphrase",
+   "request": {
+    "request_text": "San Jose, a couple, rated 4.8+, under 250"
+   },
+   "started_at": "2026-11-27T01:15:56Z",
+   "task_id": "tsk_6f713702818e47d1b4ec81c0d4e6b64d",
+   "trace_id": "7aefddfb-3d66-4f1d-9c0e-a44340bab69a",
+   "wall_ms": 7982,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 23,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00188",
+     "score": 0.93
+    },
+    "ranked": [
+     "prp_gen_00188",
+     "prp_gen_00156",
+     "prp_gen_00182",
+     "prp_gen_00184",
+     "prp_gen_00135",
+     "prp_gen_00131",
+     "prp_gen_00098",
+     "prp_gen_00151",
+     "prp_gen_00108",
+     "prp_gen_00073"
+    ],
+    "parsed_request": {
+     "city": "San Jose",
+     "check_in": null,
+     "check_out": null,
+     "guests": 2,
+     "price_max": 250.0,
+     "amenities": [],
+     "min_rating": 4.8,
+     "nights": null
+    },
+    "disagreement_score": 0.0,
+    "decision": {
+     "mode": "majority",
+     "votes": {
+      "keep": 2,
+      "switch": 1,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 3,
+    "timings_ms": {
+     "total": 7825,
+     "parse": 7513,
+     "round0": 138,
+     "debate": 147,
+     "decide": 27
+    },
+    "confidence": 0.48,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00188",
+       "prp_gen_00156",
+       "prp_gen_00182"
+      ],
+      "confidence": 0.58
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00156",
+       "prp_gen_00182",
+       "prp_gen_00188"
+      ],
+      "confidence": 0.54
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00182",
+       "prp_gen_00156",
+       "prp_gen_00188"
+      ],
+      "confidence": 0.55
+     }
+    ],
+    "dissent": [
+     {
+      "agent": "risk",
+      "position": "prp_gen_00156",
+      "reason": "prp_gen_00156 still holds at 0.94 after weighing the other opinions"
+     }
+    ],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00156",
+     "why_lower": "the agents' combined score is 0.01 lower"
+    },
+    "risks": []
+   },
+   "metrics": {
+    "relevant_count": 3,
+    "parser_diff": [],
+    "parsed_filter_count": 3,
+    "precision_at_10": 0.3,
+    "recall_at_10": 1.0,
+    "precision_at_3": 1.0,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00156",
+     "prp_gen_00182",
+     "prp_gen_00188"
+    ],
+    "baseline_precision_at_10": 0.3,
+    "baseline_recall_at_10": 1.0,
+    "baseline_precision_at_3": 1.0,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R40": {
+   "id": "R40",
+   "category": "paraphrase",
+   "request": {
+    "request_text": "Sacramento for 2, washing machine and air conditioning, under $140"
+   },
+   "started_at": "2026-11-27T01:16:04Z",
+   "task_id": "tsk_0ac9dcbf47b64cc9babb3a46e6c3c1be",
+   "trace_id": "824bf7c8-c0f3-48ed-8be5-763d31f9c563",
+   "wall_ms": 9293,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 21,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00096",
+     "score": 0.87
+    },
+    "ranked": [
+     "prp_gen_00096",
+     "prp_gen_00144",
+     "prp_gen_00002",
+     "prp_gen_00150",
+     "prp_gen_00048",
+     "prp_gen_00153",
+     "prp_gen_00147",
+     "prp_gen_00163",
+     "prp_gen_00034",
+     "prp_gen_00175"
+    ],
+    "parsed_request": {
+     "city": "Sacramento",
+     "check_in": null,
+     "check_out": null,
+     "guests": 2,
+     "price_max": 140.0,
+     "amenities": [
+      "washer",
+      "ac"
+     ],
+     "min_rating": null,
+     "nights": null
+    },
+    "disagreement_score": 0.5,
+    "decision": {
+     "mode": "consensus",
+     "votes": {
+      "keep": 3,
+      "switch": 0,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 4,
+    "timings_ms": {
+     "total": 9170,
+     "parse": 8973,
+     "round0": 82,
+     "debate": 111,
+     "decide": 4
+    },
+    "confidence": 0.6,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00096",
+       "prp_gen_00150",
+       "prp_gen_00002"
+      ],
+      "confidence": 0.58
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00096",
+       "prp_gen_00144",
+       "prp_gen_00002"
+      ],
+      "confidence": 0.62
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00096",
+       "prp_gen_00144",
+       "prp_gen_00002"
+      ],
+      "confidence": 0.6
+     }
+    ],
+    "dissent": [],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00144",
+     "why_lower": "No reviews yet, so quality is unverified"
+    },
+    "risks": [
+     "Price is 47% of similar listings, unusually low"
+    ]
+   },
+   "metrics": {
+    "relevant_count": 4,
+    "parser_diff": [],
+    "parsed_filter_count": 4,
+    "precision_at_10": 0.4,
+    "recall_at_10": 1.0,
+    "precision_at_3": 1.0,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00096",
+     "prp_gen_00002",
+     "prp_gen_00150",
+     "prp_gen_00144"
+    ],
+    "baseline_precision_at_10": 0.4,
+    "baseline_recall_at_10": 1.0,
+    "baseline_precision_at_3": 1.0,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R41": {
+   "id": "R41",
+   "category": "no_match",
+   "request": {
+    "request_text": "Oakland for 10 people with a pool under $100"
+   },
+   "started_at": "2026-11-27T01:16:13Z",
+   "task_id": "tsk_162d9e5aa08b4088af41ee422e5f9836",
+   "trace_id": "671998a1-8bee-4c75-9df0-d9299751261f",
+   "wall_ms": 6158,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 23,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00030",
+     "score": 0.22
+    },
+    "ranked": [
+     "prp_gen_00030",
+     "prp_gen_00037",
+     "prp_gen_00015",
+     "prp_gen_00116",
+     "prp_gen_00077",
+     "prp_gen_00033",
+     "prp_gen_00074",
+     "prp_gen_00175",
+     "prp_gen_00087",
+     "prp_gen_00081"
+    ],
+    "parsed_request": {
+     "city": "Oakland",
+     "check_in": null,
+     "check_out": null,
+     "guests": 10,
+     "price_max": 100.0,
+     "amenities": [
+      "pool"
+     ],
+     "min_rating": null,
+     "nights": null
+    },
+    "disagreement_score": 0.8,
+    "decision": {
+     "mode": "majority",
+     "votes": {
+      "keep": 3,
+      "switch": 0,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No property meets every stated requirement; this is the closest match.",
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 0,
+    "timings_ms": {
+     "total": 6072,
+     "parse": 5908,
+     "round0": 74,
+     "debate": 86,
+     "decide": 4
+    },
+    "confidence": 0.22,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00037",
+       "prp_gen_00116",
+       "prp_gen_00074"
+      ],
+      "confidence": 0.25
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00030",
+       "prp_gen_00015",
+       "prp_gen_00116"
+      ],
+      "confidence": 0.25
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00030",
+       "prp_gen_00015",
+       "prp_gen_00037"
+      ],
+      "confidence": 0.25
+     }
+    ],
+    "dissent": [
+     {
+      "agent": "matching",
+      "position": "prp_gen_00037",
+      "reason": "prp_gen_00037 still holds at 0.22 after weighing the other opinions"
+     }
+    ],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00037",
+     "why_lower": "does not meet capacity, amenity:pool"
+    },
+    "risks": []
+   },
+   "metrics": {
+    "relevant_count": 0,
+    "parser_diff": [],
+    "parsed_filter_count": 0,
+    "precision_at_10": 0.0,
+    "recall_at_10": null,
+    "precision_at_3": 0.0,
+    "first_relevant_rank": null,
+    "top_pick_relevant": false,
+    "baseline_top10": [],
+    "baseline_precision_at_10": 0.0,
+    "baseline_recall_at_10": null,
+    "baseline_precision_at_3": 0.0,
+    "baseline_first_relevant_rank": null,
+    "said_no_exact_match": true
+   }
+  },
+  "R42": {
+   "id": "R42",
+   "category": "no_match",
+   "request": {
+    "request_text": "San Francisco for 2 under $30 a night"
+   },
+   "started_at": "2026-11-27T01:16:19Z",
+   "task_id": "tsk_af040cca54ca4ccc88493528e5cb6880",
+   "trace_id": "7f3c727a-60a6-4853-ad87-371709603780",
+   "wall_ms": 7553,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 23,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00131",
+     "score": 0.45
+    },
+    "ranked": [
+     "prp_gen_00131",
+     "prp_gen_00001",
+     "prp_gen_00041",
+     "prp_gen_00089",
+     "prp_gen_00106",
+     "prp_gen_00165",
+     "prp_gen_00141",
+     "prp_gen_00143",
+     "prp_gen_00147",
+     "prp_gen_00050"
+    ],
+    "parsed_request": {
+     "city": "San Francisco",
+     "check_in": null,
+     "check_out": null,
+     "guests": 2,
+     "price_max": 30.0,
+     "amenities": [],
+     "min_rating": null,
+     "nights": null
+    },
+    "disagreement_score": 0.5,
+    "decision": {
+     "mode": "majority",
+     "votes": {
+      "keep": 2,
+      "switch": 1,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No property meets every stated requirement; this is the closest match.",
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 0,
+    "timings_ms": {
+     "total": 7230,
+     "parse": 7120,
+     "round0": 44,
+     "debate": 62,
+     "decide": 4
+    },
+    "confidence": 0.22,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00165",
+       "prp_gen_00131",
+       "prp_gen_00001"
+      ],
+      "confidence": 0.25
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00131",
+       "prp_gen_00041",
+       "prp_gen_00001"
+      ],
+      "confidence": 0.25
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00001",
+       "prp_gen_00131",
+       "prp_gen_00041"
+      ],
+      "confidence": 0.25
+     }
+    ],
+    "dissent": [
+     {
+      "agent": "fairness",
+      "position": "prp_gen_00001",
+      "reason": "prp_gen_00001 still holds at 0.45 after weighing the other opinions"
+     }
+    ],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00001",
+     "why_lower": "does not meet budget"
+    },
+    "risks": []
+   },
+   "metrics": {
+    "relevant_count": 0,
+    "parser_diff": [],
+    "parsed_filter_count": 0,
+    "precision_at_10": 0.0,
+    "recall_at_10": null,
+    "precision_at_3": 0.0,
+    "first_relevant_rank": null,
+    "top_pick_relevant": false,
+    "baseline_top10": [],
+    "baseline_precision_at_10": 0.0,
+    "baseline_recall_at_10": null,
+    "baseline_precision_at_3": 0.0,
+    "baseline_first_relevant_rank": null,
+    "said_no_exact_match": true
+   }
+  },
+  "R43": {
+   "id": "R43",
+   "category": "no_match",
+   "request": {
+    "request_text": "Fresno for 9 guests with a pool, pet friendly, rating at least 4.9"
+   },
+   "started_at": "2026-11-27T01:16:27Z",
+   "task_id": "tsk_2c5e1d82a28f46e7a1d7c50ec86e9656",
+   "trace_id": "6c375714-c22c-4564-9213-e2f3f91acbe6",
+   "wall_ms": 10402,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 21,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00019",
+     "score": 0.23
+    },
+    "ranked": [
+     "prp_gen_00019",
+     "prp_gen_00149",
+     "prp_gen_00156",
+     "prp_gen_00108",
+     "prp_gen_00030",
+     "prp_gen_00090",
+     "prp_gen_00185",
+     "prp_gen_00012",
+     "prp_gen_00192",
+     "prp_gen_00013"
+    ],
+    "parsed_request": {
+     "city": "Fresno",
+     "check_in": null,
+     "check_out": null,
+     "guests": 9,
+     "price_max": null,
+     "amenities": [
+      "pool",
+      "pet_friendly"
+     ],
+     "min_rating": 4.9,
+     "nights": null
+    },
+    "disagreement_score": 0.5,
+    "decision": {
+     "mode": "consensus",
+     "votes": {
+      "keep": 3,
+      "switch": 0,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No property meets every stated requirement; this is the closest match.",
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 0,
+    "timings_ms": {
+     "total": 10269,
+     "parse": 9882,
+     "round0": 106,
+     "debate": 258,
+     "decide": 23
+    },
+    "confidence": 0.25,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00019",
+       "prp_gen_00149",
+       "prp_gen_00090"
+      ],
+      "confidence": 0.25
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00019",
+       "prp_gen_00149",
+       "prp_gen_00156"
+      ],
+      "confidence": 0.25
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00019",
+       "prp_gen_00149",
+       "prp_gen_00156"
+      ],
+      "confidence": 0.25
+     }
+    ],
+    "dissent": [],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00149",
+     "why_lower": "does not meet amenity:pool, min_rating"
+    },
+    "risks": []
+   },
+   "metrics": {
+    "relevant_count": 0,
+    "parser_diff": [],
+    "parsed_filter_count": 0,
+    "precision_at_10": 0.0,
+    "recall_at_10": null,
+    "precision_at_3": 0.0,
+    "first_relevant_rank": null,
+    "top_pick_relevant": false,
+    "baseline_top10": [],
+    "baseline_precision_at_10": 0.0,
+    "baseline_recall_at_10": null,
+    "baseline_precision_at_3": 0.0,
+    "baseline_first_relevant_rank": null,
+    "said_no_exact_match": true
+   }
+  },
+  "R44": {
+   "id": "R44",
+   "category": "no_match",
+   "request": {
+    "request_text": "Palo Alto for 8 under $60 with parking"
+   },
+   "started_at": "2026-11-27T01:16:38Z",
+   "task_id": "tsk_dc29054af93a457ca3562fddda72e0b9",
+   "trace_id": "b0ee76ca-26dd-4f26-9db5-308cb569700c",
+   "wall_ms": 8578,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 21,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00087",
+     "score": 0.46
+    },
+    "ranked": [
+     "prp_gen_00087",
+     "prp_gen_00042",
+     "prp_gen_00103",
+     "prp_gen_00019",
+     "prp_gen_00135",
+     "prp_gen_00005",
+     "prp_gen_00127",
+     "prp_gen_00122",
+     "prp_gen_00183",
+     "prp_gen_00004"
+    ],
+    "parsed_request": {
+     "city": "Palo Alto",
+     "check_in": null,
+     "check_out": null,
+     "guests": 8,
+     "price_max": 60.0,
+     "amenities": [
+      "parking"
+     ],
+     "min_rating": null,
+     "nights": null
+    },
+    "disagreement_score": 0.0,
+    "decision": {
+     "mode": "consensus",
+     "votes": {
+      "keep": 3,
+      "switch": 0,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No property meets every stated requirement; this is the closest match.",
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 0,
+    "timings_ms": {
+     "total": 8381,
+     "parse": 8021,
+     "round0": 212,
+     "debate": 139,
+     "decide": 9
+    },
+    "confidence": 0.25,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00087",
+       "prp_gen_00042",
+       "prp_gen_00103"
+      ],
+      "confidence": 0.25
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00087",
+       "prp_gen_00042",
+       "prp_gen_00103"
+      ],
+      "confidence": 0.25
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00087",
+       "prp_gen_00103",
+       "prp_gen_00042"
+      ],
+      "confidence": 0.25
+     }
+    ],
+    "dissent": [],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00042",
+     "why_lower": "does not meet budget"
+    },
+    "risks": []
+   },
+   "metrics": {
+    "relevant_count": 0,
+    "parser_diff": [],
+    "parsed_filter_count": 0,
+    "precision_at_10": 0.0,
+    "recall_at_10": null,
+    "precision_at_3": 0.0,
+    "first_relevant_rank": null,
+    "top_pick_relevant": false,
+    "baseline_top10": [],
+    "baseline_precision_at_10": 0.0,
+    "baseline_recall_at_10": null,
+    "baseline_precision_at_3": 0.0,
+    "baseline_first_relevant_rank": null,
+    "said_no_exact_match": true
+   }
+  },
+  "R45": {
+   "id": "R45",
+   "category": "no_match",
+   "request": {
+    "request_text": "Monterey for 2 with a pool, pet friendly, self check-in and a workspace, under $80"
+   },
+   "started_at": "2026-11-27T01:16:46Z",
+   "task_id": "tsk_a945eb51139842fcb753f8f33b13ae09",
+   "trace_id": "d76b20c9-a24f-4dc2-8361-f32a8709d26d",
+   "wall_ms": 14876,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 21,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00048",
+     "score": 0.43
+    },
+    "ranked": [
+     "prp_gen_00048",
+     "prp_gen_00013",
+     "prp_gen_00068",
+     "prp_gen_00175",
+     "prp_gen_00097",
+     "prp_gen_00019",
+     "prp_gen_00012",
+     "prp_gen_00007",
+     "prp_gen_00165",
+     "prp_gen_00008"
+    ],
+    "parsed_request": {
+     "city": "Monterey",
+     "check_in": null,
+     "check_out": null,
+     "guests": 2,
+     "price_max": 80.0,
+     "amenities": [
+      "pool",
+      "pet_friendly",
+      "workspace",
+      "self_checkin"
+     ],
+     "min_rating": null,
+     "nights": null
+    },
+    "disagreement_score": 0.8,
+    "decision": {
+     "mode": "consensus",
+     "votes": {
+      "keep": 3,
+      "switch": 0,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No property meets every stated requirement; this is the closest match.",
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 0,
+    "timings_ms": {
+     "total": 14773,
+     "parse": 14495,
+     "round0": 182,
+     "debate": 87,
+     "decide": 9
+    },
+    "confidence": 0.25,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00048",
+       "prp_gen_00097",
+       "prp_gen_00068"
+      ],
+      "confidence": 0.25
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00048",
+       "prp_gen_00013",
+       "prp_gen_00068"
+      ],
+      "confidence": 0.25
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00048",
+       "prp_gen_00013",
+       "prp_gen_00175"
+      ],
+      "confidence": 0.25
+     }
+    ],
+    "dissent": [],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00013",
+     "why_lower": "does not meet city, budget"
+    },
+    "risks": []
+   },
+   "metrics": {
+    "relevant_count": 0,
+    "parser_diff": [],
+    "parsed_filter_count": 0,
+    "precision_at_10": 0.0,
+    "recall_at_10": null,
+    "precision_at_3": 0.0,
+    "first_relevant_rank": null,
+    "top_pick_relevant": false,
+    "baseline_top10": [],
+    "baseline_precision_at_10": 0.0,
+    "baseline_recall_at_10": null,
+    "baseline_precision_at_3": 0.0,
+    "baseline_first_relevant_rank": null,
+    "said_no_exact_match": true
+   }
+  },
+  "R46": {
+   "id": "R46",
+   "category": "vague",
+   "request": {
+    "request_text": "Something nice in Napa for a couple"
+   },
+   "started_at": "2026-11-27T01:17:01Z",
+   "task_id": "tsk_febe3ff9d23247fb927d956ef7b8d0b4",
+   "trace_id": "acd1ac9b-a32d-46d2-8f08-c5a1ec069c8a",
+   "wall_ms": 5036,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 23,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00174",
+     "score": 0.93
+    },
+    "ranked": [
+     "prp_gen_00174",
+     "prp_gen_00146",
+     "prp_gen_00012",
+     "prp_gen_00196",
+     "prp_gen_00168",
+     "prp_gen_00054",
+     "prp_gen_00066",
+     "prp_gen_00013",
+     "prp_gen_00134",
+     "prp_gen_00068"
+    ],
+    "parsed_request": {
+     "city": "Napa",
+     "check_in": null,
+     "check_out": null,
+     "guests": 2,
+     "price_max": null,
+     "amenities": [],
+     "min_rating": null,
+     "nights": null
+    },
+    "disagreement_score": 0.8,
+    "decision": {
+     "mode": "majority",
+     "votes": {
+      "keep": 2,
+      "switch": 1,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 13,
+    "timings_ms": {
+     "total": 4753,
+     "parse": 4483,
+     "round0": 157,
+     "debate": 104,
+     "decide": 9
+    },
+    "confidence": 0.66,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00174",
+       "prp_gen_00168",
+       "prp_gen_00146"
+      ],
+      "confidence": 0.78
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00134",
+       "prp_gen_00174",
+       "prp_gen_00012"
+      ],
+      "confidence": 0.75
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00146",
+       "prp_gen_00174",
+       "prp_gen_00066"
+      ],
+      "confidence": 0.76
+     }
+    ],
+    "dissent": [
+     {
+      "agent": "fairness",
+      "position": "prp_gen_00146",
+      "reason": "prp_gen_00146 still holds at 0.91 after weighing the other opinions"
+     }
+    ],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00146",
+     "why_lower": "the agents' combined score is 0.01 lower"
+    },
+    "risks": []
+   },
+   "metrics": {
+    "relevant_count": 13,
+    "parser_diff": [],
+    "parsed_filter_count": 13,
+    "precision_at_10": 1.0,
+    "recall_at_10": 0.7692307692307693,
+    "precision_at_3": 1.0,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00134",
+     "prp_gen_00012",
+     "prp_gen_00174",
+     "prp_gen_00146",
+     "prp_gen_00013",
+     "prp_gen_00196",
+     "prp_gen_00054",
+     "prp_gen_00168",
+     "prp_gen_00068",
+     "prp_gen_00058"
+    ],
+    "baseline_precision_at_10": 1.0,
+    "baseline_recall_at_10": 0.7692307692307693,
+    "baseline_precision_at_3": 1.0,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R47": {
+   "id": "R47",
+   "category": "vague",
+   "request": {
+    "request_text": "cheap place near the beach in Santa Cruz"
+   },
+   "started_at": "2026-11-27T01:17:06Z",
+   "task_id": "tsk_2f02fd91a7d44a9e815a003abe8ea672",
+   "trace_id": "3103b8c5-6ce6-4c4d-b626-59ab21042db3",
+   "wall_ms": 16481,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": "llm_error",
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 23,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00173",
+     "score": 0.91
+    },
+    "ranked": [
+     "prp_gen_00173",
+     "prp_gen_00064",
+     "prp_gen_00046",
+     "prp_gen_00183",
+     "prp_gen_00126",
+     "prp_gen_00036",
+     "prp_gen_00044",
+     "prp_gen_00128",
+     "prp_gen_00027",
+     "prp_gen_00192"
+    ],
+    "parsed_request": {
+     "city": "Santa Cruz",
+     "check_in": null,
+     "check_out": null,
+     "guests": null,
+     "price_max": null,
+     "amenities": [],
+     "min_rating": null,
+     "nights": null
+    },
+    "disagreement_score": 0.5,
+    "decision": {
+     "mode": "forced",
+     "votes": {
+      "keep": 3,
+      "switch": 0,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 24,
+    "timings_ms": {
+     "total": 16201,
+     "parse": 15378,
+     "round0": 646,
+     "debate": 171,
+     "decide": 6
+    },
+    "confidence": 0.54,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00173",
+       "prp_gen_00046",
+       "prp_gen_00064"
+      ],
+      "confidence": 0.76
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00046",
+       "prp_gen_00183",
+       "prp_gen_00173"
+      ],
+      "confidence": 0.67
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00064",
+       "prp_gen_00183",
+       "prp_gen_00046"
+      ],
+      "confidence": 0.79
+     }
+    ],
+    "dissent": [
+     {
+      "agent": "risk",
+      "position": "prp_gen_00046",
+      "reason": "prp_gen_00046 still holds at 0.94 after weighing the other opinions"
+     },
+     {
+      "agent": "fairness",
+      "position": "prp_gen_00064",
+      "reason": "prp_gen_00064 still holds at 0.93 after weighing the other opinions"
+     },
+     {
+      "agent": "chair",
+      "position": "prp_gen_00173",
+      "reason": "No strict majority, so the decision rule was applied. Rule 4: the highest matching score won."
+     }
+    ],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00064",
+     "why_lower": "fewer agents voted for it"
+    },
+    "risks": []
+   },
+   "metrics": {
+    "relevant_count": 24,
+    "parser_diff": [],
+    "parsed_filter_count": 24,
+    "precision_at_10": 1.0,
+    "recall_at_10": 0.4166666666666667,
+    "precision_at_3": 1.0,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00064",
+     "prp_gen_00183",
+     "prp_gen_00192",
+     "prp_gen_00046",
+     "prp_gen_00173",
+     "prp_gen_00044",
+     "prp_gen_00036",
+     "prp_gen_00126",
+     "prp_gen_00128",
+     "prp_gen_00027"
+    ],
+    "baseline_precision_at_10": 1.0,
+    "baseline_recall_at_10": 0.4166666666666667,
+    "baseline_precision_at_3": 1.0,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R48": {
+   "id": "R48",
+   "category": "vague",
+   "request": {
+    "request_text": "A big house for a family reunion in South Lake Tahoe, 8 people"
+   },
+   "started_at": "2026-11-27T01:17:23Z",
+   "task_id": "tsk_4f3b22e5fda5490888a288593ea2c4e2",
+   "trace_id": "339973ed-7283-48f1-b786-a50ff3be8c11",
+   "wall_ms": 15307,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 21,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00122",
+     "score": 0.91
+    },
+    "ranked": [
+     "prp_gen_00122",
+     "prp_gen_00025",
+     "prp_gen_00071",
+     "prp_gen_00081",
+     "prp_gen_00098",
+     "prp_gen_00085",
+     "prp_gen_00135",
+     "prp_gen_00060",
+     "prp_gen_00075",
+     "prp_gen_00134"
+    ],
+    "parsed_request": {
+     "city": "South Lake Tahoe",
+     "check_in": null,
+     "check_out": null,
+     "guests": 8,
+     "price_max": null,
+     "amenities": [],
+     "min_rating": null,
+     "nights": null
+    },
+    "disagreement_score": 0.0,
+    "decision": {
+     "mode": "consensus",
+     "votes": {
+      "keep": 3,
+      "switch": 0,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 3,
+    "timings_ms": {
+     "total": 14966,
+     "parse": 14574,
+     "round0": 202,
+     "debate": 183,
+     "decide": 7
+    },
+    "confidence": 0.6,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00122",
+       "prp_gen_00071",
+       "prp_gen_00025"
+      ],
+      "confidence": 0.55
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00122",
+       "prp_gen_00025",
+       "prp_gen_00071"
+      ],
+      "confidence": 0.57
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00122",
+       "prp_gen_00025",
+       "prp_gen_00071"
+      ],
+      "confidence": 0.67
+     }
+    ],
+    "dissent": [],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00025",
+     "why_lower": "the agents' combined score is 0.08 lower"
+    },
+    "risks": []
+   },
+   "metrics": {
+    "relevant_count": 3,
+    "parser_diff": [],
+    "parsed_filter_count": 3,
+    "precision_at_10": 0.3,
+    "recall_at_10": 1.0,
+    "precision_at_3": 1.0,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00122",
+     "prp_gen_00025",
+     "prp_gen_00071"
+    ],
+    "baseline_precision_at_10": 0.3,
+    "baseline_recall_at_10": 1.0,
+    "baseline_precision_at_3": 1.0,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R49": {
+   "id": "R49",
+   "category": "vague",
+   "request": {
+    "request_text": "Quiet spot to work remotely for a week in Palo Alto, needs fast wifi and a desk"
+   },
+   "started_at": "2026-11-27T01:17:38Z",
+   "task_id": "tsk_407d31c6084d4f9485c5e76e739b4dab",
+   "trace_id": "d80cc033-c938-4879-a421-5577a5928fd2",
+   "wall_ms": 12787,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 23,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00019",
+     "score": 0.92
+    },
+    "ranked": [
+     "prp_gen_00019",
+     "prp_gen_00159",
+     "prp_gen_00127",
+     "prp_gen_00042",
+     "prp_gen_00103",
+     "prp_gen_00145",
+     "prp_gen_00124",
+     "prp_gen_00177",
+     "prp_gen_00154",
+     "prp_gen_00134"
+    ],
+    "parsed_request": {
+     "city": "Palo Alto",
+     "check_in": null,
+     "check_out": null,
+     "guests": null,
+     "price_max": null,
+     "amenities": [
+      "wifi",
+      "workspace"
+     ],
+     "min_rating": null,
+     "nights": 7
+    },
+    "disagreement_score": 0.5,
+    "decision": {
+     "mode": "forced",
+     "votes": {
+      "keep": 3,
+      "switch": 0,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 9,
+    "timings_ms": {
+     "total": 12604,
+     "parse": 12453,
+     "round0": 79,
+     "debate": 67,
+     "decide": 5
+    },
+    "confidence": 0.53,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00019",
+       "prp_gen_00042",
+       "prp_gen_00159"
+      ],
+      "confidence": 0.74
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00159",
+       "prp_gen_00127",
+       "prp_gen_00019"
+      ],
+      "confidence": 0.68
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00127",
+       "prp_gen_00019",
+       "prp_gen_00159"
+      ],
+      "confidence": 0.73
+     }
+    ],
+    "dissent": [
+     {
+      "agent": "risk",
+      "position": "prp_gen_00159",
+      "reason": "prp_gen_00159 still holds at 0.92 after weighing the other opinions"
+     },
+     {
+      "agent": "fairness",
+      "position": "prp_gen_00127",
+      "reason": "prp_gen_00127 still holds at 0.91 after weighing the other opinions"
+     },
+     {
+      "agent": "chair",
+      "position": "prp_gen_00019",
+      "reason": "No strict majority, so the decision rule was applied. Rule 4: the highest matching score won."
+     }
+    ],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00159",
+     "why_lower": "the agents' combined score is 0.02 lower"
+    },
+    "risks": []
+   },
+   "metrics": {
+    "relevant_count": 9,
+    "parser_diff": [],
+    "parsed_filter_count": 9,
+    "precision_at_10": 0.9,
+    "recall_at_10": 1.0,
+    "precision_at_3": 1.0,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00019",
+     "prp_gen_00159",
+     "prp_gen_00127",
+     "prp_gen_00042",
+     "prp_gen_00145",
+     "prp_gen_00124",
+     "prp_gen_00177",
+     "prp_gen_00154",
+     "prp_gen_00103"
+    ],
+    "baseline_precision_at_10": 0.9,
+    "baseline_recall_at_10": 1.0,
+    "baseline_precision_at_3": 1.0,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  },
+  "R50": {
+   "id": "R50",
+   "category": "vague",
+   "request": {
+    "request_text": "Anywhere in the Bay Area for 2 under $150 with parking"
+   },
+   "started_at": "2026-11-27T01:17:51Z",
+   "task_id": "tsk_3c14ee01d52d4a6d8b8d06d45c19f8f2",
+   "trace_id": "8fc6ccaa-e309-4cb2-9e65-029adf78eabf",
+   "wall_ms": 6796,
+   "close_code": 1000,
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "timeouts": [],
+   "rejected": 0,
+   "frames": 23,
+   "status": "AWAITING_APPROVAL",
+   "result": {
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00156",
+     "score": 0.78
+    },
+    "ranked": [
+     "prp_gen_00156",
+     "prp_gen_00015",
+     "prp_gen_00061",
+     "prp_gen_00188",
+     "prp_gen_00120",
+     "prp_gen_00075",
+     "prp_gen_00163",
+     "prp_gen_00174",
+     "prp_gen_00060",
+     "prp_gen_00096"
+    ],
+    "parsed_request": {
+     "city": null,
+     "check_in": null,
+     "check_out": null,
+     "guests": 2,
+     "price_max": 150.0,
+     "amenities": [
+      "parking"
+     ],
+     "min_rating": null,
+     "nights": null
+    },
+    "disagreement_score": 1.0,
+    "decision": {
+     "mode": "majority",
+     "votes": {
+      "keep": 3,
+      "switch": 0,
+      "abstain": 0
+     }
+    },
+    "limitations": [
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "eligible_count": 25,
+    "timings_ms": {
+     "total": 6639,
+     "parse": 6461,
+     "round0": 98,
+     "debate": 75,
+     "decide": 5
+    },
+    "confidence": 0.64,
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00060",
+       "prp_gen_00096",
+       "prp_gen_00015"
+      ],
+      "confidence": 0.76
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00156",
+       "prp_gen_00188",
+       "prp_gen_00174"
+      ],
+      "confidence": 0.7
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00156",
+       "prp_gen_00188",
+       "prp_gen_00060"
+      ],
+      "confidence": 0.76
+     }
+    ],
+    "dissent": [
+     {
+      "agent": "matching",
+      "position": "prp_gen_00060",
+      "reason": "prp_gen_00060 still holds at 0.78 after weighing the other opinions"
+     }
+    ],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00060",
+     "why_lower": "the agents' combined score is 0.03 lower"
+    },
+    "risks": []
+   },
+   "metrics": {
+    "relevant_count": 7,
+    "parser_diff": [],
+    "parsed_filter_count": 25,
+    "precision_at_10": 0.4,
+    "recall_at_10": 0.5714285714285714,
+    "precision_at_3": 0.6666666666666666,
+    "first_relevant_rank": 1,
+    "top_pick_relevant": true,
+    "baseline_top10": [
+     "prp_gen_00156",
+     "prp_gen_00096",
+     "prp_gen_00015",
+     "prp_gen_00188",
+     "prp_gen_00172",
+     "prp_gen_00060",
+     "prp_gen_00075",
+     "prp_gen_00173",
+     "prp_gen_00163",
+     "prp_gen_00174"
+    ],
+    "baseline_precision_at_10": 0.3,
+    "baseline_recall_at_10": 0.42857142857142855,
+    "baseline_precision_at_3": 0.6666666666666666,
+    "baseline_first_relevant_rank": 1,
+    "said_no_exact_match": false
+   }
+  }
+ },
+ "summary": {
+  "requests": 50,
+  "completed": 50,
+  "statuses": {
+   "AWAITING_APPROVAL": 50
+  },
+  "agent_timeouts": 0,
+  "harness_rejections": 0,
+  "providers": {
+   "ollama": 50
+  },
+  "llm_fallbacks": {
+   "llm_error": 3
+  },
+  "latency_ms": {
+   "total": {
+    "p50": 7657,
+    "p95": 15307,
+    "mean": 7969.06
+   },
+   "parse": {
+    "p50": 7447,
+    "p95": 15169,
+    "mean": 7698.1
+   },
+   "round0": {
+    "p50": 82,
+    "p95": 680,
+    "mean": 159.36
+   },
+   "debate": {
+    "p50": 67,
+    "p95": 193,
+    "mean": 91.98
+   },
+   "decide": {
+    "p50": 5,
+    "p95": 67,
+    "mean": 19.62
+   }
+  },
+  "disagreement": {
+   "mean": 0.494,
+   "median": 0.5
+  },
+  "decision_modes": {
+   "majority": 21,
+   "consensus": 24,
+   "forced": 5
+  },
+  "parser": {
+   "exact": 0.96,
+   "wrong_fields": {
+    "guests": 1,
+    "price_max": 1
+   }
+  },
+  "scored_requests": 45,
+  "agents": {
+   "precision_at_10": 0.411,
+   "recall_at_10": 0.966,
+   "precision_at_3": 0.815,
+   "mean_rank": 1,
+   "top_pick_relevant": 1
+  },
+  "baseline": {
+   "precision_at_10": 0.409,
+   "recall_at_10": 0.963,
+   "precision_at_3": 0.815,
+   "mean_rank": 1.022
+  },
+  "filter_count": {
+   "expected_mean": 4.16,
+   "parsed_mean": 4.6
+  },
+  "no_match": {
+   "requests": 5,
+   "said_so": 5
+  },
+  "by_category": {
+   "text": {
+    "done": 18,
+    "parser_exact": 1,
+    "precision_at_10": 0.267
+   },
+   "dates": {
+    "done": 8,
+    "parser_exact": 1,
+    "precision_at_10": 0.45
+   },
+   "structured": {
+    "done": 6,
+    "parser_exact": 1,
+    "precision_at_10": 0.517
+   },
+   "paraphrase": {
+    "done": 8,
+    "parser_exact": 0.75,
+    "precision_at_10": 0.425
+   },
+   "no_match": {
+    "done": 5,
+    "parser_exact": 1,
+    "precision_at_10": null
+   },
+   "vague": {
+    "done": 5,
+    "parser_exact": 1,
+    "precision_at_10": 0.72
+   }
+  }
+ },
+ "updated_at": "2026-11-27T01:17:58Z"
+}

@@ -61,16 +61,16 @@ A reservation insert needs a shared lock on the guest row (foreign key), so:
   reservations index and deadlocked with other guests' inserts in testing; the guest-row lock
   already gives the ordering above.
 
-## Limitations that need slice 3 (Sri)
+## Follow-ups in slice 3 (Sri)
 
-1. **Requests accepted before the delete.** `/bookings/request` answers 202 and publishes
-   `booking.requested`; booking-worker writes the reservation later. If the guest deletes their
-   account in between, the reservation is written for a deleted guest. Smallest fix, in
-   booking-worker's existing transaction, before inserting:
+1. **Requests accepted before the delete: done in slice 3 (#9).** `/bookings/request` answers 202
+   and publishes `booking.requested`; booking-worker writes the reservation later. If the guest
+   deleted their account in between, the reservation would be written for a deleted guest.
+   booking-worker now does this in its existing transaction, before inserting:
    ```sql
    SELECT is_deleted FROM guests WHERE guest_id = ? FOR SHARE
    ```
-   If the guest is deleted, reject the request with reason `GUEST_DELETED`. Tested here with
+   A deleted guest's request is rejected with reason `GUEST_DELETED`. Tested here with
    that exact step: in 20 races in the test suite, and 60 more in a manual run (45
    booking-first, 15 delete-first), a deleted guest never ended up holding an active stay.
 2. **Approve or cancel on behalf of a deleted guest** is not blocked by this change, because hosts
@@ -81,7 +81,8 @@ A reservation insert needs a shared lock on the guest row (foreign key), so:
 
 - **Requests already past the gateway** when the delete commits finish normally. This is milliseconds.
 - **Open WebSocket connections** to the notification gateway (slice 4) are not closed. They only
-  carry the deleted user's own events, and the connection fails on reconnect once the token expires.
+  carry the deleted user's own events. Since #24 the notification gateway applies the same
+  Redis-then-MySQL check to every new socket, so a reconnect is refused (4401) straight away.
 - **The messaging worker** may still create a thread for a booking request the guest made just
   before deleting. The host can see it; the deleted guest cannot sign in to read it.
 - **Admin rights** removed from `hosts.access_level` still last until the token expires. The same

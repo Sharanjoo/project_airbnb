@@ -47,7 +47,7 @@ export function applyFrame(s, f) {
     case 'challenge.issued':
       return { ...next, disagreement: f.disagreement_score, challenges: [...next.challenges, f] };
     case 'vote.cast':
-      return known ? updateAgent(next, f.agent, { vote: { choice: f.vote, property_id: f.property_id, reason: f.reason } }) : next;
+      return known ? updateAgent(next, f.agent, { vote: { choice: f.vote, property_id: f.property_id, reason: f.reason, source: f.source || 'formula' } }) : next;
     case 'agent.timeout':
       if (known) return updateAgent(next, f.agent, { timeouts: [...next.agents[f.agent].timeouts, { round: f.round, deadline_ms: f.deadline_ms }] });
       return { ...next, otherNotes: [...next.otherNotes, `${f.agent} did not answer within ${f.deadline_ms / 1000} s`] };

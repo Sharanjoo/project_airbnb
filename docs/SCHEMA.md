@@ -505,8 +505,8 @@ Section 4 lists the minimum attributes for each entity. This shows where each on
 - **Reservation:** MySQL `reservations`, plus `host_id`, `total_price` and `trace_id`.
   The nights are in `reservation_nights`.
 - **Message and conversation:** MongoDB `threads` and `messages`. A message has a
-  `read_at` field, which stays empty until the other person reads it. There is no
-  separate `delivery_status` field.
+  `delivered_at` and a `read_at` field, and the API adds `delivery_status` (sent, delivered or read).
+  `delivered_at` is filled when the other person's page fetches the message, `read_at` when they read it.
 - **Review:** MongoDB `reviews`. Every listed attribute is a field.
 - **Availability block:** MySQL `availability_blocks`. Every listed attribute is a
   column.

@@ -1,0 +1,26 @@
+Slide 5 runs on 2026-11-29. B and B+S from the first run; B+S+K and B+S+K+Other from the second, after K was widened from the parser alone to the parser and the three analysis agents (the first run's K rows are in ai-configs-parser-only-summary.csv).
+
+run: ai-20261129T183602, 100 JMeter users, 300s per configuration
+workload: each user submits one of 46 text requests (bench/requests.json), polls until the recommendation is ready, repeats
+model: llama3.2:3b on Ollama (4 parallel slots); pool: 10,000 listings; Kafka in every configuration
+B: 30 recommendations/min (120 ready in 240 s after the first minute)
+  submit to ready p50 126357 ms, p95 226185 ms; not ready 0; submit errors 0
+  parses 156: model calls 149, semantic-cache hits 0, rules only 0, fallbacks 7
+B+S: 44.8 recommendations/min (179 ready in 240 s after the first minute)
+  submit to ready p50 121104 ms, p95 178832 ms; not ready 0; submit errors 0
+  parses 247: model calls 44, semantic-cache hits 193, rules only 0, fallbacks 10
+B+S+K: 87.6 recommendations/min (350 ready in 240 s after the first minute)
+  submit to ready p50 51517 ms, p95 119950 ms; not ready 87; submit errors 0
+  parses 519: model calls 45, semantic-cache hits 454, rules only 0, fallbacks 20
+B+S+K+Other: 90.4 recommendations/min (361 ready in 240 s after the first minute)
+  submit to ready p50 36346 ms, p95 72714 ms; not ready 263; submit errors 0
+  parses 812: model calls 5, semantic-cache hits 65, rules only 725, fallbacks 17
+run: ai-20261129T190459, 100 JMeter users, 300s per configuration
+workload: each user submits one of 46 text requests (bench/requests.json), polls until the recommendation is ready, repeats
+model: llama3.2:3b on Ollama (4 parallel slots); pool: 10,000 listings; Kafka in every configuration
+B+S+K: 106.4 recommendations/min (425 ready in 240 s after the first minute)
+  submit to ready p50 42683 ms, p95 117456 ms; not ready 19; submit errors 0
+  parses 578: model calls 45, semantic-cache hits 509, rules only 0, fallbacks 24
+B+S+K+Other: 131.6 recommendations/min (526 ready in 240 s after the first minute)
+  submit to ready p50 34424 ms, p95 68974 ms; not ready 111; submit errors 0
+  parses 813: model calls 5, semantic-cache hits 63, rules only 729, fallbacks 16

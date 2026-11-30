@@ -1,0 +1,3033 @@
+{
+ "at": "2026-11-28T20:03:15Z",
+ "tasks": [
+  {
+   "task_id": "tsk_b16edfcc460e468f915646f89eb0ab0e",
+   "trace_id": "0d221bac-5aeb-4a45-9ab7-8f4e9adc2b53",
+   "plan_id": "pln_2ce934dabe1d466a8a88ec0560067e2e",
+   "status": "QUEUED",
+   "stream_url": "/ai/tasks/tsk_b16edfcc460e468f915646f89eb0ab0e/stream"
+  },
+  {
+   "task_id": "tsk_2389dc661d7b460e96332323be9020de",
+   "trace_id": "b3e09a12-07f3-4da5-8113-620a5210aafa",
+   "plan_id": "pln_1d86cf39406548f185bf2601bfa6b038",
+   "status": "QUEUED",
+   "stream_url": "/ai/tasks/tsk_2389dc661d7b460e96332323be9020de/stream"
+  },
+  {
+   "task_id": "tsk_23aa33efc7854525a70137d9d0fff871",
+   "trace_id": "bbaf9c22-d88b-43bb-a121-8cbdb5e7d900",
+   "plan_id": "pln_5fcb68b3092f4267b5bdb24a9d73cea3",
+   "status": "QUEUED",
+   "stream_url": "/ai/tasks/tsk_23aa33efc7854525a70137d9d0fff871/stream"
+  }
+ ],
+ "texts": [
+  "San Jose for 2 under $200 with wifi",
+  "Oakland, family of four, kitchen, max $300",
+  "Santa Cruz for 2, rating 4.5+, under $250"
+ ],
+ "checks": {
+  "distinct_trace_ids": true,
+  "A_frames_all_own_trace": true,
+  "A_status": "AWAITING_APPROVAL",
+  "B_frames_all_own_trace": true,
+  "B_status": "AWAITING_APPROVAL",
+  "C_frames_all_own_trace": true,
+  "C_status": "AWAITING_APPROVAL",
+  "A_stored_messages_only_own_task": true,
+  "B_stored_messages_only_own_task": true,
+  "C_stored_messages_only_own_task": true,
+  "forged_message_dropped": true
+ },
+ "stored": {
+  "A": {
+   "messages": 7,
+   "other_task": 0
+  },
+  "B": {
+   "messages": 7,
+   "other_task": 0
+  },
+  "C": {
+   "messages": 7,
+   "other_task": 0
+  }
+ },
+ "cross_trace_dropped": [
+  "ai-chair-1     | 2026-11-28 20:03:12,944 agents INFO cross_trace_dropped agent=chair trace_id=0d221bac-5aeb-4a45-9ab7-8f4e9adc2b53 task_id=tsk_2389dc661d7b460e96332323be9020de"
+ ],
+ "timeline": [
+  "  1.10s  A  0d221bac  status             QUEUED",
+  "  1.10s  A  0d221bac  status             PLANNING",
+  "  1.11s  A  0d221bac  plan.created       ",
+  "  1.11s  A  0d221bac  parser.completed   ",
+  "  1.11s  A  0d221bac  status             ROUND_0",
+  "  1.11s  C  bbaf9c22  status             QUEUED",
+  "  1.11s  C  bbaf9c22  status             PLANNING",
+  "  1.11s  C  bbaf9c22  plan.created       ",
+  "  1.11s  C  bbaf9c22  parser.completed   ",
+  "  1.11s  C  bbaf9c22  status             ROUND_0",
+  "  1.11s  B  b3e09a12  status             QUEUED",
+  "  1.11s  B  b3e09a12  status             PLANNING",
+  "  1.11s  B  b3e09a12  plan.created       ",
+  "  1.11s  B  b3e09a12  parser.completed   ",
+  "  1.11s  B  b3e09a12  status             ROUND_0",
+  "  1.11s  B  b3e09a12  agent.published    risk",
+  "  1.11s  B  b3e09a12  agent.published    matching",
+  "  1.11s  B  b3e09a12  agent.published    fairness",
+  "  1.11s  B  b3e09a12  status             ROUND_1",
+  "  1.11s  B  b3e09a12  challenge.issued   ",
+  "  1.11s  B  b3e09a12  challenge.issued   ",
+  "  1.11s  B  b3e09a12  challenge.issued   ",
+  "  1.11s  B  b3e09a12  challenge.issued   ",
+  "  1.11s  B  b3e09a12  status             ROUND_2",
+  "  1.37s  C  bbaf9c22  agent.published    matching",
+  "  1.37s  C  bbaf9c22  agent.published    risk",
+  "  1.37s  C  bbaf9c22  agent.published    fairness",
+  "  1.37s  C  bbaf9c22  status             ROUND_1",
+  "  1.37s  C  bbaf9c22  challenge.issued   ",
+  "  1.37s  C  bbaf9c22  challenge.issued   ",
+  "  1.62s  A  0d221bac  agent.published    fairness",
+  "  1.62s  A  0d221bac  agent.published    risk",
+  "  1.62s  A  0d221bac  agent.published    matching",
+  "  1.62s  A  0d221bac  status             ROUND_1",
+  "  1.62s  A  0d221bac  challenge.issued   ",
+  "  1.62s  A  0d221bac  challenge.issued   ",
+  "  1.62s  A  0d221bac  challenge.issued   ",
+  "  1.62s  A  0d221bac  challenge.issued   ",
+  "  1.62s  A  0d221bac  status             ROUND_2",
+  "  1.62s  A  0d221bac  agent.published    risk",
+  "  1.63s  C  bbaf9c22  challenge.issued   ",
+  "  1.63s  C  bbaf9c22  challenge.issued   ",
+  "  1.63s  C  bbaf9c22  status             ROUND_2",
+  "  1.63s  C  bbaf9c22  agent.published    fairness",
+  "  1.63s  C  bbaf9c22  vote.cast          fairness",
+  "  1.63s  C  bbaf9c22  agent.published    matching",
+  "  1.63s  C  bbaf9c22  vote.cast          matching",
+  "  1.63s  B  b3e09a12  agent.published    risk",
+  "  1.63s  B  b3e09a12  vote.cast          risk",
+  "  1.63s  B  b3e09a12  agent.published    fairness",
+  "  1.63s  B  b3e09a12  vote.cast          fairness",
+  "  2.18s  C  bbaf9c22  agent.published    risk",
+  "  2.18s  C  bbaf9c22  vote.cast          risk",
+  "  2.18s  C  bbaf9c22  status             DECIDING",
+  "  2.18s  C  bbaf9c22  verdict            ",
+  "  2.18s  C  bbaf9c22  status             AWAITING_APPROVAL",
+  "  2.22s  A  0d221bac  vote.cast          risk",
+  "  2.22s  A  0d221bac  agent.published    fairness",
+  "  2.22s  A  0d221bac  vote.cast          fairness",
+  "  2.22s  A  0d221bac  agent.published    matching",
+  "  2.22s  A  0d221bac  vote.cast          matching",
+  "  2.22s  A  0d221bac  status             DECIDING",
+  "  2.23s  A  0d221bac  verdict            ",
+  "  2.23s  A  0d221bac  status             AWAITING_APPROVAL",
+  "  2.39s  B  b3e09a12  agent.published    matching",
+  "  2.39s  B  b3e09a12  vote.cast          matching",
+  "  2.39s  B  b3e09a12  status             DECIDING",
+  "  2.39s  B  b3e09a12  verdict            ",
+  "  2.65s  B  b3e09a12  status             AWAITING_APPROVAL"
+ ],
+ "frames": {
+  "A": [
+   {
+    "status": "QUEUED",
+    "payload": {
+     "status": "QUEUED"
+    },
+    "seq": 1,
+    "task_id": "tsk_b16edfcc460e468f915646f89eb0ab0e",
+    "trace_id": "0d221bac-5aeb-4a45-9ab7-8f4e9adc2b53",
+    "timestamp": "2026-11-28T20:03:12.539Z",
+    "type": "status"
+   },
+   {
+    "status": "PLANNING",
+    "payload": {
+     "status": "PLANNING"
+    },
+    "seq": 2,
+    "task_id": "tsk_b16edfcc460e468f915646f89eb0ab0e",
+    "trace_id": "0d221bac-5aeb-4a45-9ab7-8f4e9adc2b53",
+    "timestamp": "2026-11-28T20:03:12.767Z",
+    "type": "status"
+   },
+   {
+    "plan_id": "pln_2ce934dabe1d466a8a88ec0560067e2e",
+    "steps": [
+     {
+      "step_no": 1,
+      "name": "Parse request",
+      "agent": "parser",
+      "input": "request",
+      "expected_output": "parse request",
+      "depends_on": [],
+      "status": "running",
+      "started_at": "2026-11-28T20:03:12.754Z",
+      "ended_at": null,
+      "note": null
+     },
+     {
+      "step_no": 2,
+      "name": "Retrieve available properties",
+      "agent": "chair",
+      "input": "step 1",
+      "expected_output": "retrieve available properties",
+      "depends_on": [
+       1
+      ],
+      "status": "pending",
+      "started_at": null,
+      "ended_at": null,
+      "note": null
+     },
+     {
+      "step_no": 3,
+      "name": "Independent rankings",
+      "agent": "matching, risk, fairness",
+      "input": "step 2",
+      "expected_output": "independent rankings",
+      "depends_on": [
+       2
+      ],
+      "status": "pending",
+      "started_at": null,
+      "ended_at": null,
+      "note": null
+     },
+     {
+      "step_no": 4,
+      "name": "Identify disagreements",
+      "agent": "chair",
+      "input": "step 3",
+      "expected_output": "identify disagreements",
+      "depends_on": [
+       3
+      ],
+      "status": "pending",
+      "started_at": null,
+      "ended_at": null,
+      "note": null
+     },
+     {
+      "step_no": 5,
+      "name": "Challenges and responses",
+      "agent": "chair",
+      "input": "step 4",
+      "expected_output": "challenges and responses",
+      "depends_on": [
+       4
+      ],
+      "status": "pending",
+      "started_at": null,
+      "ended_at": null,
+      "note": null
+     },
+     {
+      "step_no": 6,
+      "name": "Verify availability again",
+      "agent": "chair",
+      "input": "step 5",
+      "expected_output": "verify availability again",
+      "depends_on": [
+       5
+      ],
+      "status": "pending",
+      "started_at": null,
+      "ended_at": null,
+      "note": null
+     },
+     {
+      "step_no": 7,
+      "name": "Prepare recommendation for approval",
+      "agent": "chair",
+      "input": "step 6",
+      "expected_output": "prepare recommendation for approval",
+      "depends_on": [
+       6
+      ],
+      "status": "pending",
+      "started_at": null,
+      "ended_at": null,
+      "note": null
+     }
+    ],
+    "payload": {
+     "plan_id": "pln_2ce934dabe1d466a8a88ec0560067e2e",
+     "steps": [
+      {
+       "step_no": 1,
+       "name": "Parse request",
+       "agent": "parser",
+       "input": "request",
+       "expected_output": "parse request",
+       "depends_on": [],
+       "status": "running",
+       "started_at": "2026-11-28T20:03:12.754Z",
+       "ended_at": null,
+       "note": null
+      },
+      {
+       "step_no": 2,
+       "name": "Retrieve available properties",
+       "agent": "chair",
+       "input": "step 1",
+       "expected_output": "retrieve available properties",
+       "depends_on": [
+        1
+       ],
+       "status": "pending",
+       "started_at": null,
+       "ended_at": null,
+       "note": null
+      },
+      {
+       "step_no": 3,
+       "name": "Independent rankings",
+       "agent": "matching, risk, fairness",
+       "input": "step 2",
+       "expected_output": "independent rankings",
+       "depends_on": [
+        2
+       ],
+       "status": "pending",
+       "started_at": null,
+       "ended_at": null,
+       "note": null
+      },
+      {
+       "step_no": 4,
+       "name": "Identify disagreements",
+       "agent": "chair",
+       "input": "step 3",
+       "expected_output": "identify disagreements",
+       "depends_on": [
+        3
+       ],
+       "status": "pending",
+       "started_at": null,
+       "ended_at": null,
+       "note": null
+      },
+      {
+       "step_no": 5,
+       "name": "Challenges and responses",
+       "agent": "chair",
+       "input": "step 4",
+       "expected_output": "challenges and responses",
+       "depends_on": [
+        4
+       ],
+       "status": "pending",
+       "started_at": null,
+       "ended_at": null,
+       "note": null
+      },
+      {
+       "step_no": 6,
+       "name": "Verify availability again",
+       "agent": "chair",
+       "input": "step 5",
+       "expected_output": "verify availability again",
+       "depends_on": [
+        5
+       ],
+       "status": "pending",
+       "started_at": null,
+       "ended_at": null,
+       "note": null
+      },
+      {
+       "step_no": 7,
+       "name": "Prepare recommendation for approval",
+       "agent": "chair",
+       "input": "step 6",
+       "expected_output": "prepare recommendation for approval",
+       "depends_on": [
+        6
+       ],
+       "status": "pending",
+       "started_at": null,
+       "ended_at": null,
+       "note": null
+      }
+     ]
+    },
+    "seq": 3,
+    "task_id": "tsk_b16edfcc460e468f915646f89eb0ab0e",
+    "trace_id": "0d221bac-5aeb-4a45-9ab7-8f4e9adc2b53",
+    "timestamp": "2026-11-28T20:03:12.779Z",
+    "type": "plan.created"
+   },
+   {
+    "requirements": {
+     "city": "San Jose",
+     "check_in": null,
+     "check_out": null,
+     "guests": 2,
+     "price_max": 200.0,
+     "amenities": [
+      "wifi"
+     ],
+     "min_rating": null,
+     "nights": null
+    },
+    "provider": "deterministic",
+    "warnings": [],
+    "fallback": null,
+    "llm_fields": [],
+    "route": null,
+    "cache": null,
+    "usage": null,
+    "payload": {
+     "requirements": {
+      "city": "San Jose",
+      "check_in": null,
+      "check_out": null,
+      "guests": 2,
+      "price_max": 200.0,
+      "amenities": [
+       "wifi"
+      ],
+      "min_rating": null,
+      "nights": null
+     },
+     "provider": "deterministic",
+     "warnings": [],
+     "fallback": null,
+     "llm_fields": [],
+     "route": null,
+     "cache": null,
+     "usage": null
+    },
+    "seq": 4,
+    "task_id": "tsk_b16edfcc460e468f915646f89eb0ab0e",
+    "trace_id": "0d221bac-5aeb-4a45-9ab7-8f4e9adc2b53",
+    "timestamp": "2026-11-28T20:03:12.799Z",
+    "type": "parser.completed"
+   },
+   {
+    "status": "ROUND_0",
+    "payload": {
+     "status": "ROUND_0"
+    },
+    "seq": 5,
+    "task_id": "tsk_b16edfcc460e468f915646f89eb0ab0e",
+    "trace_id": "0d221bac-5aeb-4a45-9ab7-8f4e9adc2b53",
+    "timestamp": "2026-11-28T20:03:12.806Z",
+    "type": "status"
+   },
+   {
+    "agent": "fairness",
+    "round": 0,
+    "top3": [
+     "prp_gen_00182",
+     "prp_gen_00188",
+     "prp_gen_00007"
+    ],
+    "confidence": 0.76,
+    "payload": {
+     "agent": "fairness",
+     "round": 0,
+     "top3": [
+      "prp_gen_00182",
+      "prp_gen_00188",
+      "prp_gen_00007"
+     ],
+     "confidence": 0.76
+    },
+    "seq": 6,
+    "task_id": "tsk_b16edfcc460e468f915646f89eb0ab0e",
+    "trace_id": "0d221bac-5aeb-4a45-9ab7-8f4e9adc2b53",
+    "timestamp": "2026-11-28T20:03:13.757Z",
+    "type": "agent.published"
+   },
+   {
+    "agent": "risk",
+    "round": 0,
+    "top3": [
+     "prp_gen_00182",
+     "prp_gen_00188",
+     "prp_gen_00120"
+    ],
+    "confidence": 0.73,
+    "payload": {
+     "agent": "risk",
+     "round": 0,
+     "top3": [
+      "prp_gen_00182",
+      "prp_gen_00188",
+      "prp_gen_00120"
+     ],
+     "confidence": 0.73
+    },
+    "seq": 7,
+    "task_id": "tsk_b16edfcc460e468f915646f89eb0ab0e",
+    "trace_id": "0d221bac-5aeb-4a45-9ab7-8f4e9adc2b53",
+    "timestamp": "2026-11-28T20:03:13.801Z",
+    "type": "agent.published"
+   },
+   {
+    "agent": "matching",
+    "round": 0,
+    "top3": [
+     "prp_gen_00191",
+     "prp_gen_00133",
+     "prp_gen_00188"
+    ],
+    "confidence": 0.79,
+    "payload": {
+     "agent": "matching",
+     "round": 0,
+     "top3": [
+      "prp_gen_00191",
+      "prp_gen_00133",
+      "prp_gen_00188"
+     ],
+     "confidence": 0.79
+    },
+    "seq": 8,
+    "task_id": "tsk_b16edfcc460e468f915646f89eb0ab0e",
+    "trace_id": "0d221bac-5aeb-4a45-9ab7-8f4e9adc2b53",
+    "timestamp": "2026-11-28T20:03:13.826Z",
+    "type": "agent.published"
+   },
+   {
+    "status": "ROUND_1",
+    "payload": {
+     "status": "ROUND_1"
+    },
+    "seq": 9,
+    "task_id": "tsk_b16edfcc460e468f915646f89eb0ab0e",
+    "trace_id": "0d221bac-5aeb-4a45-9ab7-8f4e9adc2b53",
+    "timestamp": "2026-11-28T20:03:13.838Z",
+    "type": "status"
+   },
+   {
+    "challenge_id": "chl_tsk_b16edfcc460e468f915646f89eb0ab0e_1",
+    "to_agent": "matching",
+    "question": "The fairness agent puts prp_gen_00182 first (Meets every stated requirement; Price is 81% of similar listings). Why should prp_gen_00191 rank higher?",
+    "disagreement_score": 0.8,
+    "payload": {
+     "challenge_id": "chl_tsk_b16edfcc460e468f915646f89eb0ab0e_1",
+     "to_agent": "matching",
+     "question": "The fairness agent puts prp_gen_00182 first (Meets every stated requirement; Price is 81% of similar listings). Why should prp_gen_00191 rank higher?",
+     "disagreement_score": 0.8
+    },
+    "seq": 10,
+    "task_id": "tsk_b16edfcc460e468f915646f89eb0ab0e",
+    "trace_id": "0d221bac-5aeb-4a45-9ab7-8f4e9adc2b53",
+    "timestamp": "2026-11-28T20:03:13.846Z",
+    "type": "challenge.issued"
+   },
+   {
+    "challenge_id": "chl_tsk_b16edfcc460e468f915646f89eb0ab0e_2",
+    "to_agent": "risk",
+    "question": "The matching agent puts prp_gen_00191 first (Meets every stated requirement; $82/night, $118 under budget). Why should prp_gen_00182 rank higher?",
+    "disagreement_score": 0.8,
+    "payload": {
+     "challenge_id": "chl_tsk_b16edfcc460e468f915646f89eb0ab0e_2",
+     "to_agent": "risk",
+     "question": "The matching agent puts prp_gen_00191 first (Meets every stated requirement; $82/night, $118 under budget). Why should prp_gen_00182 rank higher?",
+     "disagreement_score": 0.8
+    },
+    "seq": 11,
+    "task_id": "tsk_b16edfcc460e468f915646f89eb0ab0e",
+    "trace_id": "0d221bac-5aeb-4a45-9ab7-8f4e9adc2b53",
+    "timestamp": "2026-11-28T20:03:13.848Z",
+    "type": "challenge.issued"
+   },
+   {
+    "challenge_id": "chl_tsk_b16edfcc460e468f915646f89eb0ab0e_3",
+    "to_agent": "fairness",
+    "question": "The matching agent puts prp_gen_00191 first (Meets every stated requirement; $82/night, $118 under budget). Why should prp_gen_00182 rank higher?",
+    "disagreement_score": 0.8,
+    "payload": {
+     "challenge_id": "chl_tsk_b16edfcc460e468f915646f89eb0ab0e_3",
+     "to_agent": "fairness",
+     "question": "The matching agent puts prp_gen_00191 first (Meets every stated requirement; $82/night, $118 under budget). Why should prp_gen_00182 rank higher?",
+     "disagreement_score": 0.8
+    },
+    "seq": 12,
+    "task_id": "tsk_b16edfcc460e468f915646f89eb0ab0e",
+    "trace_id": "0d221bac-5aeb-4a45-9ab7-8f4e9adc2b53",
+    "timestamp": "2026-11-28T20:03:13.851Z",
+    "type": "challenge.issued"
+   },
+   {
+    "challenge_id": "chl_tsk_b16edfcc460e468f915646f89eb0ab0e_4",
+    "to_agent": "matching",
+    "question": "Fairness concern (new_listing): These meet every requirement but have no reviews, so a rating or popularity signal would bury them. How does your ranking account for it?",
+    "disagreement_score": 0.8,
+    "payload": {
+     "challenge_id": "chl_tsk_b16edfcc460e468f915646f89eb0ab0e_4",
+     "to_agent": "matching",
+     "question": "Fairness concern (new_listing): These meet every requirement but have no reviews, so a rating or popularity signal would bury them. How does your ranking account for it?",
+     "disagreement_score": 0.8
+    },
+    "seq": 13,
+    "task_id": "tsk_b16edfcc460e468f915646f89eb0ab0e",
+    "trace_id": "0d221bac-5aeb-4a45-9ab7-8f4e9adc2b53",
+    "timestamp": "2026-11-28T20:03:13.854Z",
+    "type": "challenge.issued"
+   },
+   {
+    "status": "ROUND_2",
+    "payload": {
+     "status": "ROUND_2"
+    },
+    "seq": 14,
+    "task_id": "tsk_b16edfcc460e468f915646f89eb0ab0e",
+    "trace_id": "0d221bac-5aeb-4a45-9ab7-8f4e9adc2b53",
+    "timestamp": "2026-11-28T20:03:13.856Z",
+    "type": "status"
+   },
+   {
+    "agent": "risk",
+    "round": 2,
+    "responses": [
+     {
+      "challenge_id": "chl_tsk_b16edfcc460e468f915646f89eb0ab0e_2",
+      "answer": "Meets every stated requirement; No risk signals; 5 over 187 reviews. I keep prp_gen_00182.",
+      "evidence_refs": [
+       "property:prp_gen_00182"
+      ]
+     }
+    ],
+    "payload": {
+     "agent": "risk",
+     "round": 2,
+     "responses": [
+      {
+       "challenge_id": "chl_tsk_b16edfcc460e468f915646f89eb0ab0e_2",
+       "answer": "Meets every stated requirement; No risk signals; 5 over 187 reviews. I keep prp_gen_00182.",
+       "evidence_refs": [
+        "property:prp_gen_00182"
+       ]
+      }
+     ]
+    },
+    "seq": 15,
+    "task_id": "tsk_b16edfcc460e468f915646f89eb0ab0e",
+    "trace_id": "0d221bac-5aeb-4a45-9ab7-8f4e9adc2b53",
+    "timestamp": "2026-11-28T20:03:13.936Z",
+    "type": "agent.published"
+   },
+   {
+    "agent": "risk",
+    "vote": "keep",
+    "property_id": "prp_gen_00182",
+    "reason": "prp_gen_00182 still holds at 0.90 after weighing the other opinions",
+    "payload": {
+     "agent": "risk",
+     "vote": "keep",
+     "property_id": "prp_gen_00182",
+     "reason": "prp_gen_00182 still holds at 0.90 after weighing the other opinions"
+    },
+    "seq": 16,
+    "task_id": "tsk_b16edfcc460e468f915646f89eb0ab0e",
+    "trace_id": "0d221bac-5aeb-4a45-9ab7-8f4e9adc2b53",
+    "timestamp": "2026-11-28T20:03:13.938Z",
+    "type": "vote.cast"
+   },
+   {
+    "agent": "fairness",
+    "round": 2,
+    "responses": [
+     {
+      "challenge_id": "chl_tsk_b16edfcc460e468f915646f89eb0ab0e_3",
+      "answer": "Meets every stated requirement; Price is 81% of similar listings; Review count ignored; few reviews treated as average. I keep prp_gen_00182.",
+      "evidence_refs": [
+       "property:prp_gen_00182"
+      ]
+     }
+    ],
+    "payload": {
+     "agent": "fairness",
+     "round": 2,
+     "responses": [
+      {
+       "challenge_id": "chl_tsk_b16edfcc460e468f915646f89eb0ab0e_3",
+       "answer": "Meets every stated requirement; Price is 81% of similar listings; Review count ignored; few reviews treated as average. I keep prp_gen_00182.",
+       "evidence_refs": [
+        "property:prp_gen_00182"
+       ]
+      }
+     ]
+    },
+    "seq": 17,
+    "task_id": "tsk_b16edfcc460e468f915646f89eb0ab0e",
+    "trace_id": "0d221bac-5aeb-4a45-9ab7-8f4e9adc2b53",
+    "timestamp": "2026-11-28T20:03:13.949Z",
+    "type": "agent.published"
+   },
+   {
+    "agent": "fairness",
+    "vote": "keep",
+    "property_id": "prp_gen_00182",
+    "reason": "prp_gen_00182 still holds at 0.89 after weighing the other opinions",
+    "payload": {
+     "agent": "fairness",
+     "vote": "keep",
+     "property_id": "prp_gen_00182",
+     "reason": "prp_gen_00182 still holds at 0.89 after weighing the other opinions"
+    },
+    "seq": 18,
+    "task_id": "tsk_b16edfcc460e468f915646f89eb0ab0e",
+    "trace_id": "0d221bac-5aeb-4a45-9ab7-8f4e9adc2b53",
+    "timestamp": "2026-11-28T20:03:13.952Z",
+    "type": "vote.cast"
+   },
+   {
+    "agent": "matching",
+    "round": 2,
+    "responses": [
+     {
+      "challenge_id": "chl_tsk_b16edfcc460e468f915646f89eb0ab0e_1",
+      "answer": "Meets every stated requirement; $82/night, $118 under budget; Sleeps 2 in San Jose; 4.7 rating over 44 reviews. I keep prp_gen_00191.",
+      "evidence_refs": [
+       "property:prp_gen_00191"
+      ]
+     },
+     {
+      "challenge_id": "chl_tsk_b16edfcc460e468f915646f89eb0ab0e_4",
+      "answer": "Meets every stated requirement; $158/night, $42 under budget; Sleeps 4 in San Jose; No rating yet. I keep prp_gen_00191.",
+      "evidence_refs": [
+       "property:prp_gen_00028"
+      ]
+     }
+    ],
+    "payload": {
+     "agent": "matching",
+     "round": 2,
+     "responses": [
+      {
+       "challenge_id": "chl_tsk_b16edfcc460e468f915646f89eb0ab0e_1",
+       "answer": "Meets every stated requirement; $82/night, $118 under budget; Sleeps 2 in San Jose; 4.7 rating over 44 reviews. I keep prp_gen_00191.",
+       "evidence_refs": [
+        "property:prp_gen_00191"
+       ]
+      },
+      {
+       "challenge_id": "chl_tsk_b16edfcc460e468f915646f89eb0ab0e_4",
+       "answer": "Meets every stated requirement; $158/night, $42 under budget; Sleeps 4 in San Jose; No rating yet. I keep prp_gen_00191.",
+       "evidence_refs": [
+        "property:prp_gen_00028"
+       ]
+      }
+     ]
+    },
+    "seq": 19,
+    "task_id": "tsk_b16edfcc460e468f915646f89eb0ab0e",
+    "trace_id": "0d221bac-5aeb-4a45-9ab7-8f4e9adc2b53",
+    "timestamp": "2026-11-28T20:03:13.983Z",
+    "type": "agent.published"
+   },
+   {
+    "agent": "matching",
+    "vote": "keep",
+    "property_id": "prp_gen_00191",
+    "reason": "prp_gen_00191 still holds at 0.90 after weighing the other opinions",
+    "payload": {
+     "agent": "matching",
+     "vote": "keep",
+     "property_id": "prp_gen_00191",
+     "reason": "prp_gen_00191 still holds at 0.90 after weighing the other opinions"
+    },
+    "seq": 20,
+    "task_id": "tsk_b16edfcc460e468f915646f89eb0ab0e",
+    "trace_id": "0d221bac-5aeb-4a45-9ab7-8f4e9adc2b53",
+    "timestamp": "2026-11-28T20:03:13.985Z",
+    "type": "vote.cast"
+   },
+   {
+    "status": "DECIDING",
+    "payload": {
+     "status": "DECIDING"
+    },
+    "seq": 21,
+    "task_id": "tsk_b16edfcc460e468f915646f89eb0ab0e",
+    "trace_id": "0d221bac-5aeb-4a45-9ab7-8f4e9adc2b53",
+    "timestamp": "2026-11-28T20:03:13.990Z",
+    "type": "status"
+   },
+   {
+    "plan_id": "pln_2ce934dabe1d466a8a88ec0560067e2e",
+    "user_id": "gst_707f23fd740f49f4a92b2753e11d805a",
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00182",
+     "score": 0.87
+    },
+    "ranked": [
+     "prp_gen_00182",
+     "prp_gen_00188",
+     "prp_gen_00191",
+     "prp_gen_00007",
+     "prp_gen_00120",
+     "prp_gen_00109",
+     "prp_gen_00133",
+     "prp_gen_00180",
+     "prp_gen_00138",
+     "prp_gen_00107"
+    ],
+    "confidence": 0.66,
+    "rationale": [
+     "Meets every stated requirement",
+     "$200 per night",
+     "5 rating over 187 reviews",
+     "Sleeps 6 in San Jose"
+    ],
+    "risks": [],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00191",
+     "why_lower": "fewer agents voted for it"
+    },
+    "decision": {
+     "mode": "majority",
+     "votes": {
+      "keep": 3,
+      "switch": 0,
+      "abstain": 0
+     }
+    },
+    "dissent": [
+     {
+      "agent": "matching",
+      "position": "prp_gen_00191",
+      "reason": "prp_gen_00191 still holds at 0.90 after weighing the other opinions"
+     }
+    ],
+    "limitations": [
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "explanation": "We picked Quiet entire home with a view in San Jose. Meets every stated requirement; $200 per night; 5 rating over 187 reviews; Sleeps 6 in San Jose. Most voting agents agreed. The closest alternative was Restored private room by the water: fewer agents voted for it.",
+    "human_decision": null,
+    "parsed_request": {
+     "city": "San Jose",
+     "check_in": null,
+     "check_out": null,
+     "guests": 2,
+     "price_max": 200.0,
+     "amenities": [
+      "wifi"
+     ],
+     "min_rating": null,
+     "nights": null
+    },
+    "disagreement_score": 0.8,
+    "challenges": [
+     {
+      "challenge_id": "chl_tsk_b16edfcc460e468f915646f89eb0ab0e_1",
+      "to_agent": "matching",
+      "about_property_id": "prp_gen_00191",
+      "question": "The fairness agent puts prp_gen_00182 first (Meets every stated requirement; Price is 81% of similar listings). Why should prp_gen_00191 rank higher?",
+      "evidence_refs": [
+       "property:prp_gen_00191",
+       "property:prp_gen_00182"
+      ]
+     },
+     {
+      "challenge_id": "chl_tsk_b16edfcc460e468f915646f89eb0ab0e_2",
+      "to_agent": "risk",
+      "about_property_id": "prp_gen_00182",
+      "question": "The matching agent puts prp_gen_00191 first (Meets every stated requirement; $82/night, $118 under budget). Why should prp_gen_00182 rank higher?",
+      "evidence_refs": [
+       "property:prp_gen_00182",
+       "property:prp_gen_00191"
+      ]
+     },
+     {
+      "challenge_id": "chl_tsk_b16edfcc460e468f915646f89eb0ab0e_3",
+      "to_agent": "fairness",
+      "about_property_id": "prp_gen_00182",
+      "question": "The matching agent puts prp_gen_00191 first (Meets every stated requirement; $82/night, $118 under budget). Why should prp_gen_00182 rank higher?",
+      "evidence_refs": [
+       "property:prp_gen_00182",
+       "property:prp_gen_00191"
+      ]
+     },
+     {
+      "challenge_id": "chl_tsk_b16edfcc460e468f915646f89eb0ab0e_4",
+      "to_agent": "matching",
+      "about_property_id": "prp_gen_00028",
+      "question": "Fairness concern (new_listing): These meet every requirement but have no reviews, so a rating or popularity signal would bury them. How does your ranking account for it?",
+      "evidence_refs": [
+       "property:prp_gen_00028"
+      ]
+     }
+    ],
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00191",
+       "prp_gen_00133",
+       "prp_gen_00188"
+      ],
+      "confidence": 0.79
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00182",
+       "prp_gen_00188",
+       "prp_gen_00120"
+      ],
+      "confidence": 0.73
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00182",
+       "prp_gen_00188",
+       "prp_gen_00007"
+      ],
+      "confidence": 0.76
+     }
+    ],
+    "vote_details": [
+     {
+      "agent": "risk",
+      "choice": "keep",
+      "chosen": "prp_gen_00182",
+      "reason": "prp_gen_00182 still holds at 0.90 after weighing the other opinions"
+     },
+     {
+      "agent": "fairness",
+      "choice": "keep",
+      "chosen": "prp_gen_00182",
+      "reason": "prp_gen_00182 still holds at 0.89 after weighing the other opinions"
+     },
+     {
+      "agent": "matching",
+      "choice": "keep",
+      "chosen": "prp_gen_00191",
+      "reason": "prp_gen_00191 still holds at 0.90 after weighing the other opinions"
+     }
+    ],
+    "eligible_count": 12,
+    "timings_ms": {
+     "total": 1456,
+     "parse": 264,
+     "round0": 1033,
+     "debate": 153,
+     "decide": 6
+    },
+    "payload": {
+     "plan_id": "pln_2ce934dabe1d466a8a88ec0560067e2e",
+     "user_id": "gst_707f23fd740f49f4a92b2753e11d805a",
+     "config_version": "matcher-v1",
+     "recommended": {
+      "property_id": "prp_gen_00182",
+      "score": 0.87
+     },
+     "ranked": [
+      "prp_gen_00182",
+      "prp_gen_00188",
+      "prp_gen_00191",
+      "prp_gen_00007",
+      "prp_gen_00120",
+      "prp_gen_00109",
+      "prp_gen_00133",
+      "prp_gen_00180",
+      "prp_gen_00138",
+      "prp_gen_00107"
+     ],
+     "confidence": 0.66,
+     "rationale": [
+      "Meets every stated requirement",
+      "$200 per night",
+      "5 rating over 187 reviews",
+      "Sleeps 6 in San Jose"
+     ],
+     "risks": [],
+     "rejected_alternative": {
+      "property_id": "prp_gen_00191",
+      "why_lower": "fewer agents voted for it"
+     },
+     "decision": {
+      "mode": "majority",
+      "votes": {
+       "keep": 3,
+       "switch": 0,
+       "abstain": 0
+      }
+     },
+     "dissent": [
+      {
+       "agent": "matching",
+       "position": "prp_gen_00191",
+       "reason": "prp_gen_00191 still holds at 0.90 after weighing the other opinions"
+      }
+     ],
+     "limitations": [
+      "No dates given, so availability was not checked."
+     ],
+     "availability": "no_dates",
+     "explanation": "We picked Quiet entire home with a view in San Jose. Meets every stated requirement; $200 per night; 5 rating over 187 reviews; Sleeps 6 in San Jose. Most voting agents agreed. The closest alternative was Restored private room by the water: fewer agents voted for it.",
+     "human_decision": null,
+     "parsed_request": {
+      "city": "San Jose",
+      "check_in": null,
+      "check_out": null,
+      "guests": 2,
+      "price_max": 200.0,
+      "amenities": [
+       "wifi"
+      ],
+      "min_rating": null,
+      "nights": null
+     },
+     "disagreement_score": 0.8,
+     "challenges": [
+      {
+       "challenge_id": "chl_tsk_b16edfcc460e468f915646f89eb0ab0e_1",
+       "to_agent": "matching",
+       "about_property_id": "prp_gen_00191",
+       "question": "The fairness agent puts prp_gen_00182 first (Meets every stated requirement; Price is 81% of similar listings). Why should prp_gen_00191 rank higher?",
+       "evidence_refs": [
+        "property:prp_gen_00191",
+        "property:prp_gen_00182"
+       ]
+      },
+      {
+       "challenge_id": "chl_tsk_b16edfcc460e468f915646f89eb0ab0e_2",
+       "to_agent": "risk",
+       "about_property_id": "prp_gen_00182",
+       "question": "The matching agent puts prp_gen_00191 first (Meets every stated requirement; $82/night, $118 under budget). Why should prp_gen_00182 rank higher?",
+       "evidence_refs": [
+        "property:prp_gen_00182",
+        "property:prp_gen_00191"
+       ]
+      },
+      {
+       "challenge_id": "chl_tsk_b16edfcc460e468f915646f89eb0ab0e_3",
+       "to_agent": "fairness",
+       "about_property_id": "prp_gen_00182",
+       "question": "The matching agent puts prp_gen_00191 first (Meets every stated requirement; $82/night, $118 under budget). Why should prp_gen_00182 rank higher?",
+       "evidence_refs": [
+        "property:prp_gen_00182",
+        "property:prp_gen_00191"
+       ]
+      },
+      {
+       "challenge_id": "chl_tsk_b16edfcc460e468f915646f89eb0ab0e_4",
+       "to_agent": "matching",
+       "about_property_id": "prp_gen_00028",
+       "question": "Fairness concern (new_listing): These meet every requirement but have no reviews, so a rating or popularity signal would bury them. How does your ranking account for it?",
+       "evidence_refs": [
+        "property:prp_gen_00028"
+       ]
+      }
+     ],
+     "opinions": [
+      {
+       "agent": "matching",
+       "top3": [
+        "prp_gen_00191",
+        "prp_gen_00133",
+        "prp_gen_00188"
+       ],
+       "confidence": 0.79
+      },
+      {
+       "agent": "risk",
+       "top3": [
+        "prp_gen_00182",
+        "prp_gen_00188",
+        "prp_gen_00120"
+       ],
+       "confidence": 0.73
+      },
+      {
+       "agent": "fairness",
+       "top3": [
+        "prp_gen_00182",
+        "prp_gen_00188",
+        "prp_gen_00007"
+       ],
+       "confidence": 0.76
+      }
+     ],
+     "vote_details": [
+      {
+       "agent": "risk",
+       "choice": "keep",
+       "chosen": "prp_gen_00182",
+       "reason": "prp_gen_00182 still holds at 0.90 after weighing the other opinions"
+      },
+      {
+       "agent": "fairness",
+       "choice": "keep",
+       "chosen": "prp_gen_00182",
+       "reason": "prp_gen_00182 still holds at 0.89 after weighing the other opinions"
+      },
+      {
+       "agent": "matching",
+       "choice": "keep",
+       "chosen": "prp_gen_00191",
+       "reason": "prp_gen_00191 still holds at 0.90 after weighing the other opinions"
+      }
+     ],
+     "eligible_count": 12,
+     "timings_ms": {
+      "total": 1456,
+      "parse": 264,
+      "round0": 1033,
+      "debate": 153,
+      "decide": 6
+     }
+    },
+    "seq": 22,
+    "task_id": "tsk_b16edfcc460e468f915646f89eb0ab0e",
+    "trace_id": "0d221bac-5aeb-4a45-9ab7-8f4e9adc2b53",
+    "timestamp": "2026-11-28T20:03:14.006Z",
+    "type": "verdict"
+   },
+   {
+    "status": "AWAITING_APPROVAL",
+    "payload": {
+     "status": "AWAITING_APPROVAL"
+    },
+    "seq": 23,
+    "task_id": "tsk_b16edfcc460e468f915646f89eb0ab0e",
+    "trace_id": "0d221bac-5aeb-4a45-9ab7-8f4e9adc2b53",
+    "timestamp": "2026-11-28T20:03:14.015Z",
+    "type": "status"
+   }
+  ],
+  "B": [
+   {
+    "status": "QUEUED",
+    "payload": {
+     "status": "QUEUED"
+    },
+    "seq": 1,
+    "task_id": "tsk_2389dc661d7b460e96332323be9020de",
+    "trace_id": "b3e09a12-07f3-4da5-8113-620a5210aafa",
+    "timestamp": "2026-11-28T20:03:12.537Z",
+    "type": "status"
+   },
+   {
+    "status": "PLANNING",
+    "payload": {
+     "status": "PLANNING"
+    },
+    "seq": 2,
+    "task_id": "tsk_2389dc661d7b460e96332323be9020de",
+    "trace_id": "b3e09a12-07f3-4da5-8113-620a5210aafa",
+    "timestamp": "2026-11-28T20:03:12.613Z",
+    "type": "status"
+   },
+   {
+    "plan_id": "pln_1d86cf39406548f185bf2601bfa6b038",
+    "steps": [
+     {
+      "step_no": 1,
+      "name": "Parse request",
+      "agent": "parser",
+      "input": "request",
+      "expected_output": "parse request",
+      "depends_on": [],
+      "status": "running",
+      "started_at": "2026-11-28T20:03:12.603Z",
+      "ended_at": null,
+      "note": null
+     },
+     {
+      "step_no": 2,
+      "name": "Retrieve available properties",
+      "agent": "chair",
+      "input": "step 1",
+      "expected_output": "retrieve available properties",
+      "depends_on": [
+       1
+      ],
+      "status": "pending",
+      "started_at": null,
+      "ended_at": null,
+      "note": null
+     },
+     {
+      "step_no": 3,
+      "name": "Independent rankings",
+      "agent": "matching, risk, fairness",
+      "input": "step 2",
+      "expected_output": "independent rankings",
+      "depends_on": [
+       2
+      ],
+      "status": "pending",
+      "started_at": null,
+      "ended_at": null,
+      "note": null
+     },
+     {
+      "step_no": 4,
+      "name": "Identify disagreements",
+      "agent": "chair",
+      "input": "step 3",
+      "expected_output": "identify disagreements",
+      "depends_on": [
+       3
+      ],
+      "status": "pending",
+      "started_at": null,
+      "ended_at": null,
+      "note": null
+     },
+     {
+      "step_no": 5,
+      "name": "Challenges and responses",
+      "agent": "chair",
+      "input": "step 4",
+      "expected_output": "challenges and responses",
+      "depends_on": [
+       4
+      ],
+      "status": "pending",
+      "started_at": null,
+      "ended_at": null,
+      "note": null
+     },
+     {
+      "step_no": 6,
+      "name": "Verify availability again",
+      "agent": "chair",
+      "input": "step 5",
+      "expected_output": "verify availability again",
+      "depends_on": [
+       5
+      ],
+      "status": "pending",
+      "started_at": null,
+      "ended_at": null,
+      "note": null
+     },
+     {
+      "step_no": 7,
+      "name": "Prepare recommendation for approval",
+      "agent": "chair",
+      "input": "step 6",
+      "expected_output": "prepare recommendation for approval",
+      "depends_on": [
+       6
+      ],
+      "status": "pending",
+      "started_at": null,
+      "ended_at": null,
+      "note": null
+     }
+    ],
+    "payload": {
+     "plan_id": "pln_1d86cf39406548f185bf2601bfa6b038",
+     "steps": [
+      {
+       "step_no": 1,
+       "name": "Parse request",
+       "agent": "parser",
+       "input": "request",
+       "expected_output": "parse request",
+       "depends_on": [],
+       "status": "running",
+       "started_at": "2026-11-28T20:03:12.603Z",
+       "ended_at": null,
+       "note": null
+      },
+      {
+       "step_no": 2,
+       "name": "Retrieve available properties",
+       "agent": "chair",
+       "input": "step 1",
+       "expected_output": "retrieve available properties",
+       "depends_on": [
+        1
+       ],
+       "status": "pending",
+       "started_at": null,
+       "ended_at": null,
+       "note": null
+      },
+      {
+       "step_no": 3,
+       "name": "Independent rankings",
+       "agent": "matching, risk, fairness",
+       "input": "step 2",
+       "expected_output": "independent rankings",
+       "depends_on": [
+        2
+       ],
+       "status": "pending",
+       "started_at": null,
+       "ended_at": null,
+       "note": null
+      },
+      {
+       "step_no": 4,
+       "name": "Identify disagreements",
+       "agent": "chair",
+       "input": "step 3",
+       "expected_output": "identify disagreements",
+       "depends_on": [
+        3
+       ],
+       "status": "pending",
+       "started_at": null,
+       "ended_at": null,
+       "note": null
+      },
+      {
+       "step_no": 5,
+       "name": "Challenges and responses",
+       "agent": "chair",
+       "input": "step 4",
+       "expected_output": "challenges and responses",
+       "depends_on": [
+        4
+       ],
+       "status": "pending",
+       "started_at": null,
+       "ended_at": null,
+       "note": null
+      },
+      {
+       "step_no": 6,
+       "name": "Verify availability again",
+       "agent": "chair",
+       "input": "step 5",
+       "expected_output": "verify availability again",
+       "depends_on": [
+        5
+       ],
+       "status": "pending",
+       "started_at": null,
+       "ended_at": null,
+       "note": null
+      },
+      {
+       "step_no": 7,
+       "name": "Prepare recommendation for approval",
+       "agent": "chair",
+       "input": "step 6",
+       "expected_output": "prepare recommendation for approval",
+       "depends_on": [
+        6
+       ],
+       "status": "pending",
+       "started_at": null,
+       "ended_at": null,
+       "note": null
+      }
+     ]
+    },
+    "seq": 3,
+    "task_id": "tsk_2389dc661d7b460e96332323be9020de",
+    "trace_id": "b3e09a12-07f3-4da5-8113-620a5210aafa",
+    "timestamp": "2026-11-28T20:03:12.643Z",
+    "type": "plan.created"
+   },
+   {
+    "requirements": {
+     "city": "Oakland",
+     "check_in": null,
+     "check_out": null,
+     "guests": 4,
+     "price_max": 300.0,
+     "amenities": [
+      "kitchen"
+     ],
+     "min_rating": null,
+     "nights": null
+    },
+    "provider": "deterministic",
+    "warnings": [],
+    "fallback": null,
+    "llm_fields": [],
+    "route": null,
+    "cache": null,
+    "usage": null,
+    "payload": {
+     "requirements": {
+      "city": "Oakland",
+      "check_in": null,
+      "check_out": null,
+      "guests": 4,
+      "price_max": 300.0,
+      "amenities": [
+       "kitchen"
+      ],
+      "min_rating": null,
+      "nights": null
+     },
+     "provider": "deterministic",
+     "warnings": [],
+     "fallback": null,
+     "llm_fields": [],
+     "route": null,
+     "cache": null,
+     "usage": null
+    },
+    "seq": 4,
+    "task_id": "tsk_2389dc661d7b460e96332323be9020de",
+    "trace_id": "b3e09a12-07f3-4da5-8113-620a5210aafa",
+    "timestamp": "2026-11-28T20:03:12.803Z",
+    "type": "parser.completed"
+   },
+   {
+    "status": "ROUND_0",
+    "payload": {
+     "status": "ROUND_0"
+    },
+    "seq": 5,
+    "task_id": "tsk_2389dc661d7b460e96332323be9020de",
+    "trace_id": "b3e09a12-07f3-4da5-8113-620a5210aafa",
+    "timestamp": "2026-11-28T20:03:12.811Z",
+    "type": "status"
+   },
+   {
+    "agent": "risk",
+    "round": 0,
+    "top3": [
+     "prp_gen_00030",
+     "prp_gen_00086",
+     "prp_gen_00016"
+    ],
+    "confidence": 0.58,
+    "payload": {
+     "agent": "risk",
+     "round": 0,
+     "top3": [
+      "prp_gen_00030",
+      "prp_gen_00086",
+      "prp_gen_00016"
+     ],
+     "confidence": 0.58
+    },
+    "seq": 6,
+    "task_id": "tsk_2389dc661d7b460e96332323be9020de",
+    "trace_id": "b3e09a12-07f3-4da5-8113-620a5210aafa",
+    "timestamp": "2026-11-28T20:03:13.217Z",
+    "type": "agent.published"
+   },
+   {
+    "agent": "matching",
+    "round": 0,
+    "top3": [
+     "prp_gen_00086",
+     "prp_gen_00030",
+     "prp_gen_00016"
+    ],
+    "confidence": 0.6,
+    "payload": {
+     "agent": "matching",
+     "round": 0,
+     "top3": [
+      "prp_gen_00086",
+      "prp_gen_00030",
+      "prp_gen_00016"
+     ],
+     "confidence": 0.6
+    },
+    "seq": 7,
+    "task_id": "tsk_2389dc661d7b460e96332323be9020de",
+    "trace_id": "b3e09a12-07f3-4da5-8113-620a5210aafa",
+    "timestamp": "2026-11-28T20:03:13.263Z",
+    "type": "agent.published"
+   },
+   {
+    "agent": "fairness",
+    "round": 0,
+    "top3": [
+     "prp_gen_00030",
+     "prp_gen_00086",
+     "prp_gen_00016"
+    ],
+    "confidence": 0.57,
+    "payload": {
+     "agent": "fairness",
+     "round": 0,
+     "top3": [
+      "prp_gen_00030",
+      "prp_gen_00086",
+      "prp_gen_00016"
+     ],
+     "confidence": 0.57
+    },
+    "seq": 8,
+    "task_id": "tsk_2389dc661d7b460e96332323be9020de",
+    "trace_id": "b3e09a12-07f3-4da5-8113-620a5210aafa",
+    "timestamp": "2026-11-28T20:03:13.319Z",
+    "type": "agent.published"
+   },
+   {
+    "status": "ROUND_1",
+    "payload": {
+     "status": "ROUND_1"
+    },
+    "seq": 9,
+    "task_id": "tsk_2389dc661d7b460e96332323be9020de",
+    "trace_id": "b3e09a12-07f3-4da5-8113-620a5210aafa",
+    "timestamp": "2026-11-28T20:03:13.346Z",
+    "type": "status"
+   },
+   {
+    "challenge_id": "chl_tsk_2389dc661d7b460e96332323be9020de_1",
+    "to_agent": "matching",
+    "question": "The risk agent puts prp_gen_00030 first (Meets every stated requirement; No risk signals; 5 over 148 reviews). Why should prp_gen_00086 rank higher?",
+    "disagreement_score": 0.0,
+    "payload": {
+     "challenge_id": "chl_tsk_2389dc661d7b460e96332323be9020de_1",
+     "to_agent": "matching",
+     "question": "The risk agent puts prp_gen_00030 first (Meets every stated requirement; No risk signals; 5 over 148 reviews). Why should prp_gen_00086 rank higher?",
+     "disagreement_score": 0.0
+    },
+    "seq": 10,
+    "task_id": "tsk_2389dc661d7b460e96332323be9020de",
+    "trace_id": "b3e09a12-07f3-4da5-8113-620a5210aafa",
+    "timestamp": "2026-11-28T20:03:13.359Z",
+    "type": "challenge.issued"
+   },
+   {
+    "challenge_id": "chl_tsk_2389dc661d7b460e96332323be9020de_2",
+    "to_agent": "risk",
+    "question": "The matching agent puts prp_gen_00086 first (Meets every stated requirement; $171/night, $129 under budget). Why should prp_gen_00030 rank higher?",
+    "disagreement_score": 0.0,
+    "payload": {
+     "challenge_id": "chl_tsk_2389dc661d7b460e96332323be9020de_2",
+     "to_agent": "risk",
+     "question": "The matching agent puts prp_gen_00086 first (Meets every stated requirement; $171/night, $129 under budget). Why should prp_gen_00030 rank higher?",
+     "disagreement_score": 0.0
+    },
+    "seq": 11,
+    "task_id": "tsk_2389dc661d7b460e96332323be9020de",
+    "trace_id": "b3e09a12-07f3-4da5-8113-620a5210aafa",
+    "timestamp": "2026-11-28T20:03:13.365Z",
+    "type": "challenge.issued"
+   },
+   {
+    "challenge_id": "chl_tsk_2389dc661d7b460e96332323be9020de_3",
+    "to_agent": "fairness",
+    "question": "The matching agent puts prp_gen_00086 first (Meets every stated requirement; $171/night, $129 under budget). Why should prp_gen_00030 rank higher?",
+    "disagreement_score": 0.0,
+    "payload": {
+     "challenge_id": "chl_tsk_2389dc661d7b460e96332323be9020de_3",
+     "to_agent": "fairness",
+     "question": "The matching agent puts prp_gen_00086 first (Meets every stated requirement; $171/night, $129 under budget). Why should prp_gen_00030 rank higher?",
+     "disagreement_score": 0.0
+    },
+    "seq": 12,
+    "task_id": "tsk_2389dc661d7b460e96332323be9020de",
+    "trace_id": "b3e09a12-07f3-4da5-8113-620a5210aafa",
+    "timestamp": "2026-11-28T20:03:13.371Z",
+    "type": "challenge.issued"
+   },
+   {
+    "challenge_id": "chl_tsk_2389dc661d7b460e96332323be9020de_4",
+    "to_agent": "matching",
+    "question": "Fairness concern (price_weight): No specific bias found in this pool slice; the top pick should still hold without the price or popularity signals. How does your ranking account for it?",
+    "disagreement_score": 0.0,
+    "payload": {
+     "challenge_id": "chl_tsk_2389dc661d7b460e96332323be9020de_4",
+     "to_agent": "matching",
+     "question": "Fairness concern (price_weight): No specific bias found in this pool slice; the top pick should still hold without the price or popularity signals. How does your ranking account for it?",
+     "disagreement_score": 0.0
+    },
+    "seq": 13,
+    "task_id": "tsk_2389dc661d7b460e96332323be9020de",
+    "trace_id": "b3e09a12-07f3-4da5-8113-620a5210aafa",
+    "timestamp": "2026-11-28T20:03:13.383Z",
+    "type": "challenge.issued"
+   },
+   {
+    "status": "ROUND_2",
+    "payload": {
+     "status": "ROUND_2"
+    },
+    "seq": 14,
+    "task_id": "tsk_2389dc661d7b460e96332323be9020de",
+    "trace_id": "b3e09a12-07f3-4da5-8113-620a5210aafa",
+    "timestamp": "2026-11-28T20:03:13.392Z",
+    "type": "status"
+   },
+   {
+    "agent": "risk",
+    "round": 2,
+    "responses": [
+     {
+      "challenge_id": "chl_tsk_2389dc661d7b460e96332323be9020de_2",
+      "answer": "Meets every stated requirement; No risk signals; 5 over 148 reviews. I keep prp_gen_00030.",
+      "evidence_refs": [
+       "property:prp_gen_00030"
+      ]
+     }
+    ],
+    "payload": {
+     "agent": "risk",
+     "round": 2,
+     "responses": [
+      {
+       "challenge_id": "chl_tsk_2389dc661d7b460e96332323be9020de_2",
+       "answer": "Meets every stated requirement; No risk signals; 5 over 148 reviews. I keep prp_gen_00030.",
+       "evidence_refs": [
+        "property:prp_gen_00030"
+       ]
+      }
+     ]
+    },
+    "seq": 15,
+    "task_id": "tsk_2389dc661d7b460e96332323be9020de",
+    "trace_id": "b3e09a12-07f3-4da5-8113-620a5210aafa",
+    "timestamp": "2026-11-28T20:03:13.881Z",
+    "type": "agent.published"
+   },
+   {
+    "agent": "risk",
+    "vote": "keep",
+    "property_id": "prp_gen_00030",
+    "reason": "prp_gen_00030 still holds at 0.91 after weighing the other opinions",
+    "payload": {
+     "agent": "risk",
+     "vote": "keep",
+     "property_id": "prp_gen_00030",
+     "reason": "prp_gen_00030 still holds at 0.91 after weighing the other opinions"
+    },
+    "seq": 16,
+    "task_id": "tsk_2389dc661d7b460e96332323be9020de",
+    "trace_id": "b3e09a12-07f3-4da5-8113-620a5210aafa",
+    "timestamp": "2026-11-28T20:03:13.884Z",
+    "type": "vote.cast"
+   },
+   {
+    "agent": "fairness",
+    "round": 2,
+    "responses": [
+     {
+      "challenge_id": "chl_tsk_2389dc661d7b460e96332323be9020de_3",
+      "answer": "Meets every stated requirement; Price is 122% of similar listings; Review count ignored; few reviews treated as average. I keep prp_gen_00030.",
+      "evidence_refs": [
+       "property:prp_gen_00030"
+      ]
+     }
+    ],
+    "payload": {
+     "agent": "fairness",
+     "round": 2,
+     "responses": [
+      {
+       "challenge_id": "chl_tsk_2389dc661d7b460e96332323be9020de_3",
+       "answer": "Meets every stated requirement; Price is 122% of similar listings; Review count ignored; few reviews treated as average. I keep prp_gen_00030.",
+       "evidence_refs": [
+        "property:prp_gen_00030"
+       ]
+      }
+     ]
+    },
+    "seq": 17,
+    "task_id": "tsk_2389dc661d7b460e96332323be9020de",
+    "trace_id": "b3e09a12-07f3-4da5-8113-620a5210aafa",
+    "timestamp": "2026-11-28T20:03:13.900Z",
+    "type": "agent.published"
+   },
+   {
+    "agent": "fairness",
+    "vote": "keep",
+    "property_id": "prp_gen_00030",
+    "reason": "prp_gen_00030 still holds at 0.89 after weighing the other opinions",
+    "payload": {
+     "agent": "fairness",
+     "vote": "keep",
+     "property_id": "prp_gen_00030",
+     "reason": "prp_gen_00030 still holds at 0.89 after weighing the other opinions"
+    },
+    "seq": 18,
+    "task_id": "tsk_2389dc661d7b460e96332323be9020de",
+    "trace_id": "b3e09a12-07f3-4da5-8113-620a5210aafa",
+    "timestamp": "2026-11-28T20:03:13.903Z",
+    "type": "vote.cast"
+   },
+   {
+    "agent": "matching",
+    "round": 2,
+    "responses": [
+     {
+      "challenge_id": "chl_tsk_2389dc661d7b460e96332323be9020de_1",
+      "answer": "Meets every stated requirement; $171/night, $129 under budget; Sleeps 4 in Oakland; 4.33 rating over 72 reviews. I keep prp_gen_00086.",
+      "evidence_refs": [
+       "property:prp_gen_00086"
+      ]
+     },
+     {
+      "challenge_id": "chl_tsk_2389dc661d7b460e96332323be9020de_4",
+      "answer": "Meets every stated requirement; $173/night, $127 under budget; Sleeps 8 in Oakland; 3.51 rating over 119 reviews. I keep prp_gen_00086.",
+      "evidence_refs": [
+       "property:prp_gen_00016"
+      ]
+     }
+    ],
+    "payload": {
+     "agent": "matching",
+     "round": 2,
+     "responses": [
+      {
+       "challenge_id": "chl_tsk_2389dc661d7b460e96332323be9020de_1",
+       "answer": "Meets every stated requirement; $171/night, $129 under budget; Sleeps 4 in Oakland; 4.33 rating over 72 reviews. I keep prp_gen_00086.",
+       "evidence_refs": [
+        "property:prp_gen_00086"
+       ]
+      },
+      {
+       "challenge_id": "chl_tsk_2389dc661d7b460e96332323be9020de_4",
+       "answer": "Meets every stated requirement; $173/night, $127 under budget; Sleeps 8 in Oakland; 3.51 rating over 119 reviews. I keep prp_gen_00086.",
+       "evidence_refs": [
+        "property:prp_gen_00016"
+       ]
+      }
+     ]
+    },
+    "seq": 19,
+    "task_id": "tsk_2389dc661d7b460e96332323be9020de",
+    "trace_id": "b3e09a12-07f3-4da5-8113-620a5210aafa",
+    "timestamp": "2026-11-28T20:03:14.429Z",
+    "type": "agent.published"
+   },
+   {
+    "agent": "matching",
+    "vote": "keep",
+    "property_id": "prp_gen_00086",
+    "reason": "prp_gen_00086 still holds at 0.87 after weighing the other opinions",
+    "payload": {
+     "agent": "matching",
+     "vote": "keep",
+     "property_id": "prp_gen_00086",
+     "reason": "prp_gen_00086 still holds at 0.87 after weighing the other opinions"
+    },
+    "seq": 20,
+    "task_id": "tsk_2389dc661d7b460e96332323be9020de",
+    "trace_id": "b3e09a12-07f3-4da5-8113-620a5210aafa",
+    "timestamp": "2026-11-28T20:03:14.458Z",
+    "type": "vote.cast"
+   },
+   {
+    "status": "DECIDING",
+    "payload": {
+     "status": "DECIDING"
+    },
+    "seq": 21,
+    "task_id": "tsk_2389dc661d7b460e96332323be9020de",
+    "trace_id": "b3e09a12-07f3-4da5-8113-620a5210aafa",
+    "timestamp": "2026-11-28T20:03:14.484Z",
+    "type": "status"
+   },
+   {
+    "plan_id": "pln_1d86cf39406548f185bf2601bfa6b038",
+    "user_id": "gst_707f23fd740f49f4a92b2753e11d805a",
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00030",
+     "score": 0.89
+    },
+    "ranked": [
+     "prp_gen_00030",
+     "prp_gen_00086",
+     "prp_gen_00016",
+     "prp_gen_00156",
+     "prp_gen_00182",
+     "prp_gen_00135",
+     "prp_gen_00041",
+     "prp_gen_00011",
+     "prp_gen_00083",
+     "prp_gen_00046"
+    ],
+    "confidence": 0.51,
+    "rationale": [
+     "Meets every stated requirement",
+     "$271 per night",
+     "5 rating over 148 reviews",
+     "Sleeps 5 in Oakland"
+    ],
+    "risks": [],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00086",
+     "why_lower": "the agents' combined score is 0.00 lower"
+    },
+    "decision": {
+     "mode": "majority",
+     "votes": {
+      "keep": 3,
+      "switch": 0,
+      "abstain": 0
+     }
+    },
+    "dissent": [
+     {
+      "agent": "matching",
+      "position": "prp_gen_00086",
+      "reason": "prp_gen_00086 still holds at 0.87 after weighing the other opinions"
+     }
+    ],
+    "limitations": [
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "explanation": "We picked Restored entire home with parking in Oakland. Meets every stated requirement; $271 per night; 5 rating over 148 reviews; Sleeps 5 in Oakland. Most voting agents agreed. The closest alternative was Quiet apartment with parking: the agents' combined score is 0.00 lower.",
+    "human_decision": null,
+    "parsed_request": {
+     "city": "Oakland",
+     "check_in": null,
+     "check_out": null,
+     "guests": 4,
+     "price_max": 300.0,
+     "amenities": [
+      "kitchen"
+     ],
+     "min_rating": null,
+     "nights": null
+    },
+    "disagreement_score": 0.0,
+    "challenges": [
+     {
+      "challenge_id": "chl_tsk_2389dc661d7b460e96332323be9020de_1",
+      "to_agent": "matching",
+      "about_property_id": "prp_gen_00086",
+      "question": "The risk agent puts prp_gen_00030 first (Meets every stated requirement; No risk signals; 5 over 148 reviews). Why should prp_gen_00086 rank higher?",
+      "evidence_refs": [
+       "property:prp_gen_00086",
+       "property:prp_gen_00030"
+      ]
+     },
+     {
+      "challenge_id": "chl_tsk_2389dc661d7b460e96332323be9020de_2",
+      "to_agent": "risk",
+      "about_property_id": "prp_gen_00030",
+      "question": "The matching agent puts prp_gen_00086 first (Meets every stated requirement; $171/night, $129 under budget). Why should prp_gen_00030 rank higher?",
+      "evidence_refs": [
+       "property:prp_gen_00030",
+       "property:prp_gen_00086"
+      ]
+     },
+     {
+      "challenge_id": "chl_tsk_2389dc661d7b460e96332323be9020de_3",
+      "to_agent": "fairness",
+      "about_property_id": "prp_gen_00030",
+      "question": "The matching agent puts prp_gen_00086 first (Meets every stated requirement; $171/night, $129 under budget). Why should prp_gen_00030 rank higher?",
+      "evidence_refs": [
+       "property:prp_gen_00030",
+       "property:prp_gen_00086"
+      ]
+     },
+     {
+      "challenge_id": "chl_tsk_2389dc661d7b460e96332323be9020de_4",
+      "to_agent": "matching",
+      "about_property_id": "prp_gen_00016",
+      "question": "Fairness concern (price_weight): No specific bias found in this pool slice; the top pick should still hold without the price or popularity signals. How does your ranking account for it?",
+      "evidence_refs": [
+       "property:prp_gen_00016"
+      ]
+     }
+    ],
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00086",
+       "prp_gen_00030",
+       "prp_gen_00016"
+      ],
+      "confidence": 0.6
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00030",
+       "prp_gen_00086",
+       "prp_gen_00016"
+      ],
+      "confidence": 0.58
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00030",
+       "prp_gen_00086",
+       "prp_gen_00016"
+      ],
+      "confidence": 0.57
+     }
+    ],
+    "vote_details": [
+     {
+      "agent": "risk",
+      "choice": "keep",
+      "chosen": "prp_gen_00030",
+      "reason": "prp_gen_00030 still holds at 0.91 after weighing the other opinions"
+     },
+     {
+      "agent": "fairness",
+      "choice": "keep",
+      "chosen": "prp_gen_00030",
+      "reason": "prp_gen_00030 still holds at 0.89 after weighing the other opinions"
+     },
+     {
+      "agent": "matching",
+      "choice": "keep",
+      "chosen": "prp_gen_00086",
+      "reason": "prp_gen_00086 still holds at 0.87 after weighing the other opinions"
+     }
+    ],
+    "eligible_count": 3,
+    "timings_ms": {
+     "total": 1974,
+     "parse": 270,
+     "round0": 532,
+     "debate": 1137,
+     "decide": 35
+    },
+    "payload": {
+     "plan_id": "pln_1d86cf39406548f185bf2601bfa6b038",
+     "user_id": "gst_707f23fd740f49f4a92b2753e11d805a",
+     "config_version": "matcher-v1",
+     "recommended": {
+      "property_id": "prp_gen_00030",
+      "score": 0.89
+     },
+     "ranked": [
+      "prp_gen_00030",
+      "prp_gen_00086",
+      "prp_gen_00016",
+      "prp_gen_00156",
+      "prp_gen_00182",
+      "prp_gen_00135",
+      "prp_gen_00041",
+      "prp_gen_00011",
+      "prp_gen_00083",
+      "prp_gen_00046"
+     ],
+     "confidence": 0.51,
+     "rationale": [
+      "Meets every stated requirement",
+      "$271 per night",
+      "5 rating over 148 reviews",
+      "Sleeps 5 in Oakland"
+     ],
+     "risks": [],
+     "rejected_alternative": {
+      "property_id": "prp_gen_00086",
+      "why_lower": "the agents' combined score is 0.00 lower"
+     },
+     "decision": {
+      "mode": "majority",
+      "votes": {
+       "keep": 3,
+       "switch": 0,
+       "abstain": 0
+      }
+     },
+     "dissent": [
+      {
+       "agent": "matching",
+       "position": "prp_gen_00086",
+       "reason": "prp_gen_00086 still holds at 0.87 after weighing the other opinions"
+      }
+     ],
+     "limitations": [
+      "No dates given, so availability was not checked."
+     ],
+     "availability": "no_dates",
+     "explanation": "We picked Restored entire home with parking in Oakland. Meets every stated requirement; $271 per night; 5 rating over 148 reviews; Sleeps 5 in Oakland. Most voting agents agreed. The closest alternative was Quiet apartment with parking: the agents' combined score is 0.00 lower.",
+     "human_decision": null,
+     "parsed_request": {
+      "city": "Oakland",
+      "check_in": null,
+      "check_out": null,
+      "guests": 4,
+      "price_max": 300.0,
+      "amenities": [
+       "kitchen"
+      ],
+      "min_rating": null,
+      "nights": null
+     },
+     "disagreement_score": 0.0,
+     "challenges": [
+      {
+       "challenge_id": "chl_tsk_2389dc661d7b460e96332323be9020de_1",
+       "to_agent": "matching",
+       "about_property_id": "prp_gen_00086",
+       "question": "The risk agent puts prp_gen_00030 first (Meets every stated requirement; No risk signals; 5 over 148 reviews). Why should prp_gen_00086 rank higher?",
+       "evidence_refs": [
+        "property:prp_gen_00086",
+        "property:prp_gen_00030"
+       ]
+      },
+      {
+       "challenge_id": "chl_tsk_2389dc661d7b460e96332323be9020de_2",
+       "to_agent": "risk",
+       "about_property_id": "prp_gen_00030",
+       "question": "The matching agent puts prp_gen_00086 first (Meets every stated requirement; $171/night, $129 under budget). Why should prp_gen_00030 rank higher?",
+       "evidence_refs": [
+        "property:prp_gen_00030",
+        "property:prp_gen_00086"
+       ]
+      },
+      {
+       "challenge_id": "chl_tsk_2389dc661d7b460e96332323be9020de_3",
+       "to_agent": "fairness",
+       "about_property_id": "prp_gen_00030",
+       "question": "The matching agent puts prp_gen_00086 first (Meets every stated requirement; $171/night, $129 under budget). Why should prp_gen_00030 rank higher?",
+       "evidence_refs": [
+        "property:prp_gen_00030",
+        "property:prp_gen_00086"
+       ]
+      },
+      {
+       "challenge_id": "chl_tsk_2389dc661d7b460e96332323be9020de_4",
+       "to_agent": "matching",
+       "about_property_id": "prp_gen_00016",
+       "question": "Fairness concern (price_weight): No specific bias found in this pool slice; the top pick should still hold without the price or popularity signals. How does your ranking account for it?",
+       "evidence_refs": [
+        "property:prp_gen_00016"
+       ]
+      }
+     ],
+     "opinions": [
+      {
+       "agent": "matching",
+       "top3": [
+        "prp_gen_00086",
+        "prp_gen_00030",
+        "prp_gen_00016"
+       ],
+       "confidence": 0.6
+      },
+      {
+       "agent": "risk",
+       "top3": [
+        "prp_gen_00030",
+        "prp_gen_00086",
+        "prp_gen_00016"
+       ],
+       "confidence": 0.58
+      },
+      {
+       "agent": "fairness",
+       "top3": [
+        "prp_gen_00030",
+        "prp_gen_00086",
+        "prp_gen_00016"
+       ],
+       "confidence": 0.57
+      }
+     ],
+     "vote_details": [
+      {
+       "agent": "risk",
+       "choice": "keep",
+       "chosen": "prp_gen_00030",
+       "reason": "prp_gen_00030 still holds at 0.91 after weighing the other opinions"
+      },
+      {
+       "agent": "fairness",
+       "choice": "keep",
+       "chosen": "prp_gen_00030",
+       "reason": "prp_gen_00030 still holds at 0.89 after weighing the other opinions"
+      },
+      {
+       "agent": "matching",
+       "choice": "keep",
+       "chosen": "prp_gen_00086",
+       "reason": "prp_gen_00086 still holds at 0.87 after weighing the other opinions"
+      }
+     ],
+     "eligible_count": 3,
+     "timings_ms": {
+      "total": 1974,
+      "parse": 270,
+      "round0": 532,
+      "debate": 1137,
+      "decide": 35
+     }
+    },
+    "seq": 22,
+    "task_id": "tsk_2389dc661d7b460e96332323be9020de",
+    "trace_id": "b3e09a12-07f3-4da5-8113-620a5210aafa",
+    "timestamp": "2026-11-28T20:03:14.660Z",
+    "type": "verdict"
+   },
+   {
+    "status": "AWAITING_APPROVAL",
+    "payload": {
+     "status": "AWAITING_APPROVAL"
+    },
+    "seq": 23,
+    "task_id": "tsk_2389dc661d7b460e96332323be9020de",
+    "trace_id": "b3e09a12-07f3-4da5-8113-620a5210aafa",
+    "timestamp": "2026-11-28T20:03:14.736Z",
+    "type": "status"
+   }
+  ],
+  "C": [
+   {
+    "status": "QUEUED",
+    "payload": {
+     "status": "QUEUED"
+    },
+    "seq": 1,
+    "task_id": "tsk_23aa33efc7854525a70137d9d0fff871",
+    "trace_id": "bbaf9c22-d88b-43bb-a121-8cbdb5e7d900",
+    "timestamp": "2026-11-28T20:03:12.539Z",
+    "type": "status"
+   },
+   {
+    "status": "PLANNING",
+    "payload": {
+     "status": "PLANNING"
+    },
+    "seq": 2,
+    "task_id": "tsk_23aa33efc7854525a70137d9d0fff871",
+    "trace_id": "bbaf9c22-d88b-43bb-a121-8cbdb5e7d900",
+    "timestamp": "2026-11-28T20:03:12.702Z",
+    "type": "status"
+   },
+   {
+    "plan_id": "pln_5fcb68b3092f4267b5bdb24a9d73cea3",
+    "steps": [
+     {
+      "step_no": 1,
+      "name": "Parse request",
+      "agent": "parser",
+      "input": "request",
+      "expected_output": "parse request",
+      "depends_on": [],
+      "status": "running",
+      "started_at": "2026-11-28T20:03:12.689Z",
+      "ended_at": null,
+      "note": null
+     },
+     {
+      "step_no": 2,
+      "name": "Retrieve available properties",
+      "agent": "chair",
+      "input": "step 1",
+      "expected_output": "retrieve available properties",
+      "depends_on": [
+       1
+      ],
+      "status": "pending",
+      "started_at": null,
+      "ended_at": null,
+      "note": null
+     },
+     {
+      "step_no": 3,
+      "name": "Independent rankings",
+      "agent": "matching, risk, fairness",
+      "input": "step 2",
+      "expected_output": "independent rankings",
+      "depends_on": [
+       2
+      ],
+      "status": "pending",
+      "started_at": null,
+      "ended_at": null,
+      "note": null
+     },
+     {
+      "step_no": 4,
+      "name": "Identify disagreements",
+      "agent": "chair",
+      "input": "step 3",
+      "expected_output": "identify disagreements",
+      "depends_on": [
+       3
+      ],
+      "status": "pending",
+      "started_at": null,
+      "ended_at": null,
+      "note": null
+     },
+     {
+      "step_no": 5,
+      "name": "Challenges and responses",
+      "agent": "chair",
+      "input": "step 4",
+      "expected_output": "challenges and responses",
+      "depends_on": [
+       4
+      ],
+      "status": "pending",
+      "started_at": null,
+      "ended_at": null,
+      "note": null
+     },
+     {
+      "step_no": 6,
+      "name": "Verify availability again",
+      "agent": "chair",
+      "input": "step 5",
+      "expected_output": "verify availability again",
+      "depends_on": [
+       5
+      ],
+      "status": "pending",
+      "started_at": null,
+      "ended_at": null,
+      "note": null
+     },
+     {
+      "step_no": 7,
+      "name": "Prepare recommendation for approval",
+      "agent": "chair",
+      "input": "step 6",
+      "expected_output": "prepare recommendation for approval",
+      "depends_on": [
+       6
+      ],
+      "status": "pending",
+      "started_at": null,
+      "ended_at": null,
+      "note": null
+     }
+    ],
+    "payload": {
+     "plan_id": "pln_5fcb68b3092f4267b5bdb24a9d73cea3",
+     "steps": [
+      {
+       "step_no": 1,
+       "name": "Parse request",
+       "agent": "parser",
+       "input": "request",
+       "expected_output": "parse request",
+       "depends_on": [],
+       "status": "running",
+       "started_at": "2026-11-28T20:03:12.689Z",
+       "ended_at": null,
+       "note": null
+      },
+      {
+       "step_no": 2,
+       "name": "Retrieve available properties",
+       "agent": "chair",
+       "input": "step 1",
+       "expected_output": "retrieve available properties",
+       "depends_on": [
+        1
+       ],
+       "status": "pending",
+       "started_at": null,
+       "ended_at": null,
+       "note": null
+      },
+      {
+       "step_no": 3,
+       "name": "Independent rankings",
+       "agent": "matching, risk, fairness",
+       "input": "step 2",
+       "expected_output": "independent rankings",
+       "depends_on": [
+        2
+       ],
+       "status": "pending",
+       "started_at": null,
+       "ended_at": null,
+       "note": null
+      },
+      {
+       "step_no": 4,
+       "name": "Identify disagreements",
+       "agent": "chair",
+       "input": "step 3",
+       "expected_output": "identify disagreements",
+       "depends_on": [
+        3
+       ],
+       "status": "pending",
+       "started_at": null,
+       "ended_at": null,
+       "note": null
+      },
+      {
+       "step_no": 5,
+       "name": "Challenges and responses",
+       "agent": "chair",
+       "input": "step 4",
+       "expected_output": "challenges and responses",
+       "depends_on": [
+        4
+       ],
+       "status": "pending",
+       "started_at": null,
+       "ended_at": null,
+       "note": null
+      },
+      {
+       "step_no": 6,
+       "name": "Verify availability again",
+       "agent": "chair",
+       "input": "step 5",
+       "expected_output": "verify availability again",
+       "depends_on": [
+        5
+       ],
+       "status": "pending",
+       "started_at": null,
+       "ended_at": null,
+       "note": null
+      },
+      {
+       "step_no": 7,
+       "name": "Prepare recommendation for approval",
+       "agent": "chair",
+       "input": "step 6",
+       "expected_output": "prepare recommendation for approval",
+       "depends_on": [
+        6
+       ],
+       "status": "pending",
+       "started_at": null,
+       "ended_at": null,
+       "note": null
+      }
+     ]
+    },
+    "seq": 3,
+    "task_id": "tsk_23aa33efc7854525a70137d9d0fff871",
+    "trace_id": "bbaf9c22-d88b-43bb-a121-8cbdb5e7d900",
+    "timestamp": "2026-11-28T20:03:12.714Z",
+    "type": "plan.created"
+   },
+   {
+    "requirements": {
+     "city": "Santa Cruz",
+     "check_in": null,
+     "check_out": null,
+     "guests": 2,
+     "price_max": 250.0,
+     "amenities": [],
+     "min_rating": 4.5,
+     "nights": null
+    },
+    "provider": "deterministic",
+    "warnings": [],
+    "fallback": null,
+    "llm_fields": [],
+    "route": null,
+    "cache": null,
+    "usage": null,
+    "payload": {
+     "requirements": {
+      "city": "Santa Cruz",
+      "check_in": null,
+      "check_out": null,
+      "guests": 2,
+      "price_max": 250.0,
+      "amenities": [],
+      "min_rating": 4.5,
+      "nights": null
+     },
+     "provider": "deterministic",
+     "warnings": [],
+     "fallback": null,
+     "llm_fields": [],
+     "route": null,
+     "cache": null,
+     "usage": null
+    },
+    "seq": 4,
+    "task_id": "tsk_23aa33efc7854525a70137d9d0fff871",
+    "trace_id": "bbaf9c22-d88b-43bb-a121-8cbdb5e7d900",
+    "timestamp": "2026-11-28T20:03:12.755Z",
+    "type": "parser.completed"
+   },
+   {
+    "status": "ROUND_0",
+    "payload": {
+     "status": "ROUND_0"
+    },
+    "seq": 5,
+    "task_id": "tsk_23aa33efc7854525a70137d9d0fff871",
+    "trace_id": "bbaf9c22-d88b-43bb-a121-8cbdb5e7d900",
+    "timestamp": "2026-11-28T20:03:12.771Z",
+    "type": "status"
+   },
+   {
+    "agent": "matching",
+    "round": 0,
+    "top3": [
+     "prp_gen_00173",
+     "prp_gen_00046",
+     "prp_gen_00183"
+    ],
+    "confidence": 0.53,
+    "payload": {
+     "agent": "matching",
+     "round": 0,
+     "top3": [
+      "prp_gen_00173",
+      "prp_gen_00046",
+      "prp_gen_00183"
+     ],
+     "confidence": 0.53
+    },
+    "seq": 6,
+    "task_id": "tsk_23aa33efc7854525a70137d9d0fff871",
+    "trace_id": "bbaf9c22-d88b-43bb-a121-8cbdb5e7d900",
+    "timestamp": "2026-11-28T20:03:13.519Z",
+    "type": "agent.published"
+   },
+   {
+    "agent": "risk",
+    "round": 0,
+    "top3": [
+     "prp_gen_00046",
+     "prp_gen_00173",
+     "prp_gen_00184"
+    ],
+    "confidence": 0.52,
+    "payload": {
+     "agent": "risk",
+     "round": 0,
+     "top3": [
+      "prp_gen_00046",
+      "prp_gen_00173",
+      "prp_gen_00184"
+     ],
+     "confidence": 0.52
+    },
+    "seq": 7,
+    "task_id": "tsk_23aa33efc7854525a70137d9d0fff871",
+    "trace_id": "bbaf9c22-d88b-43bb-a121-8cbdb5e7d900",
+    "timestamp": "2026-11-28T20:03:13.589Z",
+    "type": "agent.published"
+   },
+   {
+    "agent": "fairness",
+    "round": 0,
+    "top3": [
+     "prp_gen_00046",
+     "prp_gen_00173",
+     "prp_gen_00182"
+    ],
+    "confidence": 0.54,
+    "payload": {
+     "agent": "fairness",
+     "round": 0,
+     "top3": [
+      "prp_gen_00046",
+      "prp_gen_00173",
+      "prp_gen_00182"
+     ],
+     "confidence": 0.54
+    },
+    "seq": 8,
+    "task_id": "tsk_23aa33efc7854525a70137d9d0fff871",
+    "trace_id": "bbaf9c22-d88b-43bb-a121-8cbdb5e7d900",
+    "timestamp": "2026-11-28T20:03:13.627Z",
+    "type": "agent.published"
+   },
+   {
+    "status": "ROUND_1",
+    "payload": {
+     "status": "ROUND_1"
+    },
+    "seq": 9,
+    "task_id": "tsk_23aa33efc7854525a70137d9d0fff871",
+    "trace_id": "bbaf9c22-d88b-43bb-a121-8cbdb5e7d900",
+    "timestamp": "2026-11-28T20:03:13.642Z",
+    "type": "status"
+   },
+   {
+    "challenge_id": "chl_tsk_23aa33efc7854525a70137d9d0fff871_1",
+    "to_agent": "matching",
+    "question": "The fairness agent puts prp_gen_00046 first (Meets every stated requirement; Price is 75% of similar listings). Why should prp_gen_00173 rank higher?",
+    "disagreement_score": 0.5,
+    "payload": {
+     "challenge_id": "chl_tsk_23aa33efc7854525a70137d9d0fff871_1",
+     "to_agent": "matching",
+     "question": "The fairness agent puts prp_gen_00046 first (Meets every stated requirement; Price is 75% of similar listings). Why should prp_gen_00173 rank higher?",
+     "disagreement_score": 0.5
+    },
+    "seq": 10,
+    "task_id": "tsk_23aa33efc7854525a70137d9d0fff871",
+    "trace_id": "bbaf9c22-d88b-43bb-a121-8cbdb5e7d900",
+    "timestamp": "2026-11-28T20:03:13.665Z",
+    "type": "challenge.issued"
+   },
+   {
+    "challenge_id": "chl_tsk_23aa33efc7854525a70137d9d0fff871_2",
+    "to_agent": "risk",
+    "question": "The matching agent puts prp_gen_00173 first (Meets every stated requirement; $119/night, $131 under budget). Why should prp_gen_00046 rank higher?",
+    "disagreement_score": 0.5,
+    "payload": {
+     "challenge_id": "chl_tsk_23aa33efc7854525a70137d9d0fff871_2",
+     "to_agent": "risk",
+     "question": "The matching agent puts prp_gen_00173 first (Meets every stated requirement; $119/night, $131 under budget). Why should prp_gen_00046 rank higher?",
+     "disagreement_score": 0.5
+    },
+    "seq": 11,
+    "task_id": "tsk_23aa33efc7854525a70137d9d0fff871",
+    "trace_id": "bbaf9c22-d88b-43bb-a121-8cbdb5e7d900",
+    "timestamp": "2026-11-28T20:03:13.678Z",
+    "type": "challenge.issued"
+   },
+   {
+    "challenge_id": "chl_tsk_23aa33efc7854525a70137d9d0fff871_3",
+    "to_agent": "fairness",
+    "question": "The matching agent puts prp_gen_00173 first (Meets every stated requirement; $119/night, $131 under budget). Why should prp_gen_00046 rank higher?",
+    "disagreement_score": 0.5,
+    "payload": {
+     "challenge_id": "chl_tsk_23aa33efc7854525a70137d9d0fff871_3",
+     "to_agent": "fairness",
+     "question": "The matching agent puts prp_gen_00173 first (Meets every stated requirement; $119/night, $131 under budget). Why should prp_gen_00046 rank higher?",
+     "disagreement_score": 0.5
+    },
+    "seq": 12,
+    "task_id": "tsk_23aa33efc7854525a70137d9d0fff871",
+    "trace_id": "bbaf9c22-d88b-43bb-a121-8cbdb5e7d900",
+    "timestamp": "2026-11-28T20:03:13.686Z",
+    "type": "challenge.issued"
+   },
+   {
+    "challenge_id": "chl_tsk_23aa33efc7854525a70137d9d0fff871_4",
+    "to_agent": "matching",
+    "question": "Fairness concern (price_weight): No specific bias found in this pool slice; the top pick should still hold without the price or popularity signals. How does your ranking account for it?",
+    "disagreement_score": 0.5,
+    "payload": {
+     "challenge_id": "chl_tsk_23aa33efc7854525a70137d9d0fff871_4",
+     "to_agent": "matching",
+     "question": "Fairness concern (price_weight): No specific bias found in this pool slice; the top pick should still hold without the price or popularity signals. How does your ranking account for it?",
+     "disagreement_score": 0.5
+    },
+    "seq": 13,
+    "task_id": "tsk_23aa33efc7854525a70137d9d0fff871",
+    "trace_id": "bbaf9c22-d88b-43bb-a121-8cbdb5e7d900",
+    "timestamp": "2026-11-28T20:03:13.689Z",
+    "type": "challenge.issued"
+   },
+   {
+    "status": "ROUND_2",
+    "payload": {
+     "status": "ROUND_2"
+    },
+    "seq": 14,
+    "task_id": "tsk_23aa33efc7854525a70137d9d0fff871",
+    "trace_id": "bbaf9c22-d88b-43bb-a121-8cbdb5e7d900",
+    "timestamp": "2026-11-28T20:03:13.692Z",
+    "type": "status"
+   },
+   {
+    "agent": "fairness",
+    "round": 2,
+    "responses": [
+     {
+      "challenge_id": "chl_tsk_23aa33efc7854525a70137d9d0fff871_3",
+      "answer": "Meets every stated requirement; Price is 75% of similar listings; Review count ignored; few reviews treated as average. I keep prp_gen_00046.",
+      "evidence_refs": [
+       "property:prp_gen_00046"
+      ]
+     }
+    ],
+    "payload": {
+     "agent": "fairness",
+     "round": 2,
+     "responses": [
+      {
+       "challenge_id": "chl_tsk_23aa33efc7854525a70137d9d0fff871_3",
+       "answer": "Meets every stated requirement; Price is 75% of similar listings; Review count ignored; few reviews treated as average. I keep prp_gen_00046.",
+       "evidence_refs": [
+        "property:prp_gen_00046"
+       ]
+      }
+     ]
+    },
+    "seq": 15,
+    "task_id": "tsk_23aa33efc7854525a70137d9d0fff871",
+    "trace_id": "bbaf9c22-d88b-43bb-a121-8cbdb5e7d900",
+    "timestamp": "2026-11-28T20:03:13.913Z",
+    "type": "agent.published"
+   },
+   {
+    "agent": "fairness",
+    "vote": "keep",
+    "property_id": "prp_gen_00046",
+    "reason": "prp_gen_00046 still holds at 0.89 after weighing the other opinions",
+    "payload": {
+     "agent": "fairness",
+     "vote": "keep",
+     "property_id": "prp_gen_00046",
+     "reason": "prp_gen_00046 still holds at 0.89 after weighing the other opinions"
+    },
+    "seq": 16,
+    "task_id": "tsk_23aa33efc7854525a70137d9d0fff871",
+    "trace_id": "bbaf9c22-d88b-43bb-a121-8cbdb5e7d900",
+    "timestamp": "2026-11-28T20:03:13.915Z",
+    "type": "vote.cast"
+   },
+   {
+    "agent": "matching",
+    "round": 2,
+    "responses": [
+     {
+      "challenge_id": "chl_tsk_23aa33efc7854525a70137d9d0fff871_1",
+      "answer": "Meets every stated requirement; $119/night, $131 under budget; Sleeps 4 in Santa Cruz; 4.64 rating over 105 reviews. I keep prp_gen_00173.",
+      "evidence_refs": [
+       "property:prp_gen_00173"
+      ]
+     },
+     {
+      "challenge_id": "chl_tsk_23aa33efc7854525a70137d9d0fff871_4",
+      "answer": "Meets every stated requirement; $151/night, $99 under budget; Sleeps 4 in Santa Cruz; 4.65 rating over 184 reviews. I keep prp_gen_00173.",
+      "evidence_refs": [
+       "property:prp_gen_00046"
+      ]
+     }
+    ],
+    "payload": {
+     "agent": "matching",
+     "round": 2,
+     "responses": [
+      {
+       "challenge_id": "chl_tsk_23aa33efc7854525a70137d9d0fff871_1",
+       "answer": "Meets every stated requirement; $119/night, $131 under budget; Sleeps 4 in Santa Cruz; 4.64 rating over 105 reviews. I keep prp_gen_00173.",
+       "evidence_refs": [
+        "property:prp_gen_00173"
+       ]
+      },
+      {
+       "challenge_id": "chl_tsk_23aa33efc7854525a70137d9d0fff871_4",
+       "answer": "Meets every stated requirement; $151/night, $99 under budget; Sleeps 4 in Santa Cruz; 4.65 rating over 184 reviews. I keep prp_gen_00173.",
+       "evidence_refs": [
+        "property:prp_gen_00046"
+       ]
+      }
+     ]
+    },
+    "seq": 17,
+    "task_id": "tsk_23aa33efc7854525a70137d9d0fff871",
+    "trace_id": "bbaf9c22-d88b-43bb-a121-8cbdb5e7d900",
+    "timestamp": "2026-11-28T20:03:13.925Z",
+    "type": "agent.published"
+   },
+   {
+    "agent": "matching",
+    "vote": "keep",
+    "property_id": "prp_gen_00173",
+    "reason": "prp_gen_00173 still holds at 0.86 after weighing the other opinions",
+    "payload": {
+     "agent": "matching",
+     "vote": "keep",
+     "property_id": "prp_gen_00173",
+     "reason": "prp_gen_00173 still holds at 0.86 after weighing the other opinions"
+    },
+    "seq": 18,
+    "task_id": "tsk_23aa33efc7854525a70137d9d0fff871",
+    "trace_id": "bbaf9c22-d88b-43bb-a121-8cbdb5e7d900",
+    "timestamp": "2026-11-28T20:03:13.926Z",
+    "type": "vote.cast"
+   },
+   {
+    "agent": "risk",
+    "round": 2,
+    "responses": [
+     {
+      "challenge_id": "chl_tsk_23aa33efc7854525a70137d9d0fff871_2",
+      "answer": "Meets every stated requirement; No risk signals; 4.65 over 184 reviews. I keep prp_gen_00046.",
+      "evidence_refs": [
+       "property:prp_gen_00046"
+      ]
+     }
+    ],
+    "payload": {
+     "agent": "risk",
+     "round": 2,
+     "responses": [
+      {
+       "challenge_id": "chl_tsk_23aa33efc7854525a70137d9d0fff871_2",
+       "answer": "Meets every stated requirement; No risk signals; 4.65 over 184 reviews. I keep prp_gen_00046.",
+       "evidence_refs": [
+        "property:prp_gen_00046"
+       ]
+      }
+     ]
+    },
+    "seq": 19,
+    "task_id": "tsk_23aa33efc7854525a70137d9d0fff871",
+    "trace_id": "bbaf9c22-d88b-43bb-a121-8cbdb5e7d900",
+    "timestamp": "2026-11-28T20:03:14.035Z",
+    "type": "agent.published"
+   },
+   {
+    "agent": "risk",
+    "vote": "keep",
+    "property_id": "prp_gen_00046",
+    "reason": "prp_gen_00046 still holds at 0.91 after weighing the other opinions",
+    "payload": {
+     "agent": "risk",
+     "vote": "keep",
+     "property_id": "prp_gen_00046",
+     "reason": "prp_gen_00046 still holds at 0.91 after weighing the other opinions"
+    },
+    "seq": 20,
+    "task_id": "tsk_23aa33efc7854525a70137d9d0fff871",
+    "trace_id": "bbaf9c22-d88b-43bb-a121-8cbdb5e7d900",
+    "timestamp": "2026-11-28T20:03:14.039Z",
+    "type": "vote.cast"
+   },
+   {
+    "status": "DECIDING",
+    "payload": {
+     "status": "DECIDING"
+    },
+    "seq": 21,
+    "task_id": "tsk_23aa33efc7854525a70137d9d0fff871",
+    "trace_id": "bbaf9c22-d88b-43bb-a121-8cbdb5e7d900",
+    "timestamp": "2026-11-28T20:03:14.048Z",
+    "type": "status"
+   },
+   {
+    "plan_id": "pln_5fcb68b3092f4267b5bdb24a9d73cea3",
+    "user_id": "gst_707f23fd740f49f4a92b2753e11d805a",
+    "config_version": "matcher-v1",
+    "recommended": {
+     "property_id": "prp_gen_00046",
+     "score": 0.88
+    },
+    "ranked": [
+     "prp_gen_00046",
+     "prp_gen_00173",
+     "prp_gen_00184",
+     "prp_gen_00182",
+     "prp_gen_00156",
+     "prp_gen_00131",
+     "prp_gen_00188",
+     "prp_gen_00098",
+     "prp_gen_00151",
+     "prp_gen_00108"
+    ],
+    "confidence": 0.46,
+    "rationale": [
+     "Meets every stated requirement",
+     "$151 per night",
+     "4.65 rating over 184 reviews",
+     "Sleeps 4 in Santa Cruz"
+    ],
+    "risks": [],
+    "rejected_alternative": {
+     "property_id": "prp_gen_00173",
+     "why_lower": "the agents' combined score is 0.01 lower"
+    },
+    "decision": {
+     "mode": "majority",
+     "votes": {
+      "keep": 3,
+      "switch": 0,
+      "abstain": 0
+     }
+    },
+    "dissent": [
+     {
+      "agent": "matching",
+      "position": "prp_gen_00173",
+      "reason": "prp_gen_00173 still holds at 0.86 after weighing the other opinions"
+     }
+    ],
+    "limitations": [
+     "No dates given, so availability was not checked."
+    ],
+    "availability": "no_dates",
+    "explanation": "We picked Bright condo near transit in Santa Cruz. Meets every stated requirement; $151 per night; 4.65 rating over 184 reviews; Sleeps 4 in Santa Cruz. Most voting agents agreed. The closest alternative was Cozy apartment with patio: the agents' combined score is 0.01 lower.",
+    "human_decision": null,
+    "parsed_request": {
+     "city": "Santa Cruz",
+     "check_in": null,
+     "check_out": null,
+     "guests": 2,
+     "price_max": 250.0,
+     "amenities": [],
+     "min_rating": 4.5,
+     "nights": null
+    },
+    "disagreement_score": 0.5,
+    "challenges": [
+     {
+      "challenge_id": "chl_tsk_23aa33efc7854525a70137d9d0fff871_1",
+      "to_agent": "matching",
+      "about_property_id": "prp_gen_00173",
+      "question": "The fairness agent puts prp_gen_00046 first (Meets every stated requirement; Price is 75% of similar listings). Why should prp_gen_00173 rank higher?",
+      "evidence_refs": [
+       "property:prp_gen_00173",
+       "property:prp_gen_00046"
+      ]
+     },
+     {
+      "challenge_id": "chl_tsk_23aa33efc7854525a70137d9d0fff871_2",
+      "to_agent": "risk",
+      "about_property_id": "prp_gen_00046",
+      "question": "The matching agent puts prp_gen_00173 first (Meets every stated requirement; $119/night, $131 under budget). Why should prp_gen_00046 rank higher?",
+      "evidence_refs": [
+       "property:prp_gen_00046",
+       "property:prp_gen_00173"
+      ]
+     },
+     {
+      "challenge_id": "chl_tsk_23aa33efc7854525a70137d9d0fff871_3",
+      "to_agent": "fairness",
+      "about_property_id": "prp_gen_00046",
+      "question": "The matching agent puts prp_gen_00173 first (Meets every stated requirement; $119/night, $131 under budget). Why should prp_gen_00046 rank higher?",
+      "evidence_refs": [
+       "property:prp_gen_00046",
+       "property:prp_gen_00173"
+      ]
+     },
+     {
+      "challenge_id": "chl_tsk_23aa33efc7854525a70137d9d0fff871_4",
+      "to_agent": "matching",
+      "about_property_id": "prp_gen_00046",
+      "question": "Fairness concern (price_weight): No specific bias found in this pool slice; the top pick should still hold without the price or popularity signals. How does your ranking account for it?",
+      "evidence_refs": [
+       "property:prp_gen_00046"
+      ]
+     }
+    ],
+    "opinions": [
+     {
+      "agent": "matching",
+      "top3": [
+       "prp_gen_00173",
+       "prp_gen_00046",
+       "prp_gen_00183"
+      ],
+      "confidence": 0.53
+     },
+     {
+      "agent": "risk",
+      "top3": [
+       "prp_gen_00046",
+       "prp_gen_00173",
+       "prp_gen_00184"
+      ],
+      "confidence": 0.52
+     },
+     {
+      "agent": "fairness",
+      "top3": [
+       "prp_gen_00046",
+       "prp_gen_00173",
+       "prp_gen_00182"
+      ],
+      "confidence": 0.54
+     }
+    ],
+    "vote_details": [
+     {
+      "agent": "fairness",
+      "choice": "keep",
+      "chosen": "prp_gen_00046",
+      "reason": "prp_gen_00046 still holds at 0.89 after weighing the other opinions"
+     },
+     {
+      "agent": "matching",
+      "choice": "keep",
+      "chosen": "prp_gen_00173",
+      "reason": "prp_gen_00173 still holds at 0.86 after weighing the other opinions"
+     },
+     {
+      "agent": "risk",
+      "choice": "keep",
+      "chosen": "prp_gen_00046",
+      "reason": "prp_gen_00046 still holds at 0.91 after weighing the other opinions"
+     }
+    ],
+    "eligible_count": 2,
+    "timings_ms": {
+     "total": 1524,
+     "parse": 226,
+     "round0": 871,
+     "debate": 410,
+     "decide": 17
+    },
+    "payload": {
+     "plan_id": "pln_5fcb68b3092f4267b5bdb24a9d73cea3",
+     "user_id": "gst_707f23fd740f49f4a92b2753e11d805a",
+     "config_version": "matcher-v1",
+     "recommended": {
+      "property_id": "prp_gen_00046",
+      "score": 0.88
+     },
+     "ranked": [
+      "prp_gen_00046",
+      "prp_gen_00173",
+      "prp_gen_00184",
+      "prp_gen_00182",
+      "prp_gen_00156",
+      "prp_gen_00131",
+      "prp_gen_00188",
+      "prp_gen_00098",
+      "prp_gen_00151",
+      "prp_gen_00108"
+     ],
+     "confidence": 0.46,
+     "rationale": [
+      "Meets every stated requirement",
+      "$151 per night",
+      "4.65 rating over 184 reviews",
+      "Sleeps 4 in Santa Cruz"
+     ],
+     "risks": [],
+     "rejected_alternative": {
+      "property_id": "prp_gen_00173",
+      "why_lower": "the agents' combined score is 0.01 lower"
+     },
+     "decision": {
+      "mode": "majority",
+      "votes": {
+       "keep": 3,
+       "switch": 0,
+       "abstain": 0
+      }
+     },
+     "dissent": [
+      {
+       "agent": "matching",
+       "position": "prp_gen_00173",
+       "reason": "prp_gen_00173 still holds at 0.86 after weighing the other opinions"
+      }
+     ],
+     "limitations": [
+      "No dates given, so availability was not checked."
+     ],
+     "availability": "no_dates",
+     "explanation": "We picked Bright condo near transit in Santa Cruz. Meets every stated requirement; $151 per night; 4.65 rating over 184 reviews; Sleeps 4 in Santa Cruz. Most voting agents agreed. The closest alternative was Cozy apartment with patio: the agents' combined score is 0.01 lower.",
+     "human_decision": null,
+     "parsed_request": {
+      "city": "Santa Cruz",
+      "check_in": null,
+      "check_out": null,
+      "guests": 2,
+      "price_max": 250.0,
+      "amenities": [],
+      "min_rating": 4.5,
+      "nights": null
+     },
+     "disagreement_score": 0.5,
+     "challenges": [
+      {
+       "challenge_id": "chl_tsk_23aa33efc7854525a70137d9d0fff871_1",
+       "to_agent": "matching",
+       "about_property_id": "prp_gen_00173",
+       "question": "The fairness agent puts prp_gen_00046 first (Meets every stated requirement; Price is 75% of similar listings). Why should prp_gen_00173 rank higher?",
+       "evidence_refs": [
+        "property:prp_gen_00173",
+        "property:prp_gen_00046"
+       ]
+      },
+      {
+       "challenge_id": "chl_tsk_23aa33efc7854525a70137d9d0fff871_2",
+       "to_agent": "risk",
+       "about_property_id": "prp_gen_00046",
+       "question": "The matching agent puts prp_gen_00173 first (Meets every stated requirement; $119/night, $131 under budget). Why should prp_gen_00046 rank higher?",
+       "evidence_refs": [
+        "property:prp_gen_00046",
+        "property:prp_gen_00173"
+       ]
+      },
+      {
+       "challenge_id": "chl_tsk_23aa33efc7854525a70137d9d0fff871_3",
+       "to_agent": "fairness",
+       "about_property_id": "prp_gen_00046",
+       "question": "The matching agent puts prp_gen_00173 first (Meets every stated requirement; $119/night, $131 under budget). Why should prp_gen_00046 rank higher?",
+       "evidence_refs": [
+        "property:prp_gen_00046",
+        "property:prp_gen_00173"
+       ]
+      },
+      {
+       "challenge_id": "chl_tsk_23aa33efc7854525a70137d9d0fff871_4",
+       "to_agent": "matching",
+       "about_property_id": "prp_gen_00046",
+       "question": "Fairness concern (price_weight): No specific bias found in this pool slice; the top pick should still hold without the price or popularity signals. How does your ranking account for it?",
+       "evidence_refs": [
+        "property:prp_gen_00046"
+       ]
+      }
+     ],
+     "opinions": [
+      {
+       "agent": "matching",
+       "top3": [
+        "prp_gen_00173",
+        "prp_gen_00046",
+        "prp_gen_00183"
+       ],
+       "confidence": 0.53
+      },
+      {
+       "agent": "risk",
+       "top3": [
+        "prp_gen_00046",
+        "prp_gen_00173",
+        "prp_gen_00184"
+       ],
+       "confidence": 0.52
+      },
+      {
+       "agent": "fairness",
+       "top3": [
+        "prp_gen_00046",
+        "prp_gen_00173",
+        "prp_gen_00182"
+       ],
+       "confidence": 0.54
+      }
+     ],
+     "vote_details": [
+      {
+       "agent": "fairness",
+       "choice": "keep",
+       "chosen": "prp_gen_00046",
+       "reason": "prp_gen_00046 still holds at 0.89 after weighing the other opinions"
+      },
+      {
+       "agent": "matching",
+       "choice": "keep",
+       "chosen": "prp_gen_00173",
+       "reason": "prp_gen_00173 still holds at 0.86 after weighing the other opinions"
+      },
+      {
+       "agent": "risk",
+       "choice": "keep",
+       "chosen": "prp_gen_00046",
+       "reason": "prp_gen_00046 still holds at 0.91 after weighing the other opinions"
+      }
+     ],
+     "eligible_count": 2,
+     "timings_ms": {
+      "total": 1524,
+      "parse": 226,
+      "round0": 871,
+      "debate": 410,
+      "decide": 17
+     }
+    },
+    "seq": 22,
+    "task_id": "tsk_23aa33efc7854525a70137d9d0fff871",
+    "trace_id": "bbaf9c22-d88b-43bb-a121-8cbdb5e7d900",
+    "timestamp": "2026-11-28T20:03:14.096Z",
+    "type": "verdict"
+   },
+   {
+    "status": "AWAITING_APPROVAL",
+    "payload": {
+     "status": "AWAITING_APPROVAL"
+    },
+    "seq": 23,
+    "task_id": "tsk_23aa33efc7854525a70137d9d0fff871",
+    "trace_id": "bbaf9c22-d88b-43bb-a121-8cbdb5e7d900",
+    "timestamp": "2026-11-28T20:03:14.113Z",
+    "type": "status"
+   }
+  ]
+ }
+}

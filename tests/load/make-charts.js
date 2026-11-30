@@ -29,7 +29,7 @@ function niceMax(max) {
 /**
  * Grouped columns. groups: x labels; series: [{ name, values[] }]; one y axis.
  */
-function columns({ title, subtitle, groups, series, yLabel, unit = '' }) {
+function columns({ title, subtitle, groups, series, yLabel, unit = '', barMax = 24 }) {
   const W = 760;
   const H = 400;
   const P = { top: 78, right: 20, bottom: 56, left: 64 };
@@ -39,7 +39,7 @@ function columns({ title, subtitle, groups, series, yLabel, unit = '' }) {
   const y = (v) => P.top + plotH - (v / top) * plotH;
   const band = plotW / groups.length;
   const gap = 2;
-  const barW = Math.min(24, (band * 0.7 - gap * (series.length - 1)) / series.length);
+  const barW = Math.min(barMax, (band * 0.7 - gap * (series.length - 1)) / series.length);
   const groupW = series.length * barW + (series.length - 1) * gap;
   const out = [];
   out.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="${esc(title)}">`);
@@ -194,3 +194,17 @@ write('ai-debate.svg', columns({
   yLabel: 'milliseconds',
   unit: ' ms',
 }));
+
+// Slide 5: AI recommendation throughput, four configurations (run-ai-configs.sh)
+if (fs.existsSync(path.join(RES, 'ai-configs-summary.csv'))) {
+  const cfg = readCsv('ai-configs-summary.csv');
+  write('slide5-ai-throughput.svg', columns({
+    title: 'AI recommendation throughput, 100 concurrent users (JMeter)',
+    subtitle: 'Recommendations ready per minute; 10,000 listings; llama3.2:3b; Kafka carries every request in all four',
+    groups: cfg.map((r) => r.label),
+    series: [{ name: 'Recommendations per minute', values: cfg.map((r) => n(r.recommendations_per_min)) }],
+    yLabel: 'recommendations per minute',
+    unit: ' per min',
+    barMax: 90,
+  }));
+}
