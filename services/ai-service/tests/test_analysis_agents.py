@@ -127,8 +127,8 @@ def test_reflection_revises_once_then_refuses(monkeypatch):
     agent = build(MatchingAgent, env)
     real = agent.opinion
 
-    def one_bad(req):
-        d = real(req)
+    def one_bad(req, task=None):
+        d = real(req, task)
         d["ranked"][4]["property_id"] = "prp_invented"
         return d
     monkeypatch.setattr(agent, "opinion", one_bad)
@@ -136,8 +136,8 @@ def test_reflection_revises_once_then_refuses(monkeypatch):
     out = json.loads(agent.producer.sent[0].value)
     assert out["payload"]["reflection"]["verdict"] == "revise" and len(out["payload"]["ranked"]) == 9 and verify(env, out) == []
 
-    def all_bad(req):
-        d = real(req)
+    def all_bad(req, task=None):
+        d = real(req, task)
         for r in d["ranked"]:
             r["reasons"] = []
         return d

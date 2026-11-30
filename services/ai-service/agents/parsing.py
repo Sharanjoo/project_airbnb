@@ -81,7 +81,7 @@ def _guests(t: str) -> int | None:
         return sum(map(_num, parts))
     if m := re.search(rf"\b{NUM} (?:people|persons?|guests?|travell?ers?|friends|of us)\b", t):
         return _num(m[1])
-    if m := re.search(rf"\b(?:sleeps|for) {NUM}\b(?!\s*[-]?(?:nights?|days?|weeks?|stars?)|\s*[\d.,/])", t):
+    if m := re.search(rf"\b(?:sleeps|for) {NUM}\b(?!\s*[-]?(?:nights?|days?|weeks?|stars?)|\s*\d|[.,/]\d)", t):
         return _num(m[1])
     if re.search(r"\bcouple\b(?! of)", t):
         return 2
@@ -240,8 +240,22 @@ def grounded_llm_fields(raw: dict, text: str, pool: PropertyPool) -> dict:
         if city and SequenceMatcher(None, city.lower(), quote).ratio() >= 0.8:
             out["city"] = city
     items = raw.get("amenities") if isinstance(raw.get("amenities"), list) else []
-    out["amenities"] = [i["value"] for i in items if _quoted(i, t) and i.get("value") in AMENITIES]
+    out["amenities"] = [i["value"] for i in items if isinstance(i, dict) and i.get("value") in AMENITIES and _about(i["value"], _quoted(i, t))]
     return out
+
+
+# Words an LLM quote may use for an amenity beyond the rules' own (AMENITY_WORDS). The quote has
+# to name the amenity somehow: the benchmark caught "a big house" being turned into a pool.
+LLM_AMENITY_HINTS = {
+    "wifi": r"wireless|online|stream\w*", "kitchen": r"cook\w*|stove|oven", "parking": r"park|car|driveway",
+    "washer": r"wash\w*|laundromat", "ac": r"cool\w*|air[- ]conditioned", "heating": r"heat\w*|warm",
+    "pool": r"swim\w*", "pet_friendly": r"animals?", "workspace": r"work\w*|office|remote\w*",
+    "self_checkin": r"keyless|lock ?box|contactless|late arrival",
+}
+
+
+def _about(amenity: str, quote: str | None) -> bool:
+    return bool(quote) and bool(re.search(rf"\b(?:{AMENITY_WORDS[amenity]}|{LLM_AMENITY_HINTS[amenity]})\b", quote))
 
 
 def _structured(payload: dict, pool: PropertyPool) -> dict:
@@ -292,25 +306,58 @@ def _finish(found: dict, structured: dict, warnings: list[str]) -> dict:
     return req
 
 
-async def parse_request(payload: dict, pool: PropertyPool, *, provider=None, today: date | None = None) -> dict:
-    """Returns {requirements, provider, llm_fields, fallback, warnings}. Raises ParseError."""
+async def parse_request(payload: dict, pool: PropertyPool, *, provider=None, today: date | None = None,
+                        frontier=None, routing: bool = False, cache=None) -> dict:
+    """Returns {requirements, provider, llm_fields, fallback, warnings, route, cache, usage}.
+    Raises ParseError.
+
+    provider is the small model, frontier the big one. With routing off every request
+    with text goes to provider (the original behaviour); with routing on,
+    agents/routing.py picks rules only, small or frontier. cache, when given, is
+    asked before any LLM call and stores what the LLM added."""
+    from app.llm import complete  # here, not at the top: app.llm is optional for the pure rules path
+
+    from .routing import route
+    from .semantic_cache import signature
+
     text = payload.get("request_text") or ""
     structured = _structured(payload, pool)
     found, warnings, refused = parse_text(text, pool, today or date.today())
-    used, fallback = [], None
-    if provider and text:
-        try:
-            extra = grounded_llm_fields(await provider.complete_json(LLM_SYSTEM, text, llm_schema()), text, pool)
-            for k in ("city", "guests", "price_max", "min_rating"):
-                if found.get(k) is None and structured.get(k) is None and extra.get(k) is not None:
-                    found[k] = extra[k]
-                    used.append(k)
-            new = [a for a in extra["amenities"] if a not in found["amenities"] and a not in refused]
-            if new:
-                found["amenities"] += new
-                used.append("amenities")
-        except LLMError as exc:
-            log.warning("LLM parser failed, using rules only: %s", exc)
-            fallback = "llm_error"
-    return {"requirements": _finish(found, structured, warnings), "provider": provider.name if provider else "deterministic",
-            "llm_fields": used, "fallback": fallback, "warnings": warnings}
+    used, fallback, name = [], None, "deterministic"
+    decision, cache_info, usage = None, None, None
+    if text and (provider or frontier):
+        if routing:
+            decision = route(text, {**found, **structured}, refused, frontier_available=frontier is not None)
+        else:
+            decision = {"tier": "small" if provider else "frontier", "reason": "routing off", "gaps": []}
+        model = (frontier if decision["tier"] == "frontier" else provider) or provider or frontier
+        if decision["tier"] != "rules":
+            name = model.name
+            try:
+                extra = None
+                if cache:
+                    sig = signature(text, found, refused)
+                    extra, cache_info = await cache.lookup(text, sig)
+                if extra is None:
+                    raw, usage = await complete(model, LLM_SYSTEM, text, llm_schema())
+                    extra = grounded_llm_fields(raw, text, pool)
+                    if cache:
+                        await cache.put(text, sig, extra, tier=decision["tier"], model=(usage or {}).get("model"), miss=cache_info)
+                else:
+                    name = "semantic-cache"
+                for k in ("city", "guests", "price_max", "min_rating"):
+                    if found.get(k) is None and structured.get(k) is None and extra.get(k) is not None:
+                        found[k] = extra[k]
+                        used.append(k)
+                new = [a for a in extra.get("amenities") or [] if a not in found["amenities"] and a not in refused]
+                if new:
+                    found["amenities"] += new
+                    used.append("amenities")
+            except LLMError as exc:
+                log.warning("LLM parser failed, using rules only: %s", exc)
+                fallback = "llm_error"
+    if cache_info:
+        cache_info.pop("vector", None)
+    return {"requirements": _finish(found, structured, warnings), "provider": name,
+            "llm_fields": used, "fallback": fallback, "warnings": warnings,
+            "route": decision, "cache": cache_info, "usage": usage}

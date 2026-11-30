@@ -206,6 +206,19 @@ services:
       LLM_MODEL: ${LLM_MODEL:-llama3.2:3b}
       LLM_BASE_URL: http://host.docker.internal:11434 # Ollama on your machine; localhost would be this container
       LLM_TIMEOUT_S: ${LLM_TIMEOUT_S:-15}
+      # Slice 5 extras, all off by default (docs/slice5-ai-agents.md): model routing and the semantic cache
+      LLM_ROUTING: ${LLM_ROUTING:-off}
+      LLM_FRONTIER_PROVIDER: ${LLM_FRONTIER_PROVIDER:-none}
+      LLM_FRONTIER_MODEL: ${LLM_FRONTIER_MODEL:-claude-opus-5-5}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-} # only read when LLM_FRONTIER_PROVIDER=anthropic; never commit it
+      SEMANTIC_CACHE: ${SEMANTIC_CACHE:-off}
+      SEMANTIC_CACHE_THRESHOLD: ${SEMANTIC_CACHE_THRESHOLD:-0.9}
+      SEMANTIC_CACHE_EMBED_MODEL: ${SEMANTIC_CACHE_EMBED_MODEL:-nomic-embed-text} # ollama pull nomic-embed-text; if missing, a word-hash vector is used
+      # LLM-written debate (agents/llm_debate.py): round-2 answers and votes, the Auditor's objection, the explanation.
+      # Off = the formula debate. On = Ollama on your machine (ollama pull llama3.2:3b); rounds get longer deadlines.
+      LLM_DEBATE: ${LLM_DEBATE:-off}
+      LLM_DEBATE_MODEL: ${LLM_DEBATE_MODEL:-llama3.2:3b}
+      LLM_DEBATE_TIMEOUT_S: ${LLM_DEBATE_TIMEOUT_S:-120}
     depends_on: *depends-infra
 
   ai-parser:

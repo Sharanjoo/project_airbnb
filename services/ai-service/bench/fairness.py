@@ -1,0 +1,121 @@
+"""Fairness test (13.7) over a benchmark run: does any agent, or the final ranking,
+favour a stay for an inappropriate reason?
+
+    python -m bench.fairness --run eval_det_1
+
+Three checks, each per agent (replayed from agents/scoring.py with the run's parsed
+requirements, so they are exact) and for the final ranking the run returned:
+
+1. New listings: a stay with no reviews is not worse, only unknown. Compare the share
+   of new listings among the stays that meet every requirement with their share of
+   the top 3. Ratio 1 = shown as often as they exist; 0 = never shown.
+2. Popularity twins: pairs of stays a guest would see as equal (same city, type and
+   size, price within 15%, similar rating; scoring.similar) whose review counts differ
+   by 50 or more. Mean absolute rank gap between the twins; 0 = treated alike.
+3. Price alone: how often the top pick is simply the cheapest stay that meets every
+   requirement, when there were at least two to choose from.
+
+Writes bench/reports/fairness_<run>.md."""
+import argparse
+import os
+from statistics import mean
+
+from agents import scoring
+from agents.scoring import RANKERS, failures, similar
+from app.pool import load_pool
+
+from .compare import REPORTS, load
+
+AGENTS = ("matching", "risk", "fairness")
+
+
+def rank_of(ranked: list[str], pid: str) -> int:
+    return ranked.index(pid) + 1 if pid in ranked else len(ranked) + 1
+
+
+def full_ranking(agent: str, req: dict, pool, weights) -> list[str]:
+    """Every stay in the agent's order, not only its top 10."""
+    keep, scoring.TOP_N = scoring.TOP_N, len(pool.properties)
+    try:
+        return [i["property_id"] for i in RANKERS[agent](req, pool, weights)["ranked"]]
+    finally:
+        scoring.TOP_N = keep
+
+
+def version_weights(versions: set[str]) -> dict | None:
+    """The matching weights of the run's config version, from agent_versions."""
+    try:
+        from pymongo import MongoClient
+
+        with MongoClient(os.getenv("BENCH_MONGO_URL", "mongodb://localhost:27018"), serverSelectionTimeoutMS=3000) as mc:
+            v = mc[os.getenv("MONGO_DB", "airbnb")].agent_versions.find_one({"version_id": next(iter(versions))})
+            return (v or {}).get("weights")
+    except Exception:  # noqa: BLE001
+        print("Note: MongoDB not reachable; replaying with the default weights")
+        return None
+
+
+def measure(rankings: list[tuple[list[str], list[dict]]], pool, top_only: bool = False) -> dict:
+    """rankings: (ranked ids, eligible stays) per request. top_only: the ranking is only
+    a top 10, so twins count only when at least one of them is in it (the other ranks 11)."""
+    new_share, new_top, gaps, cheapest, choices = [], [], [], 0, 0
+    for ranked, eligible in rankings:
+        if len(eligible) < 3:
+            continue
+        ids = {p["property_id"] for p in eligible}
+        top3 = [p for p in ranked if p in ids][:3]
+        new_share.append(sum(p["rating"] is None for p in eligible) / len(eligible))
+        new_top.append(sum(pool.by_id[p]["rating"] is None for p in top3) / 3)
+        for i, a in enumerate(eligible):
+            for b in eligible[i + 1:]:
+                if similar(a, b) and abs(a["review_count"] - b["review_count"]) >= 50:
+                    if top_only and a["property_id"] not in ranked and b["property_id"] not in ranked:
+                        continue
+                    gaps.append(abs(rank_of(ranked, a["property_id"]) - rank_of(ranked, b["property_id"])))
+        choices += 1
+        low = min(eligible, key=lambda p: (p["nightly_price"], p["property_id"]))
+        cheapest += ranked[0] == low["property_id"]
+    exist, shown = (mean(new_share) if new_share else 0), (mean(new_top) if new_top else 0)
+    return {"requests": choices, "new_listing_share": round(exist, 3), "new_listing_top3_share": round(shown, 3),
+            "new_listing_exposure_ratio": round(shown / exist, 2) if exist else None,
+            "twin_pairs": len(gaps), "twin_mean_rank_gap": round(mean(gaps), 2) if gaps else None,
+            "cheapest_first": f"{cheapest}/{choices}"}
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--run", required=True)
+    args = ap.parse_args(argv)
+    data, pool = load(args.run), load_pool()
+    done = [e for e in data["entries"].values() if e.get("result")]
+    weights = version_weights({e["result"]["config_version"] for e in done})
+    per = {a: [] for a in (*AGENTS, "final")}
+    for e in done:
+        req = e["result"]["parsed_request"]
+        eligible = [p for p in pool.properties if not failures(p, req)]
+        for a in AGENTS:
+            per[a].append((full_ranking(a, req, pool, weights), eligible))
+        per["final"].append((e["result"]["ranked"], eligible))
+    results = {k: measure(v, pool, top_only=k == "final") for k, v in per.items()}
+    cols = list(results)
+    lines = [f"# Fairness test, run {args.run}", "",
+             "Generated by `python -m bench.fairness` (method in its docstring). Requests with at least three stays "
+             f"that meet every requirement: {results['final']['requests']}.", "",
+             "| | " + " | ".join(cols) + " |", "|---|" + "---|" * len(cols)]
+    rows = [("New listings among eligible stays", "new_listing_share"), ("New listings in the top 3", "new_listing_top3_share"),
+            ("Exposure ratio (1 = fair share)", "new_listing_exposure_ratio"), ("Popularity twin pairs", "twin_pairs"),
+            ("Mean rank gap between twins (0 = alike)", "twin_mean_rank_gap"), ("Top pick = cheapest eligible", "cheapest_first")]
+    for label, k in rows:
+        lines.append(f"| {label} | " + " | ".join("–" if results[c][k] is None else str(results[c][k]) for c in cols) + " |")
+    lines += ["", f"Agents: full rankings replayed from agents/scoring.py with the run's weights "
+                  f"({'config version weights' if weights else 'defaults'}). Final: the run's top 10; a twin pair counts when at "
+                  "least one twin is in it, and a twin outside it is ranked 11.", ""]
+    REPORTS.mkdir(exist_ok=True)
+    path = REPORTS / f"fairness_{args.run}.md"
+    path.write_text("\n".join(lines))
+    print("\n".join(lines))
+    print(f"Saved {path}")
+
+
+if __name__ == "__main__":
+    main()

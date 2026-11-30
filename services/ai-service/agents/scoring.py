@@ -86,8 +86,20 @@ def _confidence(ranked: list[dict], eligible: int, unknown: int = 0) -> float:
 MATCH_WEIGHTS = {"price": 0.40, "capacity": 0.25, "rating": 0.25, "extras": 0.10}
 
 
-def matching_score(p: dict, req: dict, pool: PropertyPool, drop: frozenset = frozenset()) -> float:
-    """drop removes signals and rescales the rest (decision rule 3, API doc §11)."""
+def check_weights(weights) -> dict:
+    """A config version's matching weights: the four signals, each 0..1, not all zero."""
+    if not isinstance(weights, dict) or set(weights) != set(MATCH_WEIGHTS):
+        raise ValueError(f"weights must have exactly {sorted(MATCH_WEIGHTS)}")
+    if any(isinstance(w, bool) or not isinstance(w, (int, float)) or not 0 <= w <= 1 for w in weights.values()):
+        raise ValueError("each weight must be a number from 0 to 1")
+    if not sum(weights.values()):
+        raise ValueError("at least one weight must be above 0")
+    return {k: float(weights[k]) for k in MATCH_WEIGHTS}
+
+
+def matching_score(p: dict, req: dict, pool: PropertyPool, drop: frozenset = frozenset(), weights: dict | None = None) -> float:
+    """drop removes signals and rescales the rest (decision rule 3, API doc §11).
+    weights come from the task's config version; None means MATCH_WEIGHTS."""
     limit = req.get("price_max") or max(q["nightly_price"] for q in pool.properties)
     parts = {
         "price": max(0.0, 1 - p["nightly_price"] / limit),
@@ -95,12 +107,13 @@ def matching_score(p: dict, req: dict, pool: PropertyPool, drop: frozenset = fro
         "rating": (p["rating"] - 3) / 2 if p["rating"] is not None else 0.5,
         "extras": len(p["amenities"]) / 10,
     }
-    weights = {k: w for k, w in MATCH_WEIGHTS.items() if k not in drop}
-    base = sum(w * max(0.0, parts[k]) for k, w in weights.items()) / sum(weights.values())
+    used = {k: w for k, w in (weights or MATCH_WEIGHTS).items() if k not in drop}
+    total = sum(used.values())
+    base = sum(w * max(0.0, parts[k]) for k, w in used.items()) / total if total else 0.0
     return banded(base, len(failures(p, req)))
 
 
-def matching(req: dict, pool: PropertyPool) -> dict:
+def matching(req: dict, pool: PropertyPool, weights: dict | None = None) -> dict:
     scored, eligible = [], 0
     for p in pool.properties:
         failed = failures(p, req)
@@ -110,7 +123,7 @@ def matching(req: dict, pool: PropertyPool) -> dict:
             gap = req["price_max"] - p["nightly_price"]
             price += f", ${abs(gap):g} {'under' if gap >= 0 else 'over'} budget"
         rating = f"{p['rating']:g} rating over {p['review_count']} reviews" if p["rating"] is not None else "No rating yet"
-        scored.append(_item(p, matching_score(p, req, pool), _unmet(failed) + [price, f"Sleeps {p['capacity']} in {p['city']}", rating]))
+        scored.append(_item(p, matching_score(p, req, pool, weights=weights), _unmet(failed) + [price, f"Sleeps {p['capacity']} in {p['city']}", rating]))
     ranked = _rank(scored)[:TOP_N]
     return {"ranked": ranked, "confidence": _confidence(ranked, eligible), "eligible_count": eligible}
 
@@ -140,7 +153,7 @@ def risk_level(signals: list[tuple[float, str]]) -> str:
     return "high" if total >= 0.5 else "medium" if total >= 0.25 else "low"
 
 
-def risk(req: dict, pool: PropertyPool) -> dict:
+def risk(req: dict, pool: PropertyPool, weights: dict | None = None) -> dict:  # weights: matching only
     peers = Peers(pool)
     scored, flags, eligible, unknown = [], [], 0, 0
     for p in pool.properties:
@@ -195,7 +208,7 @@ def concerns(eligible: list[dict], peers: Peers) -> list[dict]:
     return out[:3]
 
 
-def fairness(req: dict, pool: PropertyPool) -> dict:
+def fairness(req: dict, pool: PropertyPool, weights: dict | None = None) -> dict:  # weights: matching only
     peers = Peers(pool)
     scored, eligible = {}, []
     for p in pool.properties:

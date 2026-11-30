@@ -1,0 +1,615 @@
+{
+ "at": "2026-11-28T20:31:06Z",
+ "summary": {
+  "reworded": 10,
+  "reworded_hits": 6,
+  "reworded_hit_rate": 0.6,
+  "reworded_with_cached_original": 8,
+  "hit_rate_where_original_cached": 0.75,
+  "below_threshold": [
+   [
+    "a calm place with great reviews",
+    0.8384
+   ],
+   [
+    "Palo Alto, somewhere with high ratings",
+    0.8811
+   ]
+  ],
+  "control_hits": [],
+  "llm_errors": 5,
+  "median_ms_hit": 2579,
+  "median_ms_miss": 12330
+ },
+ "rows": [
+  {
+   "text": "somewhere quiet with good reviews",
+   "task_id": "tsk_fb95faaeb5fb4fa8822716b42bf16fd1",
+   "seen_after_ms": 30054,
+   "tier": "small",
+   "cache": "miss",
+   "similarity": 0.0,
+   "embedder": "ollama:nomic-embed-text",
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "requirements": {
+    "city": null,
+    "check_in": null,
+    "check_out": null,
+    "guests": null,
+    "price_max": null,
+    "amenities": [],
+    "min_rating": null,
+    "nights": null
+   },
+   "group": "first"
+  },
+  {
+   "text": "two of us, we need parking",
+   "task_id": "tsk_f236cdf0ea79414e84f07ed8c99e89ef",
+   "seen_after_ms": 20348,
+   "tier": "small",
+   "cache": "miss",
+   "similarity": 0.0,
+   "embedder": "ollama:nomic-embed-text",
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "requirements": {
+    "city": null,
+    "check_in": null,
+    "check_out": null,
+    "guests": 2,
+    "price_max": null,
+    "amenities": [
+     "parking"
+    ],
+    "min_rating": null,
+    "nights": null
+   },
+   "group": "first"
+  },
+  {
+   "text": "cheap place near the beach in Santa Cruz",
+   "task_id": "tsk_84c27d47fb7b4773965af16506d99d9b",
+   "seen_after_ms": 30113,
+   "tier": "small",
+   "cache": "miss",
+   "similarity": 0.0,
+   "embedder": "ollama:nomic-embed-text",
+   "provider": "ollama",
+   "fallback": "llm_error",
+   "llm_fields": [],
+   "requirements": {
+    "city": "Santa Cruz",
+    "check_in": null,
+    "check_out": null,
+    "guests": null,
+    "price_max": null,
+    "amenities": [],
+    "min_rating": null,
+    "nights": null
+   },
+   "group": "first"
+  },
+  {
+   "text": "a place to cook in Oakland",
+   "task_id": "tsk_79a16346e154431abed02c5d33387736",
+   "seen_after_ms": 12330,
+   "tier": "small",
+   "cache": "miss",
+   "similarity": 0.0,
+   "embedder": "ollama:nomic-embed-text",
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [
+    "amenities"
+   ],
+   "requirements": {
+    "city": "Oakland",
+    "check_in": null,
+    "check_out": null,
+    "guests": null,
+    "price_max": null,
+    "amenities": [
+     "kitchen"
+    ],
+    "min_rating": null,
+    "nights": null
+   },
+   "group": "first"
+  },
+  {
+   "text": "a place in San Jose where I can work remotely",
+   "task_id": "tsk_1083f047711048c382251ceafd4375f7",
+   "seen_after_ms": 11973,
+   "tier": "small",
+   "cache": "miss",
+   "similarity": 0.0,
+   "embedder": "ollama:nomic-embed-text",
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [
+    "amenities"
+   ],
+   "requirements": {
+    "city": "San Jose",
+    "check_in": null,
+    "check_out": null,
+    "guests": null,
+    "price_max": null,
+    "amenities": [
+     "workspace"
+    ],
+    "min_rating": null,
+    "nights": null
+   },
+   "group": "first"
+  },
+  {
+   "text": "somewhere in Monterey we can swim",
+   "task_id": "tsk_3566e5807c44422890f876a61f368094",
+   "seen_after_ms": 15983,
+   "tier": "small",
+   "cache": "miss",
+   "similarity": 0.0,
+   "embedder": "ollama:nomic-embed-text",
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [
+    "amenities"
+   ],
+   "requirements": {
+    "city": "Monterey",
+    "check_in": null,
+    "check_out": null,
+    "guests": null,
+    "price_max": null,
+    "amenities": [
+     "pool"
+    ],
+    "min_rating": null,
+    "nights": null
+   },
+   "group": "first"
+  },
+  {
+   "text": "a highly rated place in Palo Alto",
+   "task_id": "tsk_c58d03a12fa6446982fd9ff922f8a33c",
+   "seen_after_ms": 9344,
+   "tier": "small",
+   "cache": "miss",
+   "similarity": 0.0,
+   "embedder": "ollama:nomic-embed-text",
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "requirements": {
+    "city": "Palo Alto",
+    "check_in": null,
+    "check_out": null,
+    "guests": null,
+    "price_max": null,
+    "amenities": [],
+    "min_rating": null,
+    "nights": null
+   },
+   "group": "first"
+  },
+  {
+   "text": "a cheap place for the family in Sacramento",
+   "task_id": "tsk_fe4556eb12ae4e899877edee944ebae5",
+   "seen_after_ms": 29638,
+   "tier": "small",
+   "cache": "miss",
+   "similarity": 0.0,
+   "embedder": "ollama:nomic-embed-text",
+   "provider": "ollama",
+   "fallback": "llm_error",
+   "llm_fields": [],
+   "requirements": {
+    "city": "Sacramento",
+    "check_in": null,
+    "check_out": null,
+    "guests": null,
+    "price_max": null,
+    "amenities": [],
+    "min_rating": null,
+    "nights": null
+   },
+   "group": "first"
+  },
+  {
+   "text": "somewhere warm in Oakland for the winter",
+   "task_id": "tsk_a08f644c5c974e9d96ddb5d3ea0316b6",
+   "seen_after_ms": 9863,
+   "tier": "small",
+   "cache": "miss",
+   "similarity": 0.7897,
+   "embedder": "ollama:nomic-embed-text",
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "requirements": {
+    "city": "Oakland",
+    "check_in": null,
+    "check_out": null,
+    "guests": null,
+    "price_max": null,
+    "amenities": [],
+    "min_rating": null,
+    "nights": null
+   },
+   "group": "first"
+  },
+  {
+   "text": "somewhere to wash our clothes in San Francisco",
+   "task_id": "tsk_ae25d050935a435fa65780c65c8df44f",
+   "seen_after_ms": 12159,
+   "tier": "small",
+   "cache": "miss",
+   "similarity": 0.0,
+   "embedder": "ollama:nomic-embed-text",
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [
+    "amenities"
+   ],
+   "requirements": {
+    "city": "San Francisco",
+    "check_in": null,
+    "check_out": null,
+    "guests": null,
+    "price_max": null,
+    "amenities": [
+     "washer"
+    ],
+    "min_rating": null,
+    "nights": null
+   },
+   "group": "first"
+  },
+  {
+   "text": "a calm place with great reviews",
+   "task_id": "tsk_12ed06c150d343868e0dfb418de4e6d7",
+   "seen_after_ms": 13189,
+   "tier": "small",
+   "cache": "miss",
+   "similarity": 0.8384,
+   "embedder": "ollama:nomic-embed-text",
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "requirements": {
+    "city": null,
+    "check_in": null,
+    "check_out": null,
+    "guests": null,
+    "price_max": null,
+    "amenities": [],
+    "min_rating": null,
+    "nights": null
+   },
+   "group": "reworded"
+  },
+  {
+   "text": "the two of us need a parking spot",
+   "task_id": "tsk_5d41a144845a4a9c8c9f4eb5f58a7953",
+   "seen_after_ms": 6515,
+   "tier": "small",
+   "cache": "hit",
+   "similarity": 0.9349,
+   "embedder": "ollama:nomic-embed-text",
+   "provider": "semantic-cache",
+   "fallback": null,
+   "llm_fields": [],
+   "requirements": {
+    "city": null,
+    "check_in": null,
+    "check_out": null,
+    "guests": 2,
+    "price_max": null,
+    "amenities": [
+     "parking"
+    ],
+    "min_rating": null,
+    "nights": null
+   },
+   "group": "reworded"
+  },
+  {
+   "text": "affordable spot by the beach in Santa Cruz",
+   "task_id": "tsk_78c061a00d25486491d95d1a4e7ac031",
+   "seen_after_ms": 18220,
+   "tier": "small",
+   "cache": "miss",
+   "similarity": 0.0,
+   "embedder": "ollama:nomic-embed-text",
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "requirements": {
+    "city": "Santa Cruz",
+    "check_in": null,
+    "check_out": null,
+    "guests": null,
+    "price_max": null,
+    "amenities": [],
+    "min_rating": null,
+    "nights": null
+   },
+   "group": "reworded"
+  },
+  {
+   "text": "Oakland, somewhere I can cook",
+   "task_id": "tsk_1dcd78703e9140eeb1d7315dd263bbca",
+   "seen_after_ms": 2579,
+   "tier": "small",
+   "cache": "hit",
+   "similarity": 0.9409,
+   "embedder": "ollama:nomic-embed-text",
+   "provider": "semantic-cache",
+   "fallback": null,
+   "llm_fields": [
+    "amenities"
+   ],
+   "requirements": {
+    "city": "Oakland",
+    "check_in": null,
+    "check_out": null,
+    "guests": null,
+    "price_max": null,
+    "amenities": [
+     "kitchen"
+    ],
+    "min_rating": null,
+    "nights": null
+   },
+   "group": "reworded"
+  },
+  {
+   "text": "San Jose, somewhere I can work remotely from",
+   "task_id": "tsk_07afa123c2944c5cb88ad35092b302d5",
+   "seen_after_ms": 307,
+   "tier": "small",
+   "cache": "hit",
+   "similarity": 0.9624,
+   "embedder": "ollama:nomic-embed-text",
+   "provider": "semantic-cache",
+   "fallback": null,
+   "llm_fields": [
+    "amenities"
+   ],
+   "requirements": {
+    "city": "San Jose",
+    "check_in": null,
+    "check_out": null,
+    "guests": null,
+    "price_max": null,
+    "amenities": [
+     "workspace"
+    ],
+    "min_rating": null,
+    "nights": null
+   },
+   "group": "reworded"
+  },
+  {
+   "text": "Monterey, a place where we can go swimming",
+   "task_id": "tsk_7a8f4df10be146af9c2ad25cdc35b16e",
+   "seen_after_ms": 284,
+   "tier": "small",
+   "cache": "hit",
+   "similarity": 0.939,
+   "embedder": "ollama:nomic-embed-text",
+   "provider": "semantic-cache",
+   "fallback": null,
+   "llm_fields": [
+    "amenities"
+   ],
+   "requirements": {
+    "city": "Monterey",
+    "check_in": null,
+    "check_out": null,
+    "guests": null,
+    "price_max": null,
+    "amenities": [
+     "pool"
+    ],
+    "min_rating": null,
+    "nights": null
+   },
+   "group": "reworded"
+  },
+  {
+   "text": "Palo Alto, somewhere with high ratings",
+   "task_id": "tsk_8a3f0f6c4a0148718ea88061dad8690f",
+   "seen_after_ms": 8306,
+   "tier": "small",
+   "cache": "miss",
+   "similarity": 0.8811,
+   "embedder": "ollama:nomic-embed-text",
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "requirements": {
+    "city": "Palo Alto",
+    "check_in": null,
+    "check_out": null,
+    "guests": null,
+    "price_max": null,
+    "amenities": [],
+    "min_rating": null,
+    "nights": null
+   },
+   "group": "reworded"
+  },
+  {
+   "text": "affordable place in Sacramento for the family",
+   "task_id": "tsk_34b1924056a34c419465cfae5de8c933",
+   "seen_after_ms": 27839,
+   "tier": "small",
+   "cache": "miss",
+   "similarity": 0.0,
+   "embedder": "ollama:nomic-embed-text",
+   "provider": "ollama",
+   "fallback": "llm_error",
+   "llm_fields": [],
+   "requirements": {
+    "city": "Sacramento",
+    "check_in": null,
+    "check_out": null,
+    "guests": null,
+    "price_max": null,
+    "amenities": [],
+    "min_rating": null,
+    "nights": null
+   },
+   "group": "reworded"
+  },
+  {
+   "text": "Oakland, a warm place for the winter",
+   "task_id": "tsk_e9e751677ff441cfadb2ac036af450cc",
+   "seen_after_ms": 2598,
+   "tier": "small",
+   "cache": "hit",
+   "similarity": 0.9623,
+   "embedder": "ollama:nomic-embed-text",
+   "provider": "semantic-cache",
+   "fallback": null,
+   "llm_fields": [],
+   "requirements": {
+    "city": "Oakland",
+    "check_in": null,
+    "check_out": null,
+    "guests": null,
+    "price_max": null,
+    "amenities": [],
+    "min_rating": null,
+    "nights": null
+   },
+   "group": "reworded"
+  },
+  {
+   "text": "San Francisco, a place where we can wash clothes",
+   "task_id": "tsk_267431bbb12a4f35ad37c4e0c77fcd0b",
+   "seen_after_ms": 277,
+   "tier": "small",
+   "cache": "hit",
+   "similarity": 0.9632,
+   "embedder": "ollama:nomic-embed-text",
+   "provider": "semantic-cache",
+   "fallback": null,
+   "llm_fields": [
+    "amenities"
+   ],
+   "requirements": {
+    "city": "San Francisco",
+    "check_in": null,
+    "check_out": null,
+    "guests": null,
+    "price_max": null,
+    "amenities": [
+     "washer"
+    ],
+    "min_rating": null,
+    "nights": null
+   },
+   "group": "reworded"
+  },
+  {
+   "text": "Oakland, 2 of us, something cheap",
+   "task_id": "tsk_cdfa39d2b85b4e2c879c515853e72059",
+   "seen_after_ms": 8948,
+   "tier": "small",
+   "cache": "miss",
+   "similarity": 0.0,
+   "embedder": "ollama:nomic-embed-text",
+   "provider": "ollama",
+   "fallback": null,
+   "llm_fields": [],
+   "requirements": {
+    "city": "Oakland",
+    "check_in": null,
+    "check_out": null,
+    "guests": 2,
+    "price_max": null,
+    "amenities": [],
+    "min_rating": null,
+    "nights": null
+   },
+   "group": "control-base"
+  },
+  {
+   "text": "Oakland, 4 of us, something cheap",
+   "task_id": "tsk_760ea49404b04dfca65baf5782ac12be",
+   "seen_after_ms": 28211,
+   "tier": "small",
+   "cache": "miss",
+   "similarity": 0.0,
+   "embedder": "ollama:nomic-embed-text",
+   "provider": "ollama",
+   "fallback": "llm_error",
+   "llm_fields": [],
+   "requirements": {
+    "city": "Oakland",
+    "check_in": null,
+    "check_out": null,
+    "guests": 4,
+    "price_max": null,
+    "amenities": [],
+    "min_rating": null,
+    "nights": null
+   },
+   "group": "control"
+  },
+  {
+   "text": "somewhere quiet with good reviews",
+   "task_id": "tsk_5a402197b325447395141f870a586ef6",
+   "seen_after_ms": 2823,
+   "tier": "small",
+   "cache": "hit",
+   "similarity": 1.0,
+   "embedder": "ollama:nomic-embed-text",
+   "provider": "semantic-cache",
+   "fallback": null,
+   "llm_fields": [],
+   "requirements": {
+    "city": null,
+    "check_in": null,
+    "check_out": null,
+    "guests": null,
+    "price_max": null,
+    "amenities": [],
+    "min_rating": null,
+    "nights": null
+   },
+   "group": "control-base"
+  },
+  {
+   "text": "somewhere lively with bad reviews",
+   "task_id": "tsk_605752b709fa4ee38505e9af8af1cad7",
+   "seen_after_ms": 27142,
+   "tier": "small",
+   "cache": "miss",
+   "similarity": 0.7798,
+   "embedder": "ollama:nomic-embed-text",
+   "provider": "ollama",
+   "fallback": "llm_error",
+   "llm_fields": [],
+   "requirements": {
+    "city": null,
+    "check_in": null,
+    "check_out": null,
+    "guests": null,
+    "price_max": null,
+    "amenities": [],
+    "min_rating": null,
+    "nights": null
+   },
+   "group": "control"
+  }
+ ],
+ "note": "summary recomputed after fixing control labels (the third control repeats an earlier request word for word, so its hit is correct)"
+}

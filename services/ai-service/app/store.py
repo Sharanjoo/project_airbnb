@@ -96,6 +96,13 @@ class InMemoryTaskStore:
     async def get_version(self, version_id: str) -> dict | None:
         return copy.deepcopy(self.versions.get(version_id))
 
+    async def create_version(self, doc: dict) -> bool:
+        """False when the version_id is taken."""
+        if doc["version_id"] in self.versions:
+            return False
+        self.versions[doc["version_id"]] = copy.deepcopy(doc)
+        return True
+
     async def current_version(self) -> dict | None:
         return next((copy.deepcopy(v) for v in self.versions.values() if v["status"] == "promoted"), None)
 
@@ -265,6 +272,13 @@ class MongoTaskStore:
 
     async def get_version(self, version_id: str) -> dict | None:
         return await self.db.agent_versions.find_one({"version_id": version_id}, {"_id": 0})
+
+    async def create_version(self, doc: dict) -> bool:
+        try:
+            await self.db.agent_versions.insert_one(dict(doc))
+            return True
+        except DuplicateKeyError:
+            return False
 
     async def current_version(self) -> dict | None:
         return await self.db.agent_versions.find_one({"status": "promoted"}, {"_id": 0}, sort=[("promoted_at", DESCENDING)])

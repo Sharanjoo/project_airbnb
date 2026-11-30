@@ -1,0 +1,73 @@
+{
+ "themes": {
+  "price": 10,
+  "reviews": 6,
+  "property type": 1,
+  "size": 4,
+  "quiet": 1
+ },
+ "candidates": {
+  "matcher-v1 (promoted)": {
+   "agree": 34,
+   "of": 46,
+   "favourite_rank": 1.11,
+   "p10": 0.411,
+   "r10": 0.966,
+   "p3": 0.815,
+   "changed": 0
+  },
+  "matcher-v2 (Auditor objections)": {
+   "agree": 33,
+   "of": 46,
+   "favourite_rank": 1.2,
+   "p10": 0.411,
+   "r10": 0.966,
+   "p3": 0.822,
+   "changed": 2
+  },
+  "matcher-v3 (feedback: price)": {
+   "agree": 33,
+   "of": 46,
+   "favourite_rank": 1.24,
+   "p10": 0.411,
+   "r10": 0.966,
+   "p3": 0.83,
+   "changed": 1
+  },
+  "size variant (feedback: size, not registered)": {
+   "agree": 33,
+   "of": 46,
+   "favourite_rank": 1.29,
+   "p10": 0.411,
+   "r10": 0.966,
+   "p3": 0.83,
+   "changed": 2
+  }
+ },
+ "weights": {
+  "matcher-v1 (promoted)": {
+   "price": 0.4,
+   "capacity": 0.25,
+   "rating": 0.25,
+   "extras": 0.1
+  },
+  "matcher-v2 (Auditor objections)": {
+   "price": 0.25,
+   "capacity": 0.25,
+   "rating": 0.35,
+   "extras": 0.15
+  },
+  "matcher-v3 (feedback: price)": {
+   "price": 0.5,
+   "capacity": 0.25,
+   "rating": 0.15,
+   "extras": 0.1
+  },
+  "size variant (feedback: size, not registered)": {
+   "price": 0.4,
+   "capacity": 0.4,
+   "rating": 0.15,
+   "extras": 0.05
+  }
+ }
+}

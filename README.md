@@ -163,6 +163,8 @@ npm run gen:properties -- --count 10000 --mongo   # bigger dataset + MongoDB rea
 npm run bench:search -- --strategy mysql --cache off   # search benchmark, results in tests/load/results/
 npm run demo:booking                         # 13.1 demo: ten guests race for the same nights, exactly one wins
 npm run demo:recovery                        # 13.2 demo: worker stopped and restarted, no lost or duplicate booking
+cd services/ai-service && python -m bench.run          # AI 50-request benchmark + labelling (services/ai-service/bench/README.md)
+cd services/ai-service && python -m bench.demo faults # AI demos: concurrent | faults | cache (docs/slice5-ai-agents.md)
 npm run demo:cache                           # 13.9 demo: MISS, HIT, price change, fresh MISS
 npm run demo:realtime                        # 13.4 demo: live 'dates no longer available' push and its latency
 npm run demo:activity                        # real activity for the dashboards (-- --cleanup removes it)
@@ -201,7 +203,7 @@ Every endpoint in the API doc is implemented; none answers `501` any more.
 | 2 | Listings, search with two strategies (MySQL, MongoDB read model), availability with version checks, Redis cache with version-counter invalidation, property worker, search events for the geo report | 13.3 availability conflicts, 13.8 search strategy comparison, 13.9 cache invalidation |
 | 3 | Booking request, approve, decline, cancel; the worker claims nights in one transaction (unique night key), refuses host-blocked dates and deleted guests; Idempotency-Key replay; scheduler for expiry and completion | 13.1 no double booking, 13.2 consumer failure and recovery |
 | 4 | Reviews, analytics and traces from live data, guest / host / platform / AI dashboards, notification channel rules and 13.4 latency, trace step per consumed event, JMeter load tests and the performance report | 13.4 real-time updates, Deliverable C, Deliverable D |
-| 5 | FastAPI AI service: parser, matching / risk / fairness agents, Chair with challenges, votes and a final availability check, live WebSocket stream, human approval, feedback and config versions, AI match page | 13.10 agent timeout, 13.11 three concurrent debates |
+| 5 | FastAPI AI service: parser, matching / risk / fairness agents, Chair with challenges, votes and a final availability check, live WebSocket stream, human approval, feedback, config versions with matching weights (before-and-after for matcher-v2), optional model routing and semantic cache, AI match page; 50-request benchmark with baseline, cases and fairness test ([docs/slice5-ai-agents.md](docs/slice5-ai-agents.md)) | 13.10 agent timeout, 13.11 three concurrent debates |
 
 ## Known limitations
 
@@ -210,4 +212,4 @@ Every endpoint in the API doc is implemented; none answers `501` any more.
 - **AI match ranks the fixed 200-property pool**, so run `npm run gen:properties` first: without those rows in MySQL, listing links and booking answer 404 and availability stays unverified.
 - **The AI task stream checks the token but not account deletion** (the API gateway and the notification gateway do).
 - **AI tests run offline**; set `TEST_MONGO_URL=mongodb://localhost:27018` to also run the MongoDB store tests.
-- **The 50-request AI benchmark** is on the `slice5/benchmark` branch and not merged yet.
+- **AI benchmark human labels:** two labellers rated the full debate's top 3 for all 50 requests (relevance kappa 0.73; `services/ai-service/bench/labels/eval_det_1/agreement.md`). The ground truth for precision@10 is a constraint answer key, not pre-run picks (spec 7.3.1 deviation), so the 7.3.1 table has no precision@10 for the human ceiling. Adjudication and the 7.3.2 approval study are still open (docs/slice5-ai-agents.md).

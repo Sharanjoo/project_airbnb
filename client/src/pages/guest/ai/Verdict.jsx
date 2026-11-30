@@ -18,7 +18,7 @@ export default function Verdict({ taskId, session, debate, onStatus }) {
       <p className="muted ai-small">Recommendation</p>
       <h2 className="ai-h">{title(r.recommended.property_id)}</h2>
       {p && <p>{label(p.property_type)} in {p.city} · ${p.nightly_price} per night · sleeps {p.capacity} · {p.rating ? `★ ${p.rating} (${p.review_count})` : 'no reviews yet'}</p>}
-      <p>{r.explanation}</p>
+      <p>{r.explanation}{r.explanation_engine && <span className="muted"> ({r.explanation_engine.source === 'llm' ? 'written by the model, checked against the facts above' : 'template'})</span>}</p>
       <p className="ai-small">
         <span className="badge ai-first">score {r.recommended.score}</span>
         <span className="badge">confidence {pct(r.confidence)}</span>
