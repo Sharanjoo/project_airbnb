@@ -9,6 +9,8 @@ const {
 const defaultRepo = require('./models/property');
 const defaultAvailability = require('./models/availability');
 const defaultSaved = require('./models/saved');
+const defaultPhotos = require('./models/photos');
+const { decodeImage } = require('./photoCheck');
 const defaultCache = require('./cache');
 const { STRATEGIES } = require('./search/strategies');
 
@@ -102,6 +104,22 @@ const searchSchema = Joi.object({
 
 const saveSchema = Joi.object({ property_id: Joi.string().required(), saved: Joi.boolean().required() });
 
+const photoAddSchema = Joi.object({ property_id: Joi.string().required(), image: Joi.string().max(900000).required() });
+const photoRemoveSchema = Joi.object({ property_id: Joi.string().required(), photo_id: Joi.string().required() });
+const photoReorderSchema = Joi.object({
+  property_id: Joi.string().required(),
+  photo_ids: Joi.array().items(Joi.string()).min(1).max(10).unique().required(),
+});
+const PHOTO_ID = /^pho_[A-Za-z0-9]{1,36}$/;
+const photoUrl = (id) => `/api/v1/property/photos/${id}`;
+const photoView = (p) => ({ photo_id: p.photo_id, position: p.position, url: photoUrl(p.photo_id) });
+
+const isSavedSchema = Joi.object({ property_id: Joi.string().required() });
+const savedListSchema = Joi.object({
+  page: Joi.number().integer().min(1).default(1),
+  page_size: Joi.number().integer().min(1).max(50).default(20),
+});
+
 const availabilitySchema = Joi.object({
   property_id: Joi.string().required(),
   action: Joi.string().valid('get', 'block', 'unblock').default('get'),
@@ -135,7 +153,7 @@ function assertOwner(req, row) {
 }
 
 function buildRouter({
-  bus, repo = defaultRepo, availability = defaultAvailability, saved = defaultSaved, cache = defaultCache, strategies = STRATEGIES,
+  bus, repo = defaultRepo, availability = defaultAvailability, saved = defaultSaved, photos = defaultPhotos, cache = defaultCache, strategies = STRATEGIES,
 }) {
   const r = express.Router();
 
@@ -168,6 +186,14 @@ function buildRouter({
     if ((await Promise.race([sending, timedOut])) === 'timeout') {
       logger.warn('event publish still pending, not blocking the response', { topic, trace_id: req.traceId, property_id: row.property_id });
     }
+  }
+
+  /** Adds cover_photo_url to each listing of a search result. Best effort: without it a card just has no picture. */
+  async function withCovers(result) {
+    const ids = (result.items || []).map((i) => i.property_id);
+    if (!ids.length) return result;
+    const covered = await photos.covers(ids).catch(() => new Map());
+    return { ...result, items: result.items.map((i) => ({ ...i, cover_photo_url: covered.has(i.property_id) ? photoUrl(covered.get(i.property_id)) : null })) };
   }
 
   /**
@@ -225,7 +251,9 @@ function buildRouter({
       source: ['search', 'ai', 'direct'].includes(req.get('X-View-Source')) ? req.get('X-View-Source') : 'direct',
     }).catch(() => {});
 
-    return ok(res, repo.toApi(row));
+    // The photos are a nice extra: if they cannot be read the listing still shows.
+    const pics = await photos.list(row.property_id).catch(() => []);
+    return ok(res, { ...repo.toApi(row), photos: pics.map(photoView) });
   }));
 
   // ---- update (optimistic lock on `version`)
@@ -299,7 +327,7 @@ function buildRouter({
     const started = process.hrtime.bigint();
     let out;
     try {
-      out = await cache.cachedSearch(strategy, f, () => strategies[strategy](f, { ownerView }), { bypass });
+      out = await cache.cachedSearch(strategy, f, async () => withCovers(await strategies[strategy](f, { ownerView })), { bypass });
     } catch (err) {
       logger.error('search failed', { trace_id: req.traceId, strategy, error: err.message });
       throw Errors.dependency(strategy === 'mongo' ? 'MongoDB' : 'MySQL');
@@ -322,6 +350,96 @@ function buildRouter({
         `${req.user.id}:${row.property_id}:${req.body.saved ? 'save' : 'unsave'}:${req.traceId}`);
     }
     return ok(res, { property_id: row.property_id, saved: req.body.saved, changed });
+  }));
+
+  // Is this listing saved by the signed-in guest, and the guest's whole saved list
+  r.post('/properties/isSaved', requireRole('guest'), validateBody(isSavedSchema), asyncHandler(async (req, res) => {
+    return ok(res, { property_id: req.body.property_id, saved: await saved.isSaved(req.user.id, req.body.property_id) });
+  }));
+
+  r.post('/properties/saved', requireRole('guest'), validateBody(savedListSchema), asyncHandler(async (req, res) => {
+    const { page, page_size: pageSize } = req.body;
+    const { rows, total } = await saved.listSaved(req.user.id, { page, pageSize });
+    const covered = await photos.covers(rows.map((p) => p.property_id)).catch(() => new Map());
+    return ok(res, {
+      items: rows.map((p) => ({
+        ...p,
+        nightly_price: Number(p.nightly_price),
+        rating: p.rating === null ? null : Number(p.rating),
+        cover_photo_url: covered.has(p.property_id) ? photoUrl(covered.get(p.property_id)) : null,
+      })),
+      page,
+      page_size: pageSize,
+      total,
+    });
+  }));
+
+  // Listing photos. The host of the listing (or an admin) adds, removes and reorders them; the
+  // first one is the cover. Reading a photo is public: a listing page and a search card are loaded
+  // by <img> tags, which cannot send a login token.
+  async function ownListing(req, propertyId) {
+    const row = await repo.findByIdAnyStatus(propertyId);
+    if (!row) throw Errors.notFound('Property');
+    if (row.status === 'deleted') throw Errors.gone();
+    assertOwner(req, row);
+    return row;
+  }
+
+  async function photosChanged(req, row, photoId, what) {
+    await cache.invalidateProperty(row.property_id); // search cards show the cover, so cached searches must go
+    await publish(req, TOPICS.PROPERTY_UPDATED, row, {
+      host_id: row.host_id, changed_fields: ['photos'], nightly_price: Number(row.nightly_price), status: row.status,
+    }, `${row.property_id}:photos:${what}:${photoId}:${req.traceId}`);
+  }
+
+  // The listing's photos for its host's manager. Unlike /properties/get this does not count as a listing view.
+  r.post('/properties/photos/list', requireRole('host'), validateBody(idSchema), asyncHandler(async (req, res) => {
+    const row = await ownListing(req, req.body.property_id);
+    return ok(res, { property_id: row.property_id, photos: (await photos.list(row.property_id)).map(photoView) });
+  }));
+
+  r.post('/properties/photos/add', requireRole('host'), validateBody(photoAddSchema), asyncHandler(async (req, res) => {
+    const row = await ownListing(req, req.body.property_id);
+    const decoded = decodeImage(req.body.image);
+    if (decoded.error) throw Errors.validation([{ field: 'image', issue: decoded.error }]);
+    const result = await photos.add(row.property_id, decoded);
+    if (!result.added) throw Errors.conflict('PHOTO_LIMIT', 'A listing can have at most 10 photos. Remove one first.');
+    await photosChanged(req, row, result.photo.photo_id, 'add');
+    return ok(res, photoView(result.photo), 201);
+  }));
+
+  r.post('/properties/photos/remove', requireRole('host'), validateBody(photoRemoveSchema), asyncHandler(async (req, res) => {
+    const row = await ownListing(req, req.body.property_id);
+    if (!(await photos.remove(row.property_id, req.body.photo_id))) throw Errors.notFound('Photo');
+    await photosChanged(req, row, req.body.photo_id, 'remove');
+    return ok(res, { property_id: row.property_id, photos: (await photos.list(row.property_id)).map(photoView) });
+  }));
+
+  r.post('/properties/photos/reorder', requireRole('host'), validateBody(photoReorderSchema), asyncHandler(async (req, res) => {
+    const row = await ownListing(req, req.body.property_id);
+    if (!(await photos.reorder(row.property_id, req.body.photo_ids))) {
+      throw Errors.validation([{ field: 'photo_ids', issue: 'must list every photo of the listing exactly once' }]);
+    }
+    await photosChanged(req, row, req.body.photo_ids[0], 'reorder');
+    return ok(res, { property_id: row.property_id, photos: (await photos.list(row.property_id)).map(photoView) });
+  }));
+
+  // The image itself, public. The id is random, the content never changes, so it can be cached for good.
+  r.get('/photos/:photoId', asyncHandler(async (req, res) => {
+    if (!PHOTO_ID.test(req.params.photoId)) throw Errors.notFound('Photo');
+    const p = await photos.findData(req.params.photoId);
+    if (!p) throw Errors.notFound('Photo');
+    res.set({
+      'Content-Type': p.content_type, // always one of the three image types the upload check allows
+      'Content-Length': String(p.data.length),
+      'Cache-Control': 'public, max-age=31536000, immutable',
+      ETag: `"${p.photo_id}"`,
+      'X-Content-Type-Options': 'nosniff',
+      'Content-Security-Policy': "default-src 'none'; sandbox",
+      'Cross-Origin-Resource-Policy': 'same-origin',
+    });
+    if (req.get('If-None-Match') === `"${p.photo_id}"`) return res.status(304).end();
+    return res.send(p.data);
   }));
 
   // ---- availability: read the calendar, or a host blocks / unblocks dates (feature 13.3)

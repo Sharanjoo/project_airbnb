@@ -13,6 +13,8 @@ const ENDPOINTS = [
   ['POST', '/properties/delete'],
   ['POST', '/properties/search'],
   ['POST', '/properties/save'],
+  ['POST', '/properties/isSaved'],
+  ['POST', '/properties/saved'],
   ['POST', '/properties/availability'],
 ];
 

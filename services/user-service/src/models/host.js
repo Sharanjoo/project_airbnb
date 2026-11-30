@@ -42,6 +42,18 @@ async function findById(hostId) {
   return rows[0] || null;
 }
 
+/** The stored password hash for one live account, or null. Only for checking a password; never send it to a client. */
+async function findPasswordHash(hostId) {
+  const [rows] = await getMysql().execute('SELECT password_hash FROM hosts WHERE host_id = ? AND is_deleted = FALSE', [hostId]);
+  return rows[0] ? rows[0].password_hash : null;
+}
+
+/** Replace the password hash. Returns true if a live account was changed. */
+async function setPasswordHash(hostId, passwordHash) {
+  const [res] = await getMysql().execute('UPDATE hosts SET password_hash = ? WHERE host_id = ? AND is_deleted = FALSE', [passwordHash, hostId]);
+  return res.affectedRows === 1;
+}
+
 /** Login lookup. Returns the full row, including password_hash and access_level. */
 async function findByEmail(email) {
   const [rows] = await getMysql().execute('SELECT * FROM hosts WHERE email = ? AND is_deleted = FALSE', [email]);
@@ -95,4 +107,4 @@ async function updateWithVersion(hostId, version, changes) {
   });
 }
 
-module.exports = { toApi, toPublic, findById, findByIdAnyStatus, findByEmail, insert, updateWithVersion, EDITABLE };
+module.exports = { toApi, toPublic, findById, findByIdAnyStatus, findByEmail, findPasswordHash, setPasswordHash, insert, updateWithVersion, EDITABLE };

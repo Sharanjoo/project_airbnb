@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, getSession } from '../../api/client.js';
 import { useLiveUpdates } from '../../api/useLiveUpdates.js';
+import { StarInput } from '../../components/Stars.jsx';
+import { GuestDateChange } from '../shared/DateChange.jsx';
 import {
   StatusBadge, PriceBreakdown, History, useIdempotencyKeys, dateRange, nightsBetween, money, errorText,
 } from '../shared/bookingUi.jsx';
@@ -16,10 +18,16 @@ const TABS = {
   cancelled: { label: 'Cancelled', status: ['CANCELLED', 'DECLINED', 'EXPIRED', 'REJECTED'] },
 };
 
-const LIVE_EVENTS = ['booking.confirmed', 'booking.rejected', 'booking.cancelled', 'booking.completed'];
+const LIVE_EVENTS = ['booking.confirmed', 'booking.rejected', 'booking.cancelled', 'booking.completed', 'booking.changed'];
 
 function liveMessage(frame) {
   const status = frame.payload?.new_status;
+  if (frame.type === 'booking.changed') {
+    const d = frame.payload?.decision;
+    if (d === 'ACCEPTED') return 'The host accepted your new dates.';
+    if (d === 'DECLINED') return 'The host declined the date change. Your original dates stay.';
+    return 'Your date change request could not be made. Your original dates stay.';
+  }
   if (frame.type === 'booking.confirmed') return 'Good news, the host confirmed your stay.';
   if (frame.type === 'booking.completed') return 'Your stay is complete. You can leave a review.';
   if (frame.type === 'booking.rejected') return status === 'DECLINED' ? 'The host declined your request.' : 'Those dates were not available.';
@@ -27,6 +35,8 @@ function liveMessage(frame) {
 }
 
 const RATINGS = ['cleanliness', 'accuracy', 'communication', 'location', 'value'];
+
+const RATING_LABELS = { cleanliness: 'Cleanliness', accuracy: 'Accuracy', communication: 'Communication', location: 'Location', value: 'Value' };
 
 function ReviewForm({ item, onDone }) {
   const [rating, setRating] = useState(5);
@@ -42,9 +52,9 @@ function ReviewForm({ item, onDone }) {
     try {
       await api('review', '/reviews/create', {
         reservation_id: item.reservation_id,
-        rating: Number(rating),
+        rating,
         review_text: text,
-        sub_ratings: Object.fromEntries(RATINGS.map((r) => [r, Number(subs[r])])),
+        sub_ratings: Object.fromEntries(RATINGS.map((r) => [r, subs[r]])),
       });
       onDone();
     } catch (err) {
@@ -55,20 +65,16 @@ function ReviewForm({ item, onDone }) {
     }
   }
 
-  const scale = [5, 4, 3, 2, 1];
   return (
     <form className="panel filters" onSubmit={submit}>
       <strong>How was your stay?</strong>
-      <label>Overall
-        <select value={rating} onChange={(e) => setRating(e.target.value)}>{scale.map((n) => <option key={n}>{n}</option>)}</select>
-      </label>
-      <div className="row">
-        {RATINGS.map((r) => (
-          <label key={r}>{r}
-            <select value={subs[r]} onChange={(e) => setSubs({ ...subs, [r]: e.target.value })}>{scale.map((n) => <option key={n}>{n}</option>)}</select>
-          </label>
-        ))}
-      </div>
+      <div className="rating-row"><span>Overall</span><StarInput label="Overall rating" value={rating} onChange={setRating} /></div>
+      {RATINGS.map((r) => (
+        <div className="rating-row" key={r}>
+          <span className="muted">{RATING_LABELS[r]}</span>
+          <StarInput label={`${RATING_LABELS[r]} rating`} value={subs[r]} onChange={(v) => setSubs({ ...subs, [r]: v })} />
+        </div>
+      ))}
       <label>Your review (at least 20 characters)
         <textarea required minLength="20" maxLength="3000" value={text} onChange={(e) => setText(e.target.value)} />
       </label>
@@ -78,7 +84,7 @@ function ReviewForm({ item, onDone }) {
   );
 }
 
-function Trip({ item, onChanged }) {
+function Trip({ item, onChanged, tick }) {
   const keys = useIdempotencyKeys();
   const [details, setDetails] = useState(null);
   const [cancelling, setCancelling] = useState(false);
@@ -146,6 +152,8 @@ function Trip({ item, onChanged }) {
       {msg?.ok && <p>{msg.ok}</p>}
       {msg?.error && <p className="error">{msg.error}</p>}
 
+      {item.status === 'CONFIRMED' && item.check_in > new Date().toISOString().slice(0, 10) && <GuestDateChange item={item} tick={tick} />}
+
       {details && details.price_breakdown && (
         <div className="details">
           <p className="muted">Reservation {details.reservation_id}</p>
@@ -168,6 +176,7 @@ export default function MyBookings() {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [banner, setBanner] = useState(null);
+  const [tick, setTick] = useState(0); // bumped on every live update so a trip refreshes its date change requests
 
   const load = useCallback(async () => {
     if (session?.role !== 'guest') return; // hosts and visitors see a message instead, no request needed
@@ -184,6 +193,7 @@ export default function MyBookings() {
   useLiveUpdates(session ? [`user:${session.user_id}`] : [], (frame) => {
     if (!LIVE_EVENTS.includes(frame.type)) return;
     setBanner(liveMessage(frame));
+    setTick((t) => t + 1);
     load();
   });
 
@@ -218,7 +228,7 @@ export default function MyBookings() {
       )}
 
       <ul className="list">
-        {data?.items.map((item) => <Trip key={item.reservation_id} item={item} onChanged={load} />)}
+        {data?.items.map((item) => <Trip key={item.reservation_id} item={item} onChanged={load} tick={tick} />)}
       </ul>
 
       {data && pages > 1 && (

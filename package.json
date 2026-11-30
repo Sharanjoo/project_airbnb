@@ -43,7 +43,8 @@
     "demo:recovery": "node scripts/demo-recovery.js",
     "demo:booking": "node scripts/demo-double-booking.js",
     "demo:activity": "node scripts/demo-activity.js",
-    "demo:realtime": "node scripts/demo-realtime.js"
+    "demo:realtime": "node scripts/demo-realtime.js",
+    "demo:extras": "node scripts/demo-extras.js"
   },
   "engines": {
     "node": ">=22"

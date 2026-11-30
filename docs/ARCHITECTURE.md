@@ -17,7 +17,7 @@ flowchart LR
   ng["Notification gateway<br/>Kafka to WebSocket"]
   api["REST services<br/>user, property, booking,<br/>messaging, review, analytics"]
   aisvc["AI service<br/>FastAPI"]
-  kafka[("Kafka<br/>26 topics, each with a .dlq")]
+  kafka[("Kafka<br/>29 topics, each with a .dlq")]
   workers["Workers<br/>user, property, booking + scheduler,<br/>messaging, analytics"]
   agents["AI agents<br/>parser, matching, risk,<br/>fairness, chair"]
   mysql[("MySQL")]
@@ -32,6 +32,7 @@ flowchart LR
   aisvc -->|"ai.requests"| kafka
   kafka -->|"consume"| workers
   kafka -->|"consume"| ng
+  ng -->|"inbox"| mongo
   kafka <-->|"debate rounds"| agents
   api --> mysql
   api --> mongo
@@ -56,6 +57,7 @@ How to read it:
 - The AI agents never call each other. They only read and write Kafka topics.
 - Each service has its own model and data access layer. The two gateways also read
   MySQL and Redis, but only to check that an account has not been deleted. The
+  notification gateway also writes the inbox to MongoDB. The
   agents save their debate messages to MongoDB through the AI service store.
 
 ## Which service owns what
@@ -71,9 +73,11 @@ How to read it:
 - **review** (8005, MongoDB). No worker. The API publishes `review.created` itself.
 - **analytics** (8006, MongoDB). `analytics-worker` (`analytics-cg`) stores every
   event and trace step for the dashboards.
-- **notification gateway** (8009). Group `notify-cg`. It pushes booking, availability,
-  message and AI results to the browser. It only reads MySQL and Redis, to check that
-  the account has not been deleted.
+- **notification gateway** (8009, MongoDB). Group `notify-cg`. It pushes booking,
+  availability, message, review and AI results to the browser. It also keeps each
+  person's notifications in the MongoDB `notifications` collection (the inbox behind the
+  bell in the top bar) and answers three calls for it: list, mark read and mark all
+  read. It reads MySQL and Redis only to check that the account has not been deleted.
 - **AI service** (8007, MongoDB). The agents read and write Kafka, one consumer group
   each (`agent-<name>-cg`). See the debate section below.
 
@@ -81,7 +85,7 @@ The gateway is on 8080. Kafka UI is on 8090 if you want to look at topics.
 
 ## Kafka topics
 
-There are 26 topics, and every one has a dead-letter topic (`<topic>.dlq`, one
+There are 29 topics (the original 26 plus three for changing the dates of a booking), and every one has a dead-letter topic (`<topic>.dlq`, one
 partition). A message that fails the envelope check, or keeps failing, goes there
 with the original bytes and a header that says why. The list is in
 `infra/kafka/topics.txt`, and a test keeps it in step with the code.
@@ -103,10 +107,20 @@ topic, so it is left out of the "read by" part unless it is the only reader.
 - `booking.confirmed`, `booking.rejected`, `booking.cancelled`, `booking.completed`:
   6. The booking worker and its scheduler publish. The property worker and the
   notification gateway read, and the user worker reads `booking.confirmed`.
+- `booking.change_requested`: 6. Booking API publishes (a guest asks to move a confirmed
+  stay to other dates). The booking worker records it and the notification gateway tells
+  the host.
+- `booking.change_decided`: 6. Booking API publishes (the host accepts or declines, or
+  the guest withdraws). The booking worker reads. An accepted change moves the nights,
+  the dates and the price in one transaction, or is refused if a new night is taken.
+- `booking.changed`: 6. The booking worker publishes the result. The property worker
+  (cache) and the notification gateway read, and listing pages refresh live.
 - `payment.completed`: 3. The booking worker publishes it (simulated). Analytics reads.
 - `message.sent`: 3. Messaging API publishes. The notification gateway reads.
-- `review.created`: 3. Review API publishes. The property worker reads.
-- `review.responded`: 3. Review API publishes. Analytics reads.
+- `review.created`: 3. Review API publishes. The property worker and the notification
+  gateway read (the host is told of a new rating).
+- `review.responded`: 3. Review API publishes. The notification gateway reads (the guest
+  is told of the reply). Analytics reads.
 - `ai.requests`: 6. The AI API publishes the request, and the parser publishes the
   parsed version. The parser, chair and analysis agents read.
 - `debate.round.0`: 6. Matching, risk and fairness publish. The chair reads.

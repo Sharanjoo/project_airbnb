@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../../api/client.js';
 import { useSession } from '../../api/useSession.js';
 import { AMENITIES, CITIES, TYPES, label } from '../guest/Search.jsx';
+import { Cover, PhotoManager } from '../../components/Photos.jsx';
 
 // Slice 2: a host's own listings: create, edit price, pause, delete, block dates.
 // Conflicts (another tab or co-host changed the same listing) come back as 409
@@ -58,6 +59,7 @@ function Calendar({ listing }) {
 function ListingRow({ listing, onChanged }) {
   const [price, setPrice] = useState(listing.nightly_price);
   const [open, setOpen] = useState(false);
+  const [photosOpen, setPhotosOpen] = useState(false);
   const [msg, setMsg] = useState(null);
 
   // The search result has no version, so read the listing first: always edit the latest copy.
@@ -86,9 +88,12 @@ function ListingRow({ listing, onChanged }) {
   return (
     <li className="panel">
       <div className="row spread">
-        <div>
+        <div className="row listing-head">
+          <Cover url={listing.cover_photo_url} title={listing.title} className="mini" />
+          <div>
           <Link to={`/properties/${listing.property_id}`}><strong>{listing.title}</strong></Link>
           <p className="muted">{label(listing.property_type)} · {listing.city} · {listing.status}</p>
+          </div>
         </div>
         <div className="row">
           <input type="number" min="10" max="5000" value={price} onChange={(e) => setPrice(e.target.value)} style={{ width: 90 }} />
@@ -96,11 +101,13 @@ function ListingRow({ listing, onChanged }) {
           <button onClick={() => update({ status: listing.status === 'active' ? 'inactive' : 'active' })}>
             {listing.status === 'active' ? 'Pause' : 'Activate'}
           </button>
+          <button onClick={() => setPhotosOpen(!photosOpen)}>{photosOpen ? 'Hide photos' : 'Photos'}</button>
           <button onClick={() => setOpen(!open)}>{open ? 'Hide calendar' : 'Calendar'}</button>
           <button onClick={remove}>Delete</button>
         </div>
       </div>
       {msg && <p className="error">{msg}</p>}
+      {photosOpen && <PhotoManager propertyId={listing.property_id} onChanged={onChanged} />}
       {open && <Calendar listing={listing} />}
     </li>
   );

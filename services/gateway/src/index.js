@@ -6,7 +6,7 @@ const jwt = require('jsonwebtoken');
 const rateLimit = require('express-rate-limit');
 const { createProxyMiddleware } = require('http-proxy-middleware');
 const { randomUUID } = require('crypto');
-const { logger } = require('@airbnb/common');
+const { logger, checkJwtSecret } = require('@airbnb/common');
 const { createAccountStatus } = require('./accountStatus');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'change-me-dev-secret';
@@ -20,6 +20,7 @@ const ROUTES = {
   review: process.env.REVIEW_SERVICE_URL || 'http://localhost:8005',
   analytics: process.env.ANALYTICS_SERVICE_URL || 'http://localhost:8006',
   ai: process.env.AI_SERVICE_URL || 'http://localhost:8007',
+  notification: process.env.NOTIFICATION_SERVICE_URL || 'http://localhost:8009',
 };
 
 // Reachable without a token
@@ -27,11 +28,18 @@ const PUBLIC = [
   'POST /api/v1/user/guests/create',
   'POST /api/v1/user/hosts/create',
   'POST /api/v1/user/auth/login',
+  'POST /api/v1/user/auth/password/forgot',
+  'POST /api/v1/user/auth/password/reset',
   'POST /api/v1/property/properties/search',
   'POST /api/v1/property/properties/get',
   'POST /api/v1/review/reviews/byProperty',
   'POST /api/v1/review/reviews/get',
 ];
+
+// Listing photos are loaded by <img> tags, which cannot send a login token, so reading one is public.
+// Only GET, only the photos path, only a photo id; uploading and changing photos still needs a login.
+const PHOTO_PATH = /^\/api\/v1\/property\/photos\/pho_[A-Za-z0-9]{1,36}$/;
+const isPublicPhoto = (req) => req.method === 'GET' && PHOTO_PATH.test(req.originalUrl.split('?')[0]);
 
 const errorBody = (res, status, code, message) =>
   res.status(status).json({ error: { code, message, details: [], retryable: status >= 500 || status === 429 }, trace_id: res.req.traceId });
@@ -42,6 +50,12 @@ const errorBody = (res, status, code, message) =>
  */
 function createGateway({ accounts = createAccountStatus() } = {}) {
   const app = express();
+
+  // Basic hardening for every response: no content-type guessing, no framing, no referrer leaks.
+  app.use((req, res, next) => {
+    res.set({ 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer' });
+    next();
+  });
 
   app.use((req, res, next) => {
     req.traceId = req.get('X-Trace-Id') || randomUUID();
@@ -87,11 +101,26 @@ function createGateway({ accounts = createAccountStatus() } = {}) {
   // 2. Rate limit per verified user, otherwise per client IP. Keying on the raw
   //    Authorization header would let a client get a fresh bucket per request just
   //    by sending a different made-up token.
+  // Log in, sign-up checks, password reset and password change: far fewer tries a minute than the
+  // rest of the API, so a password cannot be guessed by hammering the login route.
+  app.use(
+    '/api/v1/user/auth',
+    rateLimit({
+      windowMs: 60 * 1000,
+      limit: Number(process.env.AUTH_RATE_LIMIT_PER_MIN || 20),
+      keyGenerator: (req) => `auth:${req.ip}`,
+      handler: (req, res) => errorBody(res, 429, 'RATE_LIMITED', 'Too many attempts. Wait a minute and try again.'),
+      standardHeaders: true,
+      legacyHeaders: false,
+    }),
+  );
+
   app.use(
     '/api',
     rateLimit({
       windowMs: 60 * 1000,
       limit: Number(process.env.RATE_LIMIT_PER_MIN || 100),
+      skip: isPublicPhoto, // a page full of pictures must not use up the allowance
       keyGenerator: (req) => (req.auth ? `user:${req.auth.sub}` : `ip:${req.ip}`),
       handler: (req, res) => errorBody(res, 429, 'RATE_LIMITED', 'Too many requests.'),
       standardHeaders: true,
@@ -109,7 +138,7 @@ function createGateway({ accounts = createAccountStatus() } = {}) {
       req.headers['x-user-role'] = req.auth.role;
       return next();
     }
-    if (PUBLIC.includes(`${req.method} ${req.originalUrl.split('?')[0]}`)) {
+    if (PUBLIC.includes(`${req.method} ${req.originalUrl.split('?')[0]}`) || isPublicPhoto(req)) {
       if (req.authError) {
         delete req.headers.authorization;
         res.set('X-Auth-Status', 'invalid'); // tells the client to drop its stored session
@@ -149,6 +178,7 @@ function createGateway({ accounts = createAccountStatus() } = {}) {
 
 if (require.main === module) {
   const port = Number(process.env.GATEWAY_PORT || 8080);
+  checkJwtSecret('gateway', logger);
   createGateway().listen(port, () => logger.info(`gateway listening on ${port}`, { routes: ROUTES }));
 }
 

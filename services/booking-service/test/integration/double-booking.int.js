@@ -17,7 +17,7 @@ const day = (d) => new Date(Date.UTC(2030, 0, 1) + d * 86400000).toISOString().s
 
 async function cleanTestRange() {
   const db = getMysql();
-  const [rows] = await db.execute("SELECT reservation_id FROM reservations WHERE check_in >= '2030-01-01'");
+  const [rows] = await db.execute("SELECT reservation_id FROM reservations WHERE check_in >= '2030-01-01' AND check_in < '2031-01-01'");
   for (const { reservation_id: id } of rows) {
     await db.execute('DELETE FROM reservation_status_history WHERE reservation_id = ?', [id]);
     await db.execute('DELETE FROM reservations WHERE reservation_id = ?', [id]); // the nights are deleted with it

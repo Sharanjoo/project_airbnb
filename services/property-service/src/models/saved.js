@@ -23,4 +23,24 @@ async function isSaved(guestId, propertyId) {
   return rows.length > 0;
 }
 
-module.exports = { setSaved, isSaved };
+/** One page of a guest's saved listings, most recently saved first. Deleted listings are left out. */
+async function listSaved(guestId, { page = 1, pageSize = 20 } = {}) {
+  const db = getMysql();
+  const [rows] = await db.query(
+    `SELECT p.property_id, p.title, p.property_type, p.city, p.state, p.nightly_price, p.rating, p.review_count,
+            p.capacity, p.status, s.saved_at
+     FROM saved_properties s JOIN properties p ON p.property_id = s.property_id
+     WHERE s.guest_id = ? AND p.status <> 'deleted'
+     ORDER BY s.saved_at DESC, p.property_id
+     LIMIT ? OFFSET ?`,
+    [guestId, pageSize, (page - 1) * pageSize],
+  );
+  const [[{ total }]] = await db.query(
+    `SELECT COUNT(*) AS total FROM saved_properties s JOIN properties p ON p.property_id = s.property_id
+     WHERE s.guest_id = ? AND p.status <> 'deleted'`,
+    [guestId],
+  );
+  return { rows, total };
+}
+
+module.exports = { setSaved, isSaved, listSaved };

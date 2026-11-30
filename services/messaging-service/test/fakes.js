@@ -104,10 +104,13 @@ function fakeDirectory() {
   const reservations = new Map([
     ['res_1', { reservation_id: 'res_1', guest_id: 'gst_1', host_id: 'hst_1', property_id: 'prp_active', status: 'CONFIRMED' }],
   ]);
+  const blocked = new Set(); // 'hst_1:gst_1'
   const names = { gst_1: 'Ana G.', gst_2: 'Ben O.', hst_1: 'Hana Host', hst_2: 'Other Host' };
   return {
     properties,
     reservations,
+    blocked,
+    async isBlocked(hostId, guestId) { return blocked.has(`${hostId}:${guestId}`); },
     async findProperty(id) { return properties.get(id) || null; },
     async findReservation(id) { return reservations.get(id) || null; },
     async describe({ userIds = [], propertyIds = [] }) {

@@ -2,6 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, getSession } from '../../api/client.js';
 import { useLiveUpdates } from '../../api/useLiveUpdates.js';
+import BlockedGuests from './BlockedGuests.jsx';
+import { GuestRating, ReviewGuest } from './GuestReview.jsx';
+import { HostDateChanges } from '../shared/DateChange.jsx';
 import {
   StatusBadge, PriceBreakdown, History, useIdempotencyKeys, dateRange, nightsBetween, money, timeAgo, replyDeadline, errorText,
 } from '../shared/bookingUi.jsx';
@@ -18,15 +21,34 @@ const FILTERS = {
   closed: { label: 'Cancelled and declined', status: ['CANCELLED', 'DECLINED', 'EXPIRED', 'REJECTED'] },
 };
 
-const LIVE_EVENTS = ['booking.requested', 'booking.confirmed', 'booking.rejected', 'booking.cancelled', 'booking.completed'];
+const LIVE_EVENTS = ['booking.requested', 'booking.confirmed', 'booking.rejected', 'booking.cancelled', 'booking.completed', 'booking.change_requested', 'booking.changed'];
 
-function Request({ item, onChanged }) {
+function Request({ item, onChanged, onBlocked, guestReviewed }) {
   const keys = useIdempotencyKeys();
   const [details, setDetails] = useState(null);
   const [mode, setMode] = useState(null); // 'decline' or 'cancel' while the reason form is open
   const [reason, setReason] = useState('');
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [blocking, setBlocking] = useState(false); // the "block this guest" form is open
+  const [blockReason, setBlockReason] = useState('');
+
+  async function blockGuest(e) {
+    e.preventDefault();
+    setBusy(true);
+    setMsg(null);
+    try {
+      await api('booking', '/blocks/add', { guest_id: item.guest_id, ...(blockReason.trim() ? { reason: blockReason.trim() } : {}) });
+      setBlocking(false);
+      setBlockReason('');
+      setMsg({ ok: 'Guest blocked. They can no longer request or message you.' });
+      onBlocked();
+    } catch (err) {
+      setMsg({ error: errorText(err) });
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function send(name, path, body, doneText) {
     setBusy(true);
@@ -71,6 +93,7 @@ function Request({ item, onChanged }) {
           <strong>{dateRange(item.check_in, item.check_out)}</strong>
           <span className="muted"> · {nightsBetween(item.check_in, item.check_out)} nights · {item.guest_count} guest{item.guest_count === 1 ? '' : 's'} · {money(item.total)}</span>
           <div className="muted">Guest {item.guest_id} · requested {timeAgo(item.booking_datetime)}</div>
+          <GuestRating guestId={item.guest_id} />
           {item.status === 'REQUESTED' && <div className="deadline">{replyDeadline(item.booking_datetime)}</div>}
         </div>
         <StatusBadge status={item.status} />
@@ -85,7 +108,22 @@ function Request({ item, onChanged }) {
         )}
         {item.status === 'CONFIRMED' && <button disabled={busy} onClick={() => setMode(mode === 'cancel' ? null : 'cancel')}>Cancel booking</button>}
         <button onClick={toggleDetails}>{details ? 'Hide details' : 'Details'}</button>
+        {item.status === 'COMPLETED' && <ReviewGuest reservationId={item.reservation_id} reviewed={guestReviewed} />}
+        <button type="button" disabled={busy} onClick={() => setBlocking(!blocking)}>Block guest</button>
       </div>
+
+      {blocking && (
+        <form className="filters" onSubmit={blockGuest}>
+          <p>Block guest {item.guest_id}? They will not be able to send you booking requests or messages. Their existing stays stay as they are. You can unblock them any time.</p>
+          <label>Reason, only you will see it (optional)
+            <input maxLength="255" value={blockReason} onChange={(e) => setBlockReason(e.target.value)} />
+          </label>
+          <div className="row">
+            <button className="primary" type="submit" disabled={busy}>Block guest</button>
+            <button type="button" onClick={() => setBlocking(false)}>Back</button>
+          </div>
+        </form>
+      )}
 
       {mode && (
         <form className="filters" onSubmit={submitReason}>
@@ -124,6 +162,9 @@ export default function HostRequests() {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [banner, setBanner] = useState(null);
+  const [reviewedIds, setReviewedIds] = useState([]); // completed stays whose guest this host already reviewed
+  const [tick, setTick] = useState(0); // bumped on every live update so the date change requests refresh
+  const [blocksVersion, setBlocksVersion] = useState(0); // bumped when a guest is blocked, so the blocked list reloads
 
   useEffect(() => {
     if (session?.role !== 'host') return;
@@ -138,8 +179,11 @@ export default function HostRequests() {
   const load = useCallback(async () => {
     if (session?.role !== 'host' || !propertyId) return;
     try {
-      setData(await api('booking', '/bookings/byProperty', { property_id: propertyId, status: FILTERS[filter].status, page, page_size: 10 }));
+      const res = await api('booking', '/bookings/byProperty', { property_id: propertyId, status: FILTERS[filter].status, page, page_size: 10 });
+      setData(res);
       setError(null);
+      const done = res.items.filter((i) => i.status === 'COMPLETED').map((i) => i.reservation_id);
+      if (done.length) api('review', '/guestReviews/reviewed', { reservation_ids: done }).then((r) => setReviewedIds(r.reviewed)).catch(() => {});
     } catch (e) {
       setError(errorText(e));
     }
@@ -155,6 +199,12 @@ export default function HostRequests() {
 
   useLiveUpdates(session ? [`user:${session.user_id}`] : [], (frame) => {
     if (!LIVE_EVENTS.includes(frame.type)) return;
+    setTick((t) => t + 1);
+    if (frame.type === 'booking.change_requested') {
+      setBanner('A guest asked to change the dates of a stay.');
+      setTimeout(() => setTick((t) => t + 1), 1200); // the push can arrive before the worker has saved the request
+      return;
+    }
     if (frame.type === 'booking.requested') {
       setBanner('You have a new booking request.');
       load();
@@ -203,14 +253,18 @@ export default function HostRequests() {
         </>
       )}
 
+      {propertyId && <HostDateChanges propertyId={propertyId} tick={tick} onChanged={load} />}
+
       {banner && <p className="notice">{banner}</p>}
       {error && <p className="error">{error}</p>}
       {listings?.length > 0 && !data && !error && <p className="muted">Loading...</p>}
       {data?.items.length === 0 && <p className="muted">Nothing here for this listing.</p>}
 
       <ul className="list">
-        {data?.items.map((item) => <Request key={item.reservation_id} item={item} onChanged={load} />)}
+        {data?.items.map((item) => <Request key={item.reservation_id} item={item} guestReviewed={reviewedIds.includes(item.reservation_id)} onChanged={load} onBlocked={() => setBlocksVersion((v) => v + 1)} />)}
       </ul>
+
+      <BlockedGuests reloadKey={blocksVersion} />
 
       {data && pages > 1 && (
         <div className="pager">

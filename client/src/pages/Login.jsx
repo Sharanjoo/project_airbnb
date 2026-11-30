@@ -133,6 +133,7 @@ export default function Login() {
         <button type="submit" className="primary" disabled={busy}>
           {busy ? 'Please wait…' : signup ? `Create ${role} account` : `Log in as ${role}`}
         </button>
+        {!signup && <Link to="/forgot-password" className="muted">Forgot your password?</Link>}
       </form>
     </section>
   );

@@ -18,6 +18,39 @@ const PROPERTY = {
   property_id: 'prp_1', host_id: 'hst_0001', title: 'Loft', status: 'active', nightly_price: '189.00', version: 1,
 };
 
+// In-memory photos with the same rules as the real table: positions 0..n-1, a limit of ten, the cover first.
+function fakePhotos(calls) {
+  const rows = []; // { photo_id, property_id, position, content_type, size_bytes, data }
+  let n = 0;
+  const forProperty = (pid) => rows.filter((r) => r.property_id === pid).sort((a, b) => a.position - b.position);
+  const renumber = (pid) => forProperty(pid).forEach((r, i) => { r.position = i; });
+  calls.photoRows = rows;
+  return {
+    async list(pid) { return forProperty(pid).map(({ data, ...meta }) => meta); },
+    async covers(ids) { return new Map(rows.filter((r) => ids.includes(r.property_id) && r.position === 0).map((r) => [r.property_id, r.photo_id])); },
+    async add(pid, { contentType, data }) {
+      if (forProperty(pid).length >= 10) return { added: false, reason: 'LIMIT' };
+      const photo = { photo_id: `pho_${++n}`, property_id: pid, position: forProperty(pid).length, content_type: contentType, size_bytes: data.length, data };
+      rows.push(photo);
+      return { added: true, photo: { photo_id: photo.photo_id, position: photo.position, content_type: contentType, size_bytes: data.length } };
+    },
+    async findData(id) { return rows.find((r) => r.photo_id === id) || null; },
+    async remove(pid, id) {
+      const i = rows.findIndex((r) => r.property_id === pid && r.photo_id === id);
+      if (i < 0) return false;
+      rows.splice(i, 1);
+      renumber(pid);
+      return true;
+    },
+    async reorder(pid, ids) {
+      const mine = forProperty(pid);
+      if (mine.length !== ids.length || !ids.every((id) => mine.some((r) => r.photo_id === id))) return false;
+      ids.forEach((id, i) => { mine.find((r) => r.photo_id === id).position = i; });
+      return true;
+    },
+  };
+}
+
 function deps(over = {}) {
   const calls = { search: [], saved: [], published: [], invalidated: [], blocks: [] };
   const d = {
@@ -36,7 +69,14 @@ function deps(over = {}) {
       cachedCalendar: async (id, compute) => ({ result: await compute(), cache: 'MISS' }),
       invalidateProperty: async (id) => { calls.invalidated.push(id); return true; },
     },
-    saved: { setSaved: async (guest, id, saved) => { calls.saved.push({ guest, id, saved }); return true; } },
+    saved: {
+      setSaved: async (guest, id, saved) => { calls.saved.push({ guest, id, saved }); return true; },
+      isSaved: async (guest, id) => guest === 'gst_0001' && id === 'prp_1',
+      listSaved: async (guest, { page, pageSize }) => (guest === 'gst_0001'
+        ? { rows: [{ property_id: 'prp_1', title: 'Loft', nightly_price: '189.00', rating: '4.70', review_count: 58, status: 'active', saved_at: '2026-11-29 10:00:00.000' }], total: 1, seen: { page, pageSize } }
+        : { rows: [], total: 0 }),
+    },
+    photos: fakePhotos(calls),
     availability: {
       AvailabilityConflict,
       getCalendar: async (id, from, to) => ({ property_id: id, from, to, availability_version: 3, unavailable: [] }),
@@ -63,9 +103,16 @@ async function withServer(fn, over) {
   app.finalize();
   const server = app.listen(0);
   const base = `http://127.0.0.1:${server.address().port}`;
-  const call = async (path, body, headers = {}) => {
-    const res = await fetch(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
-    return { status: res.status, body: await res.json(), headers: res.headers };
+  const call = async (path, body, headers = {}, method = 'POST') => {
+    const res = await fetch(base + path, {
+      method,
+      headers: { ...(method === 'POST' ? { 'Content-Type': 'application/json' } : {}), ...headers },
+      body: method === 'POST' ? JSON.stringify(body) : undefined,
+    });
+    const raw = Buffer.from(await res.arrayBuffer());
+    let parsed = null;
+    try { parsed = JSON.parse(raw.toString('utf8')); } catch { /* an image, or an empty 304 */ }
+    return { status: res.status, body: parsed, raw, headers: res.headers };
   };
   try {
     await fn({ call, calls: d.calls });
@@ -268,3 +315,127 @@ test('cache key: same filters in any key order -> same key; version and strategy
   assert.notStrictEqual(searchKey(5, 'mysql', a), searchKey(5, 'mongo', a));
   assert.match(searchKey(5, 'mysql', a), /^search:5:mysql:[0-9a-f]{64}$/);
 });
+
+// Saved list
+test('isSaved: tells a guest whether a listing is saved; hosts and anonymous callers are refused', () => withServer(async ({ call }) => {
+  const yes = await call('/properties/isSaved', { property_id: 'prp_1' }, GUEST);
+  assert.strictEqual(yes.status, 200);
+  assert.deepStrictEqual(yes.body.data, { property_id: 'prp_1', saved: true });
+  const no = await call('/properties/isSaved', { property_id: 'prp_other' }, GUEST);
+  assert.strictEqual(no.body.data.saved, false);
+  assert.strictEqual((await call('/properties/isSaved', { property_id: 'prp_1' }, HOST)).status, 403);
+  assert.strictEqual((await call('/properties/isSaved', { property_id: 'prp_1' })).status, 401);
+  assert.strictEqual((await call('/properties/isSaved', {}, GUEST)).status, 400);
+}));
+
+test('saved: a guest gets their own list with numbers as numbers; another guest sees none; hosts are refused', () => withServer(async ({ call }) => {
+  const mine = await call('/properties/saved', {}, GUEST);
+  assert.strictEqual(mine.status, 200);
+  assert.strictEqual(mine.body.data.total, 1);
+  assert.strictEqual(mine.body.data.items[0].nightly_price, 189);
+  assert.strictEqual(mine.body.data.items[0].rating, 4.7);
+  assert.strictEqual(mine.body.data.page, 1);
+  assert.strictEqual(mine.body.data.page_size, 20);
+  const other = await call('/properties/saved', {}, { 'X-User-Id': 'gst_0002', 'X-User-Role': 'guest' });
+  assert.strictEqual(other.body.data.total, 0);
+  assert.strictEqual((await call('/properties/saved', {}, HOST)).status, 403);
+  assert.strictEqual((await call('/properties/saved', { page_size: 500 }, GUEST)).status, 400);
+}));
+
+// Photos
+const PNG_B64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==';
+const png = `data:image/png;base64,${PNG_B64}`;
+const jpeg = `data:image/jpeg;base64,${Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0x10, 0x4a, 0x46]).toString('base64')}`;
+
+test('photos: the host adds a photo, it becomes the cover, the listing and the search show it, a property.updated event is published', () => withServer(async ({ call, calls }) => {
+  const added = await call('/properties/photos/add', { property_id: 'prp_1', image: png }, HOST);
+  assert.strictEqual(added.status, 201);
+  assert.strictEqual(added.body.data.position, 0);
+  assert.match(added.body.data.url, /^\/api\/v1\/property\/photos\/pho_/);
+  assert.deepStrictEqual(calls.invalidated, ['prp_1'], 'cached searches are cleared, they show the cover');
+  assert.strictEqual(calls.published.at(-1).topic, 'property.updated');
+  assert.deepStrictEqual(calls.published.at(-1).env.payload.changed_fields, ['photos']);
+
+  const detail = await call('/properties/get', { property_id: 'prp_1' });
+  assert.strictEqual(detail.body.data.photos.length, 1);
+  const found = await call('/properties/search', {});
+  assert.strictEqual(found.body.data.items[0].cover_photo_url, added.body.data.url);
+}));
+
+test('photos: the host reads their own photo list without it counting as a listing view', () => withServer(async ({ call, calls }) => {
+  await call('/properties/photos/add', { property_id: 'prp_1', image: png }, HOST);
+  const before = calls.published.filter((p) => p.topic === 'property.viewed').length;
+  const list = await call('/properties/photos/list', { property_id: 'prp_1' }, HOST);
+  assert.strictEqual(list.body.data.photos.length, 1);
+  assert.strictEqual(calls.published.filter((p) => p.topic === 'property.viewed').length, before, 'no view event');
+  assert.strictEqual((await call('/properties/photos/list', { property_id: 'prp_1' }, OTHER_HOST)).status, 403);
+  assert.strictEqual((await call('/properties/photos/list', { property_id: 'prp_1' }, GUEST)).status, 403);
+}));
+
+test('photos: only the host of the listing can change them, and guests and visitors cannot', () => withServer(async ({ call }) => {
+  assert.strictEqual((await call('/properties/photos/add', { property_id: 'prp_1', image: png }, OTHER_HOST)).status, 403);
+  assert.strictEqual((await call('/properties/photos/add', { property_id: 'prp_1', image: png }, GUEST)).status, 403);
+  assert.strictEqual((await call('/properties/photos/add', { property_id: 'prp_1', image: png })).status, 401);
+  assert.strictEqual((await call('/properties/photos/add', { property_id: 'prp_x', image: png }, HOST)).status, 404);
+  assert.strictEqual((await call('/properties/photos/add', { property_id: 'prp_gone', image: png }, HOST)).status, 410);
+}));
+
+test('photos: only real JPEG, PNG and WebP are accepted, not SVG, not a mislabelled file, not a huge one', () => withServer(async ({ call, calls }) => {
+  const bad = async (image) => (await call('/properties/photos/add', { property_id: 'prp_1', image }, HOST));
+  const svg = await bad(`data:image/svg+xml;base64,${Buffer.from('<svg onload="alert(1)"/>').toString('base64')}`);
+  assert.strictEqual(svg.status, 400);
+  const lie = await bad(`data:image/jpeg;base64,${PNG_B64}`); // a PNG that says it is a JPEG
+  assert.strictEqual(lie.status, 400);
+  assert.match(lie.body.error.details[0].issue, /not really JPEG/);
+  assert.strictEqual((await bad('not a data url')).status, 400);
+  assert.strictEqual((await bad(`data:image/png;base64,${Buffer.from('plain text, not an image').toString('base64')}`)).status, 400);
+  const big = await bad(`data:image/jpeg;base64,${Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc(666000)]).toString('base64')}`);
+  assert.strictEqual(big.status, 400);
+  assert.match(big.body.error.details[0].issue, /too large/, 'just over the limit gets a clear message');
+  const huge = await bad(`data:image/jpeg;base64,${Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc(900 * 1024)]).toString('base64')}`);
+  assert.strictEqual(huge.status, 413, 'far over the limit is stopped by the body size limit with a clear 413');
+  assert.strictEqual(huge.body.error.code, 'PAYLOAD_TOO_LARGE');
+  assert.strictEqual(calls.photoRows.length, 0, 'nothing was stored');
+  assert.strictEqual((await call('/properties/photos/add', { property_id: 'prp_1', image: jpeg }, HOST)).status, 201, 'a real JPEG works');
+}));
+
+test('photos: at most ten per listing', () => withServer(async ({ call }) => {
+  for (let i = 0; i < 10; i++) assert.strictEqual((await call('/properties/photos/add', { property_id: 'prp_1', image: png }, HOST)).status, 201);
+  const eleventh = await call('/properties/photos/add', { property_id: 'prp_1', image: png }, HOST);
+  assert.strictEqual(eleventh.status, 409);
+  assert.strictEqual(eleventh.body.error.code, 'PHOTO_LIMIT');
+}));
+
+test('photos: reorder makes the chosen one the cover, remove closes the gap and the cover follows', () => withServer(async ({ call }) => {
+  const ids = [];
+  for (let i = 0; i < 3; i++) ids.push((await call('/properties/photos/add', { property_id: 'prp_1', image: png }, HOST)).body.data.photo_id);
+  const order = [ids[2], ids[0], ids[1]];
+  const re = await call('/properties/photos/reorder', { property_id: 'prp_1', photo_ids: order }, HOST);
+  assert.deepStrictEqual(re.body.data.photos.map((p) => p.photo_id), order);
+  assert.strictEqual((await call('/properties/search', {})).body.data.items[0].cover_photo_url.endsWith(ids[2]), true);
+
+  assert.strictEqual((await call('/properties/photos/reorder', { property_id: 'prp_1', photo_ids: [ids[0]] }, HOST)).status, 400, 'must name every photo');
+  assert.strictEqual((await call('/properties/photos/reorder', { property_id: 'prp_1', photo_ids: [ids[0], ids[0], ids[1]] }, HOST)).status, 400, 'each photo once');
+  assert.strictEqual((await call('/properties/photos/reorder', { property_id: 'prp_1', photo_ids: order }, OTHER_HOST)).status, 403);
+
+  const gone = await call('/properties/photos/remove', { property_id: 'prp_1', photo_id: ids[2] }, HOST);
+  assert.deepStrictEqual(gone.body.data.photos.map((p) => [p.photo_id, p.position]), [[ids[0], 0], [ids[1], 1]]);
+  assert.strictEqual((await call('/properties/photos/remove', { property_id: 'prp_1', photo_id: ids[2] }, HOST)).status, 404, 'already gone');
+  assert.strictEqual((await call('/properties/photos/remove', { property_id: 'prp_1', photo_id: ids[0] }, OTHER_HOST)).status, 403);
+}));
+
+test('photos: the image is public, cached for good, never sniffed or run, and a repeat gets 304', () => withServer(async ({ call }) => {
+  const added = (await call('/properties/photos/add', { property_id: 'prp_1', image: png }, HOST)).body.data;
+  const id = added.photo_id;
+  const res = await call(`/photos/${id}`, undefined, {}, 'GET');
+  assert.strictEqual(res.status, 200);
+  assert.strictEqual(res.headers.get('content-type'), 'image/png');
+  assert.strictEqual(res.headers.get('x-content-type-options'), 'nosniff');
+  assert.match(res.headers.get('cache-control'), /immutable/);
+  assert.match(res.headers.get('content-security-policy'), /sandbox/);
+  assert.deepStrictEqual(res.raw, Buffer.from(PNG_B64, 'base64'), 'the exact bytes that were uploaded');
+  const again = await call(`/photos/${id}`, undefined, { 'If-None-Match': `"${id}"` }, 'GET');
+  assert.strictEqual(again.status, 304);
+  assert.strictEqual((await call('/photos/pho_nope', undefined, {}, 'GET')).status, 404);
+  assert.strictEqual((await call('/photos/..%2F..%2Fetc', undefined, {}, 'GET')).status, 404);
+}));

@@ -14,7 +14,7 @@
 const { randomUUID } = require('crypto');
 const path = require('path');
 const jwt = require('jsonwebtoken');
-const { getMysql } = require('@airbnb/common');
+const { getMysql, getMongo } = require('@airbnb/common');
 
 // Settings (JWT secret, database and Kafka addresses) come from .env, as in the README quick start.
 try { process.loadEnvFile(path.join(__dirname, '..', '.env')); } catch { /* .env is optional when the variables are already set */ }
@@ -47,8 +47,9 @@ async function main() {
   const db = getMysql(); // connection settings come from the shared helper and .env
   // query (not execute) so a list passed to IN (?) is expanded into the statement
   const q = async (sql, params) => (await db.query(sql, params))[0];
+  const traces = []; // every request's trace id, so the notifications it caused can be removed at the end
   const call = (path, guestId, body, key = randomUUID(), traceId = randomUUID()) =>
-    fetch(`${GATEWAY}/api/v1/booking${path}`, {
+    traces.push(traceId) && fetch(`${GATEWAY}/api/v1/booking${path}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json', 'Idempotency-Key': key, 'X-Trace-Id': traceId,
@@ -66,6 +67,8 @@ async function main() {
       await q('DELETE FROM reservations WHERE reservation_id = ?', [r.reservation_id]);
     }
     await q("DELETE FROM guests WHERE guest_id LIKE 'gst_demo%'");
+    // the inbox entries these requests made, for the guests and for the host
+    await (await getMongo()).collection('notifications').deleteMany({ $or: [{ user_id: /^gst_demo/ }, { trace_id: { $in: traces } }] });
   };
 
   try {

@@ -4,7 +4,7 @@
 const express = require('express');
 const Joi = require('joi');
 const {
-  asyncHandler, validateBody, requireRole, Errors, createEnvelope, TOPICS,
+  asyncHandler, validateBody, requireRole, Errors, AppError, createEnvelope, TOPICS,
 } = require('@airbnb/common');
 const defaultRepo = require('./models/booking');
 const { priceBreakdown, nightsBetween } = require('./pricing');
@@ -29,6 +29,20 @@ const pagination = {
 const statusFilter = Joi.array().items(Joi.string().valid(...STATUSES));
 
 const getSchema = Joi.object({ reservation_id: Joi.string().required() });
+const changeRequestSchema = Joi.object({
+  reservation_id: Joi.string().required(),
+  check_in: Joi.string().pattern(DATE).required(),
+  check_out: Joi.string().pattern(DATE).required(),
+});
+const changeDecisionSchema = Joi.object({
+  change_id: Joi.string().required(),
+  decision: Joi.string().valid('approve', 'decline', 'cancel').required(),
+  reason: Joi.string().trim().min(1).max(500),
+}).when(Joi.object({ decision: 'decline' }).unknown(), { then: Joi.object({ reason: Joi.required() }) });
+const changeByReservationSchema = Joi.object({ reservation_id: Joi.string().required() });
+const changePendingSchema = Joi.object({ property_id: Joi.string().required() });
+const blockSchema = Joi.object({ guest_id: Joi.string().max(64).required(), reason: Joi.string().trim().max(255) });
+const unblockSchema = Joi.object({ guest_id: Joi.string().max(64).required() });
 const approveSchema = Joi.object({ reservation_id: Joi.string().required() });
 const declineSchema = Joi.object({ reservation_id: Joi.string().required(), reason: Joi.string().trim().min(1).max(500).required() });
 const cancelSchema = Joi.object({
@@ -154,6 +168,11 @@ function buildRouter({ bus, repo = defaultRepo }) {
       if (property.status !== 'active') throw Errors.gone();
       if (guest_count > property.capacity) throw Errors.businessRule(`Property sleeps at most ${property.capacity}.`);
 
+      // A host can block a guest. The answer is the same for every blocked guest and says nothing more.
+      if (await repo.isGuestBlocked(property.host_id, req.user.id)) {
+        throw new AppError(403, 'GUEST_BLOCKED', 'This host is not accepting requests from you.');
+      }
+
       // Same guest, property and dates while still active returns 409 (API doc section 2).
       // A repeat with the same key was already answered above.
       const duplicate = await repo.findActiveDuplicate(req.user.id, property_id, check_in, check_out);
@@ -198,6 +217,196 @@ function buildRouter({ bus, repo = defaultRepo }) {
       return res.status(202).json(body);
     }),
   );
+
+  // Changing the dates of a confirmed stay. The guest asks, the host accepts or declines, and only
+  // an accepted change touches the booking and its nights (the worker does that in one transaction).
+  const changeView = (c, extra = {}) => {
+    const breakdown = typeof c.price_breakdown === 'string' ? JSON.parse(c.price_breakdown) : c.price_breakdown;
+    const status = c.status === 'PENDING' && !Number(c.fresh ?? 1) ? 'EXPIRED' : c.status;
+    return {
+      change_id: c.change_id,
+      reservation_id: c.reservation_id,
+      status,
+      old_check_in: c.old_check_in, old_check_out: c.old_check_out,
+      new_check_in: c.new_check_in, new_check_out: c.new_check_out,
+      new_total: breakdown ? breakdown.total : null,
+      reason: c.reason,
+      requested_at: repo.toIso(c.created_at),
+      decided_at: c.decided_at ? repo.toIso(c.decided_at) : null,
+      ...extra,
+    };
+  };
+
+  r.post(
+    '/bookings/change/request',
+    requireRole('guest'),
+    requireIdempotencyKey,
+    validateBody(changeRequestSchema),
+    asyncHandler(async (req, res) => {
+      const { reservation_id, check_in, check_out } = req.body;
+      if (await replayIfSeen(req, res)) return;
+
+      const row = await mustFindReservation(reservation_id);
+      if (row.guest_id !== req.user.id) throw Errors.forbidden();
+      if (row.status !== 'CONFIRMED') throw Errors.conflict('INVALID_STATE_TRANSITION', `Only a confirmed stay can be moved, this one is ${row.status}.`);
+      const today = new Date().toISOString().slice(0, 10);
+      if (row.check_in <= today) throw Errors.businessRule('The stay has already started, so the dates can no longer be changed.');
+      if (check_in < today) throw Errors.validation([{ field: 'check_in', issue: 'must be today or later' }]);
+      const nights = nightsBetween(check_in, check_out);
+      if (!Number.isInteger(nights) || nights < 1 || nights > 30) throw Errors.validation([{ field: 'check_out', issue: 'stay must be 1 to 30 nights' }]);
+      if (check_in === row.check_in && check_out === row.check_out) throw Errors.validation([{ field: 'check_in', issue: 'these are already the dates of the stay' }]);
+
+      const property = await repo.findPropertyForBooking(row.property_id);
+      if (!property) throw Errors.notFound('Property');
+      if (property.status !== 'active') throw Errors.gone();
+      if (await repo.isGuestBlocked(row.host_id, req.user.id)) throw new AppError(403, 'GUEST_BLOCKED', 'This host is not accepting requests from you.');
+      if (await repo.freshPendingChange(reservation_id)) {
+        throw Errors.conflict('CHANGE_PENDING', 'You already asked to change this stay. Withdraw that request first, or wait for the host.');
+      }
+
+      const changeId = `chg_${req.idempotencyKey.replace(/-/g, '')}`;
+      const env = createEnvelope({
+        eventType: TOPICS.BOOKING_CHANGE_REQUESTED,
+        traceId: req.traceId,
+        actorId: req.user.id,
+        actorType: 'guest',
+        entityType: 'reservation',
+        entityId: reservation_id,
+        idempotencyKey: req.idempotencyKey,
+        payload: {
+          change_id: changeId,
+          reservation_id,
+          property_id: row.property_id,
+          guest_id: row.guest_id,
+          host_id: row.host_id,
+          old_check_in: row.check_in,
+          old_check_out: row.check_out,
+          check_in,
+          check_out,
+          price_breakdown: priceBreakdown(property, nights),
+        },
+      });
+      try {
+        await bus.publish(TOPICS.BOOKING_CHANGE_REQUESTED, env, row.property_id);
+      } catch (err) {
+        throw Errors.dependency('Kafka');
+      }
+      const body = { data: { change_id: changeId, reservation_id, status: 'PENDING' }, trace_id: req.traceId };
+      await repo.saveIdempotentResponse(req.idempotencyKey, fingerprint(req), 202, body, req.user.id);
+      return res.status(202).json(body);
+    }),
+  );
+
+  r.post(
+    '/bookings/change/decide',
+    requireRole('guest', 'host'),
+    requireIdempotencyKey,
+    validateBody(changeDecisionSchema),
+    asyncHandler(async (req, res) => {
+      const { change_id, decision, reason } = req.body;
+      if (await replayIfSeen(req, res)) return;
+
+      const change = await repo.findChange(change_id);
+      if (!change) throw Errors.notFound('Change request'); // the worker may still be saving it; the page tries again
+      const row = await mustFindReservation(change.reservation_id);
+      if (decision === 'cancel') {
+        if (req.user.role !== 'admin' && row.guest_id !== req.user.id) throw Errors.forbidden();
+      } else {
+        assertOwningHost(req, row);
+      }
+      if (change.status !== 'PENDING') throw Errors.conflict('INVALID_STATE_TRANSITION', `This request was already ${change.status.toLowerCase()}.`);
+      if (!Number(change.fresh)) throw Errors.conflict('INVALID_STATE_TRANSITION', 'This request expired because it was not answered within 24 hours.');
+      if (decision === 'approve') {
+        assertState(row, ['CONFIRMED'], 'move');
+        const today = new Date().toISOString().slice(0, 10);
+        if (row.check_in <= today) throw Errors.businessRule('The stay has already started, so the dates can no longer be changed.');
+      }
+
+      const env = createEnvelope({
+        eventType: TOPICS.BOOKING_CHANGE_DECIDED,
+        traceId: req.traceId,
+        actorId: req.user.id,
+        actorType: req.user.role === 'admin' ? 'admin' : req.user.role,
+        entityType: 'reservation',
+        entityId: row.reservation_id,
+        idempotencyKey: req.idempotencyKey,
+        payload: {
+          change_id,
+          reservation_id: row.reservation_id,
+          property_id: row.property_id,
+          guest_id: row.guest_id,
+          host_id: row.host_id,
+          decision: { approve: 'APPROVED', decline: 'DECLINED', cancel: 'CANCELLED' }[decision],
+          reason: reason || null,
+          decided_by: req.user.id,
+        },
+      });
+      try {
+        await bus.publish(TOPICS.BOOKING_CHANGE_DECIDED, env, row.property_id);
+      } catch (err) {
+        throw Errors.dependency('Kafka');
+      }
+      const body = { data: { change_id, reservation_id: row.reservation_id, status: 'PENDING' }, trace_id: req.traceId };
+      await repo.saveIdempotentResponse(req.idempotencyKey, fingerprint(req), 202, body, req.user.id);
+      return res.status(202).json(body);
+    }),
+  );
+
+  // The change requests of one stay, newest first. For the guest and the host on it.
+  r.post(
+    '/bookings/change/byReservation',
+    requireRole('guest', 'host'),
+    validateBody(changeByReservationSchema),
+    asyncHandler(async (req, res) => {
+      const row = await mustFindReservation(req.body.reservation_id);
+      if (req.user.role !== 'admin' && row.guest_id !== req.user.id && row.host_id !== req.user.id) throw Errors.notFound('Reservation');
+      const items = (await repo.listChanges(row.reservation_id)).map((c) => changeView(c));
+      return res.status(200).json({ data: { items, total: items.length }, trace_id: req.traceId });
+    }),
+  );
+
+  // Open requests on one listing, for its host.
+  r.post(
+    '/bookings/change/pending',
+    requireRole('host'),
+    validateBody(changePendingSchema),
+    asyncHandler(async (req, res) => {
+      const property = await repo.findPropertyOwner(req.body.property_id);
+      if (!property) throw Errors.notFound('Property');
+      if (req.user.role !== 'admin' && property.host_id !== req.user.id) throw Errors.forbidden();
+      const items = (await repo.pendingChangesForProperty(req.body.property_id)).map((c) => changeView(c, {
+        guest_id: c.guest_id, guest_count: c.guest_count, old_total: Number(c.old_total),
+      }));
+      return res.status(200).json({ data: { items, total: items.length }, trace_id: req.traceId });
+    }),
+  );
+
+  // A host blocks or unblocks a guest (a block stops new requests and new messages;
+  //      stays that are already confirmed are left alone)
+  r.post('/blocks/add', requireRole('host'), validateBody(blockSchema), asyncHandler(async (req, res) => {
+    const { guest_id, reason } = req.body;
+    if (guest_id === req.user.id) throw Errors.validation([{ field: 'guest_id', issue: 'you cannot block yourself' }]);
+    const guest = await repo.findGuest(guest_id);
+    if (!guest || guest.is_deleted) throw Errors.notFound('Guest');
+    const created = await repo.addBlock(req.user.id, guest_id, reason);
+    return res.status(created ? 201 : 200).json({ data: { guest_id, blocked: true, already_blocked: !created }, trace_id: req.traceId });
+  }));
+
+  r.post('/blocks/remove', requireRole('host'), validateBody(unblockSchema), asyncHandler(async (req, res) => {
+    const removed = await repo.removeBlock(req.user.id, req.body.guest_id);
+    return res.status(200).json({ data: { guest_id: req.body.guest_id, blocked: false, was_blocked: removed }, trace_id: req.traceId });
+  }));
+
+  r.post('/blocks/list', requireRole('host'), validateBody(Joi.object({})), asyncHandler(async (req, res) => {
+    const rows = await repo.listBlocks(req.user.id);
+    const items = rows.map((b) => ({
+      guest_id: b.guest_id,
+      guest_name: `${b.first_name}${b.last_initial ? ` ${b.last_initial}.` : ''}`,
+      reason: b.reason,
+      blocked_at: b.created_at,
+    }));
+    return res.status(200).json({ data: { items, total: items.length }, trace_id: req.traceId });
+  }));
 
   const reply = (req, res, data) => res.status(200).json({ data, trace_id: req.traceId });
 

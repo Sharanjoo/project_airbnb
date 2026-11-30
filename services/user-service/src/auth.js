@@ -3,7 +3,7 @@
 // `sub` as X-User-Id and `role` as X-User-Role to every service.
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const { logger } = require('@airbnb/common');
+const { logger, checkJwtSecret } = require('@airbnb/common');
 
 const DEV_SECRET = 'change-me-dev-secret';
 const JWT_ALGORITHM = 'HS256';
@@ -26,9 +26,7 @@ const rounds = () => {
   return Number.isInteger(n) && n >= 4 && n <= 15 ? n : 10;
 };
 
-if (process.env.NODE_ENV === 'production' && secret() === DEV_SECRET) {
-  logger.warn('JWT_SECRET is the development default; set a real secret before deploying');
-}
+checkJwtSecret('user-service', logger); // warns in development, refuses to start in production
 
 const hashPassword = (plain) => bcrypt.hash(plain, rounds());
 

@@ -92,6 +92,7 @@ async function main() {
     if (traces.length) {
       await mongo.collection('events').deleteMany({ trace_id: { $in: traces } });
       await mongo.collection('traces').deleteMany({ trace_id: { $in: traces } });
+      await mongo.collection('notifications').deleteMany({ $or: [{ user_id: { $in: [BOOKER, VIEWER] } }, { trace_id: { $in: traces } }] });
     }
   };
 

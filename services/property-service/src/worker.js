@@ -1,5 +1,6 @@
 // Property worker (consumer group property-cg). Separate process from the API.
 //   booking.confirmed / cancelled / completed -> invalidate cached search + calendar
+//   booking.changed (only an accepted change of dates): the same, the stay moved to other nights
 //   booking.rejected (only a host decline)    -> the same; a request that lost the race held no nights
 //   review.created                           -> recompute rating and review_count from MongoDB reviews
 //   property.created / property.updated      -> refresh the MongoDB read model used by the "mongo" strategy
@@ -28,6 +29,12 @@ async function onBookingChanged(env) {
  */
 async function onBookingRejected(env) {
   if (env.payload.new_status !== 'DECLINED') return;
+  await onBookingChanged(env);
+}
+
+/** A date change frees some nights and takes others, but only an accepted one changes anything. */
+async function onBookingDatesChanged(env) {
+  if (env.payload.decision !== 'ACCEPTED') return;
   await onBookingChanged(env);
 }
 
@@ -61,6 +68,7 @@ const handlers = {
   [TOPICS.BOOKING_CANCELLED]: onBookingChanged,
   [TOPICS.BOOKING_COMPLETED]: onBookingChanged,
   [TOPICS.BOOKING_REJECTED]: onBookingRejected,
+  [TOPICS.BOOKING_CHANGED]: onBookingDatesChanged,
   [TOPICS.REVIEW_CREATED]: onReviewCreated,
   [TOPICS.PROPERTY_CREATED]: onPropertyChanged,
   [TOPICS.PROPERTY_UPDATED]: onPropertyChanged,

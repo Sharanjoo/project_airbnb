@@ -31,6 +31,9 @@ function errorHandler(logger) {
     if (err.type === 'entity.parse.failed') {
       err = Errors.validation([{ field: 'body', issue: 'malformed JSON' }]);
     }
+    if (err.type === 'entity.too.large') {
+      err = new AppError(413, 'PAYLOAD_TOO_LARGE', 'The request body is too large.', { details: [{ field: 'body', issue: 'too large' }] });
+    }
     if (!(err instanceof AppError)) {
       logger.error('unhandled error', { trace_id: traceId, error: err.message, stack: err.stack });
       err = new AppError(500, 'INTERNAL_ERROR', 'Unexpected error.', { retryable: true });

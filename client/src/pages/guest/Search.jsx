@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../../api/client.js';
+import { Cover } from '../../components/Photos.jsx';
 
 // Slice 2: property search with every filter from the spec (§5).
 export const CITIES = ['San Jose', 'San Francisco', 'Oakland', 'Palo Alto', 'Santa Cruz', 'Monterey', 'South Lake Tahoe', 'Napa', 'Sacramento', 'Fresno'];
@@ -127,6 +128,7 @@ export default function Search() {
         <div className="grid">
           {result?.items.map((p) => (
             <Link key={p.property_id} to={`/properties/${p.property_id}${dates}`} className="card">
+              <Cover url={p.cover_photo_url} title={p.title} />
               <div className="card-top">
                 <span className="type">{label(p.property_type)} · {p.city}</span>
                 <span>{p.rating ? `★ ${p.rating.toFixed(2)} (${p.review_count})` : 'New'}</span>

@@ -43,6 +43,7 @@ Only keys and the main columns are drawn. The full column list is in the script.
 ```mermaid
 erDiagram
   hosts ||--o{ properties : "owns"
+  properties ||--o{ property_photos : "shows"
   properties ||--o{ availability_blocks : "has"
   guests ||--o{ saved_properties : "saves"
   properties ||--o{ saved_properties : "saved as"
@@ -51,6 +52,9 @@ erDiagram
   properties ||--o{ reservations : "booked as"
   reservations ||--o{ reservation_nights : "holds"
   reservations ||--o{ reservation_status_history : "logs"
+  reservations ||--o{ reservation_changes : "asks to move"
+  hosts ||--o{ host_blocked_guests : "blocks"
+  guests ||--o{ host_blocked_guests : "blocked by"
 
   guests {
     varchar guest_id PK
@@ -103,6 +107,46 @@ erDiagram
     varchar guest_id PK
     varchar property_id PK
     datetime saved_at
+  }
+
+  host_blocked_guests {
+    varchar host_id PK
+    varchar guest_id PK
+    varchar reason
+    datetime created_at
+  }
+
+  property_photos {
+    varchar photo_id PK
+    varchar property_id FK
+    tinyint position
+    enum content_type
+    int size_bytes
+    mediumblob data
+    datetime created_at
+  }
+
+  reservation_changes {
+    varchar change_id PK
+    varchar reservation_id FK
+    varchar requested_by
+    date old_check_in
+    date old_check_out
+    date new_check_in
+    date new_check_out
+    json price_breakdown
+    enum status
+    varchar reason
+    datetime created_at
+    datetime decided_at
+  }
+
+  password_resets {
+    char token_hash PK
+    enum account_type
+    varchar account_id
+    datetime expires_at
+    datetime used_at
   }
   reservations {
     varchar reservation_id PK
@@ -166,6 +210,10 @@ is tied to its reservation by `reservation_id`.
   that carries an old version gets a 409 (13.3).
 - `version` on `guests`, `hosts`, `properties` and `reservations`: optimistic locking
   for profile and listing updates.
+- `ON DELETE CASCADE` on `fk_photo_property`: a listing's photos go with it. The photo upload is checked by its first bytes (JPEG, PNG or WebP only, never SVG), at most 650 KB and ten per listing, and positions stay 0, 1, 2 with no gaps (0 is the cover), all inside a transaction that holds the listing row locked.
+- `ON DELETE CASCADE` on `fk_change_reservation`: a stay's date change requests go with it. A request is decided once: only a `PENDING` one can change status, and the stay's nights move in the same transaction as the acceptance.
+- `PRIMARY KEY (token_hash)` on `password_resets`: only a hash of the reset token is stored, the link works once (`used_at`) and for 30 minutes (`expires_at`).
+- `PRIMARY KEY (host_id, guest_id)` on `host_blocked_guests`: one block per host and guest. Blocking someone twice changes nothing.
 - `PRIMARY KEY (consumer_group, idempotency_key)` on `processed_events`: a consumer
   group handles each message once.
 
@@ -188,6 +236,10 @@ is tied to its reservation by `reservation_id`.
   one reservation.
 - `reservation_status_history`: `ix_hist_res` (reservation_id, at) for rebuilding
   one reservation in order.
+- `property_photos`: `ix_photos_property` (property_id, position) for a listing's photos in order and for the cover (position 0).
+- `reservation_changes`: `ix_change_reservation` (reservation_id, status, created_at) for a stay's requests and the open one.
+- `password_resets`: `ix_reset_account` (account_type, account_id, created_at) for limiting how often one account can ask.
+- `host_blocked_guests`: `ix_blocked_guest` (guest_id), for looking up the hosts who blocked one guest.
 - `idempotency_keys`: `ix_idem_created` (created_at) for removing keys older than 24
   hours.
 
@@ -243,6 +295,11 @@ flowchart LR
   end
   subgraph review["Review service"]
     reviews["reviews"]
+    guestreviews["guest_reviews<br/>what hosts wrote about guests"]
+  end
+  subgraph notify["Notification gateway"]
+    notifications["notifications<br/>the inbox, one per person per event"]
+    prefs["notification_preferences"]
   end
   subgraph analytics["Analytics service"]
     events["events<br/>every Kafka event"]
@@ -268,8 +325,8 @@ flowchart LR
 The lines are references by id, not joins. Mongo does not enforce them. A trace id is
 what ties an event, its trace steps, its debate messages and its feedback together.
 
-`threads`, `messages`, `reviews`, `events`, `traces`, `ai_tasks`, `debate_messages`,
-`feedback` and `agent_versions` are created by the init script. `property_search` and
+`threads`, `messages`, `reviews`, `guest_reviews`, `notifications`, `notification_preferences`, `events`, `traces`, `ai_tasks`, `debate_messages`,
+`feedback` and `agent_versions` are created by the init script. `notifications` and `notification_preferences` (and their indexes) are created by the notification gateway, and `guest_reviews` by the review service, the first time they run, so older databases pick them up without a reset. The user service also writes the simulated reset emails to `outbox_emails`. `property_search` and
 `rejected_envelopes` are created by the service code the first time it needs them.
 
 ### Indexes
@@ -293,6 +350,11 @@ what ties an event, its trace steps, its debate messages and its feedback togeth
   `{event_id}` unique so a redelivered message is stored once.
 - `feedback`: `{trace_id}` for the feedback on one recommendation.
 - `agent_versions`: `{version_id}` unique, for the versioned agent changes.
+- `guest_reviews`: `{reservation_id}` unique (one review of a guest per stay), `{review_id}` unique, and `{guest_id, created_datetime: -1}` for a guest's reputation.
+- `notification_preferences`: `{user_id}` unique, one document per person who changed a choice.
+- `notifications`: `{user_id, event_id}` unique, so an event that arrives twice makes
+  one notification per person. `{user_id, created_at: -1}` gives a person's inbox,
+  newest first, and `{user_id, read_at}` counts what is unread.
 
 ### Sample documents
 
@@ -401,6 +463,24 @@ what ties an event, its trace steps, its debate messages and its feedback togeth
 }
 ```
 
+`notifications` (one per person per event, the text is plain words and never holds a message)
+
+```json
+{
+  "notification_id": "ntf_6f1d0c2e9b7a4d3f8a1e5c0b2d4f6a81",
+  "user_id": "hst_0001",
+  "event_id": "9a7c1e52-3b0d-4c8f-a1de-5b2f7c9e0a14",
+  "event_type": "review.created",
+  "trace_id": "0c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f",
+  "kind": "review",
+  "title": "New 5-star review",
+  "body": "A guest reviewed one of your listings.",
+  "link": "/host/reviews",
+  "created_at": "2026-11-29T18:20:11.402Z",
+  "read_at": null
+}
+```
+
 `agent_versions` (the first version, written by the init script)
 
 ```json
@@ -425,8 +505,8 @@ Section 4 lists the minimum attributes for each entity. This shows where each on
 - **Reservation:** MySQL `reservations`, plus `host_id`, `total_price` and `trace_id`.
   The nights are in `reservation_nights`.
 - **Message and conversation:** MongoDB `threads` and `messages`. A message has a
-  `read_at` field, which stays empty until the other person reads it. There is no
-  separate `delivery_status` field.
+  `delivered_at` and a `read_at` field, and the API adds `delivery_status` (sent, delivered or read).
+  `delivered_at` is filled when the other person's page fetches the message, `read_at` when they read it.
 - **Review:** MongoDB `reviews`. Every listed attribute is a field.
 - **Availability block:** MySQL `availability_blocks`. Every listed attribute is a
   column.
