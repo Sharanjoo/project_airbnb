@@ -42,6 +42,7 @@ and RAM to the report by hand. (Written for Git Bash; the runs here were on macO
 | 4. One consumer group vs three | `bash tests/load/run-consumer-groups.sh` | `results/consumer-groups-summary.csv` |
 | 6. Failure recovery (worker killed, MySQL stopped) | `bash tests/load/run-recovery.sh` | `results/recovery-summary.csv` |
 | §6.2 Rejected messages under load | `bash tests/load/run-rejections.sh` | `results/rejected-messages-summary.csv` |
+| Slide 5: AI throughput, B / B+S / B+S+K / B+S+K+Other | `bash tests/load/run-ai-configs.sh` (needs `ollama pull llama3.2:3b` and `ollama pull nomic-embed-text`, and slice 5's #30) | `results/ai-configs-summary.csv` |
 | 3. AI debate timings | `node tests/load/booking-setup.js --guests 100`, then `node tests/load/ai-timings.js --tasks 30 --concurrency 3 --label det-c3` | `results/ai-summary.csv` |
 | Charts for the report | `node tests/load/make-charts.js` | `docs/performance/*.svg` |
 
