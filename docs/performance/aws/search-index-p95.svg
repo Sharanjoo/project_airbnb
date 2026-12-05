@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Search p95 latency with and without the indexes">
+<rect width="760" height="400" fill="#ffffff"/>
+<text x="64" y="26" font-size="16" font-weight="600" fill="#1f2328">Search p95 latency with and without the indexes</text>
+<text x="64" y="45" font-size="12" fill="#5d6670">ix_properties_search and ix_properties_rating dropped, then restored</text>
+<rect x="64" y="56" width="10" height="10" rx="2" fill="#2a78d6"/>
+<text x="79" y="65" font-size="12" fill="#1f2328">With indexes</text>
+<rect x="169.2" y="56" width="10" height="10" rx="2" fill="#eb6834"/>
+<text x="184.2" y="65" font-size="12" fill="#1f2328">Without indexes</text>
+<line x1="64" x2="740" y1="344" y2="344" stroke="#e6e8eb" stroke-width="1"/>
+<text x="56" y="348" font-size="11" fill="#5d6670" text-anchor="end">0</text>
+<line x1="64" x2="740" y1="211" y2="211" stroke="#e6e8eb" stroke-width="1"/>
+<text x="56" y="215" font-size="11" fill="#5d6670" text-anchor="end">1000</text>
+<line x1="64" x2="740" y1="78" y2="78" stroke="#e6e8eb" stroke-width="1"/>
+<text x="56" y="82" font-size="11" fill="#5d6670" text-anchor="end">2000</text>
+<text x="16" y="211" font-size="11" fill="#5d6670" text-anchor="middle" transform="rotate(-90 16 211)">p95 milliseconds</text>
+<path d="M106.6,344 V343.744 Q106.6,339.744 110.6,339.744 H126.6 Q130.6,339.744 130.6,343.744 V344 Z" fill="#2a78d6"><title>With indexes, 1 user: 32 ms</title></path>
+<text x="118.6" y="335.744" font-size="10" fill="#1f2328" text-anchor="middle">32</text>
+<path d="M132.6,344 V343.079 Q132.6,339.079 136.6,339.079 H152.6 Q156.6,339.079 156.6,343.079 V344 Z" fill="#eb6834"><title>Without indexes, 1 user: 37 ms</title></path>
+<text x="144.6" y="335.079" font-size="10" fill="#1f2328" text-anchor="middle">37</text>
+<text x="131.6" y="362" font-size="12" fill="#1f2328" text-anchor="middle">1 user</text>
+<path d="M241.79999999999998,344 V322.597 Q241.79999999999998,318.597 245.79999999999998,318.597 H261.79999999999995 Q265.79999999999995,318.597 265.79999999999995,322.597 V344 Z" fill="#2a78d6"><title>With indexes, 10 users: 191 ms</title></path>
+<text x="253.79999999999998" y="314.597" font-size="10" fill="#1f2328" text-anchor="middle">191</text>
+<path d="M267.79999999999995,344 V318.20799999999997 Q267.79999999999995,314.20799999999997 271.79999999999995,314.20799999999997 H287.79999999999995 Q291.79999999999995,314.20799999999997 291.79999999999995,318.20799999999997 V344 Z" fill="#eb6834"><title>Without indexes, 10 users: 224 ms</title></path>
+<text x="279.79999999999995" y="310.20799999999997" font-size="10" fill="#1f2328" text-anchor="middle">224</text>
+<text x="266.79999999999995" y="362" font-size="12" fill="#1f2328" text-anchor="middle">10 users</text>
+<path d="M377,344 V299.987 Q377,295.987 381,295.987 H397 Q401,295.987 401,299.987 V344 Z" fill="#2a78d6"><title>With indexes, 25 users: 361 ms</title></path>
+<text x="389" y="291.987" font-size="10" fill="#1f2328" text-anchor="middle">361</text>
+<path d="M403,344 V288.017 Q403,284.017 407,284.017 H423 Q427,284.017 427,288.017 V344 Z" fill="#eb6834"><title>Without indexes, 25 users: 451 ms</title></path>
+<text x="415" y="280.017" font-size="10" fill="#1f2328" text-anchor="middle">451</text>
+<text x="402" y="362" font-size="12" fill="#1f2328" text-anchor="middle">25 users</text>
+<path d="M512.1999999999999,344 V263.146 Q512.1999999999999,259.146 516.1999999999999,259.146 H532.1999999999999 Q536.1999999999999,259.146 536.1999999999999,263.146 V344 Z" fill="#2a78d6"><title>With indexes, 50 users: 638 ms</title></path>
+<text x="524.1999999999999" y="255.14600000000002" font-size="10" fill="#1f2328" text-anchor="middle">638</text>
+<path d="M538.1999999999999,344 V232.423 Q538.1999999999999,228.423 542.1999999999999,228.423 H558.1999999999999 Q562.1999999999999,228.423 562.1999999999999,232.423 V344 Z" fill="#eb6834"><title>Without indexes, 50 users: 869 ms</title></path>
+<text x="550.1999999999999" y="224.423" font-size="10" fill="#1f2328" text-anchor="middle">869</text>
+<text x="537.1999999999999" y="362" font-size="12" fill="#1f2328" text-anchor="middle">50 users</text>
+<path d="M647.4,344 V193.98600000000002 Q647.4,189.98600000000002 651.4,189.98600000000002 H667.4 Q671.4,189.98600000000002 671.4,193.98600000000002 V344 Z" fill="#2a78d6"><title>With indexes, 100 users: 1158 ms</title></path>
+<text x="659.4" y="185.98600000000002" font-size="10" fill="#1f2328" text-anchor="middle">1158</text>
+<path d="M673.4,344 V133.471 Q673.4,129.471 677.4,129.471 H693.4 Q697.4,129.471 697.4,133.471 V344 Z" fill="#eb6834"><title>Without indexes, 100 users: 1613 ms</title></path>
+<text x="685.4" y="125.471" font-size="10" fill="#1f2328" text-anchor="middle">1613</text>
+<text x="672.4" y="362" font-size="12" fill="#1f2328" text-anchor="middle">100 users</text>
+<line x1="64" x2="740" y1="344" y2="344" stroke="#c9ced3"/>
+</svg>

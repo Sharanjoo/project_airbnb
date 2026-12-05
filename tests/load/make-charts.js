@@ -1,13 +1,17 @@
 // Draws the performance report's charts (SVG) from the result files in tests/load/results/.
 //   node tests/load/make-charts.js        -> docs/performance/*.svg
+//   node tests/load/make-charts.js aws    writes docs/performance/aws/*.svg, from results/aws/ (the AWS runs)
 // Every bar prints its value, so no number depends on colour alone. Palette: blue,
 // orange, aqua (validated for colour-blind separation; aqua is below 3:1 contrast,
 // hence the printed values and the tables in docs/performance-report.md).
 const fs = require('fs');
 const path = require('path');
 
-const RES = path.join(__dirname, 'results');
-const OUT = path.join(__dirname, '..', '..', 'docs', 'performance');
+const AWS = process.argv[2] === 'aws';
+const RES = path.join(__dirname, 'results', AWS ? 'aws' : '');
+const OUT = path.join(__dirname, '..', '..', 'docs', 'performance', AWS ? 'aws' : '');
+// A subtitle states what the run showed, so the AWS charts need their own wording.
+const sub = (laptop, aws) => (AWS ? aws : laptop);
 const COLORS = ['#2a78d6', '#eb6834', '#1baf7a'];
 const INK = '#1f2328';
 const MUTED = '#5d6670';
@@ -81,7 +85,7 @@ function columns({ title, subtitle, groups, series, yLabel, unit = '', barMax = 
 
 const write = (name, svg) => {
   fs.writeFileSync(path.join(OUT, name), `${svg}\n`);
-  console.log(`docs/performance/${name}`);
+  console.log(`docs/performance/${AWS ? 'aws/' : ''}${name}`);
 };
 fs.mkdirSync(OUT, { recursive: true });
 const n = (v) => (v === '' || v === undefined ? null : Number(v));
@@ -93,7 +97,7 @@ const cache = readCsv('search-cache-summary.csv');
 const users = idx.map((r) => `${r.threads} user${r.threads === '1' ? '' : 's'}`);
 write('search-throughput.svg', columns({
   title: 'Property search throughput by concurrency',
-  subtitle: '10,003 listings, through the gateway, 60 s per level, 0% errors in every run',
+  subtitle: sub('10,003 listings, through the gateway, 60 s per level, 0% errors in every run', '10,003 listings, through the gateway on the AWS instance, 60 s per level, 0% errors in every run'),
   groups: users,
   series: [
     { name: 'MySQL, with indexes', values: idx.map((r) => n(r.throughput_per_s)) },
@@ -105,7 +109,7 @@ write('search-throughput.svg', columns({
 }));
 write('search-latency.svg', columns({
   title: 'Property search latency (MySQL, with indexes)',
-  subtitle: 'Latency grows with users once throughput is saturated (~1,150 req/s)',
+  subtitle: sub('Latency grows with users once throughput is saturated (~1,150 req/s)', 'Latency grows with users once throughput is saturated (~100 req/s)'),
   groups: users,
   series: [
     { name: 'p50', values: idx.map((r) => n(r.p50_ms)) },
@@ -127,17 +131,20 @@ write('search-index-p95.svg', columns({
   unit: ' ms',
 }));
 
-// cache measured at the property service (20 s, 50 users) vs through the gateway
-const probe = readCsv('search-cache-probe-summary.csv');
-const probeRate = (label) => n(probe.find((r) => r.label === label).throughput_per_s);
-write('search-cache.svg', columns({
-  title: 'Redis cache: property service vs through the gateway (50 users)',
-  subtitle: 'Cache gives 3.3x at the service; through the gateway the single Node.js gateway is the ceiling',
-  groups: ['Service, no cache', 'Service, cache', 'Gateway, cache'],
-  series: [{ name: 'Throughput', values: [probeRate('nocache-direct-to-property-service'), probeRate('cache-direct-to-property-service'), probeRate('cache-via-gateway')] }],
-  yLabel: 'requests per second',
-  unit: ' req/s',
-}));
+// (AWS: the probe at the property service was only run on the laptop, so there is no chart for it)
+if (!AWS) {
+  // cache measured at the property service (20 s, 50 users) vs through the gateway
+  const probe = readCsv('search-cache-probe-summary.csv');
+  const probeRate = (label) => n(probe.find((r) => r.label === label).throughput_per_s);
+  write('search-cache.svg', columns({
+    title: 'Redis cache: property service vs through the gateway (50 users)',
+    subtitle: 'Cache gives 3.3x at the service; through the gateway the single Node.js gateway is the ceiling',
+    groups: ['Service, no cache', 'Service, cache', 'Gateway, cache'],
+    series: [{ name: 'Throughput', values: [probeRate('nocache-direct-to-property-service'), probeRate('cache-direct-to-property-service'), probeRate('cache-via-gateway')] }],
+    yLabel: 'requests per second',
+    unit: ' req/s',
+  }));
+}
 
 // 2: booking end to end
 const book = readCsv('booking-summary.csv');
@@ -157,7 +164,7 @@ write('booking-latency.svg', columns({
 const kafka = readCsv('kafka-scaling-summary.csv');
 write('kafka-scaling.svg', columns({
   title: 'Booking worker throughput: 1 vs 3 consumers (backlog drain)',
-  subtitle: 'booking.requested has 6 partitions; ~15,000 queued bookings per run, all written once',
+  subtitle: sub('booking.requested has 6 partitions; ~15,000 queued bookings per run, all written once', 'booking.requested has 6 partitions; 3,600 to 4,200 queued bookings per run, all written once'),
   groups: kafka.map((r) => `${r.workers} worker${r.workers === '1' ? '' : 's'}`),
   series: [{ name: 'Bookings written per second', values: kafka.map((r) => n(r.rows_per_s)) }],
   yLabel: 'bookings per second',
@@ -169,7 +176,7 @@ const groups = readCsv('consumer-groups-summary.csv');
 const rate = (label, group) => n((groups.find((r) => r.label === label && r.group === group) || {}).per_s);
 write('consumer-groups.svg', columns({
   title: 'booking.requested backlog: one consumer group vs three',
-  subtitle: 'Each group keeps its own offsets and handled every event; the booking worker is as fast either way',
+  subtitle: sub('Each group keeps its own offsets and handled every event; the booking worker is as fast either way', 'Each group keeps its own offsets and handled every event; two more groups slow the booking worker by 7%'),
   groups: ['Booking worker alone', 'Three groups at once'],
   series: [
     { name: 'booking-worker-cg', values: [rate('groups-1', 'booking'), rate('groups-3', 'booking')] },
@@ -184,7 +191,7 @@ write('consumer-groups.svg', columns({
 const ai = readCsv('ai-summary.csv').filter((r) => r.parser === 'deterministic');
 write('ai-debate.svg', columns({
   title: 'AI debate timings, rule-based parser (p50)',
-  subtitle: 'From the task being queued; 3 concurrent debates is feature 13.11. 60/60 debates finished',
+  subtitle: sub('From the task being queued; 3 concurrent debates is feature 13.11. 60/60 debates finished', 'From the task being queued; 3 concurrent debates is feature 13.11. 30/30 debates finished'),
   groups: ai.map((r) => `${r.concurrency} at a time`),
   series: [
     { name: 'First agent update', values: ai.map((r) => n(r.first_agent_p50_ms)) },

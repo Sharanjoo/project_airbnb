@@ -1,4 +1,4 @@
-# Performance on AWS (draft, Deliverable D)
+# Performance on AWS (Deliverable D)
 
 The same experiments as [performance-report.md](performance-report.md), run on the AWS
 deployment on 2026-12-05 with the scripts in `tests/load/`. **Every number in the tables
@@ -6,6 +6,23 @@ below is from AWS unless the column says "laptop".** The laptop numbers are copi
 performance-report.md (Apple M4 Pro, 2026-11-25 to 11-28) for comparison only.
 
 Raw results: `tests/load/results/aws/` (one `*-summary.csv` and `*-run-info.txt` per experiment).
+
+## Charts
+
+Drawn from the committed result files with `node tests/load/make-charts.js aws` (the same
+script as the laptop charts, reading `tests/load/results/aws/`). Every table value below was
+checked against those files.
+
+![Search throughput on AWS](performance/aws/search-throughput.svg)
+![Search latency on AWS](performance/aws/search-latency.svg)
+![Search p95 with and without the indexes on AWS](performance/aws/search-index-p95.svg)
+![Booking latency on AWS](performance/aws/booking-latency.svg)
+![Kafka consumer scaling on AWS](performance/aws/kafka-scaling.svg)
+![Consumer groups on AWS](performance/aws/consumer-groups.svg)
+![AI debate timings on AWS](performance/aws/ai-debate.svg)
+
+Not charted on AWS: the cache probe at the property service and the slide 5 AI throughput
+runs, which were only measured on the laptop (see the end of this page).
 
 ## Test setup
 
@@ -177,9 +194,14 @@ Laptop, same test: API p95 14 / 6 / 8 ms and pipeline p95 9 / 5 / 13 ms at 10 / 
 - Both end states were exactly consistent: one reservation, one history row and one
   `processed_events` row per booking, booked nights matching.
 - A: one event was delivered again after the restart and skipped as a duplicate; 0 went to
-  the DLQ. The 136 s is mostly waiting for Kafka to hand the killed worker's partitions to
-  the new one, then about 1,700 bookings at ~75/s. `npm run demo:recovery` shows the same
-  wait on this instance (about 2 minutes before the restarted worker catches up).
+  the DLQ. The first draft put the 136 s down to Kafka handing the killed worker's
+  partitions to the new one. **Correction (2026-12-05):** the 136 s includes the time `docker compose start booking-worker` takes, and that command first re-runs
+  `kafka-init` (59 topics), which takes about two minutes on this instance. It was found while fixing
+  `npm run demo:recovery`, where the same cause took a full run from 968 s to 91 s. So 136 s is an
+  upper bound that this wait dominates, not a measure of Kafka's rebalance; the bookings themselves
+  (about 1,700 at ~75/s) take about 23 s. Experiment 6A should be rerun with the restart changed to
+  `docker compose up -d --no-deps booking-worker` before the recovery time is quoted. The Kafka scaling
+  and consumer-group scripts use the same restart command and were not re-checked for this effect.
 - B: the worker retried 8 times (delays 290–993 ms); 2 bookings used up their retries and
   went to `booking.requested.dlq`, as designed (laptop: 6). They are accepted but need a
   replay from the DLQ (see performance-report.md §6).
@@ -234,8 +256,9 @@ envelopes published straight to `booking.requested`.
    the geo report.
 3. **The booking worker at ~75–90/s.** Above that, bookings queue in Kafka (safely: nothing
    lost) and the pipeline time grows; three workers give 2.1×.
-4. **Kafka rebalance after a crash.** A killed worker's partitions wait for its session to
-   time out before a new worker gets them (about 2 minutes here).
+4. **Restarting the worker with `docker compose start`.** It re-runs `kafka-init` first (about
+   2 minutes here), which dominates experiment 6A's 136 s. The Kafka rebalance itself was not
+   measured separately.
 
 For the demo none of these matter: it makes a few requests a minute. A larger instance
 (t3.2xlarge, 8 vCPU) or running JMeter from a second machine would be the next step for

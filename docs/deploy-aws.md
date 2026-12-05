@@ -141,3 +141,34 @@ measured on a laptop.
 | Booking or AI page says 429 | The load-test override is still on, or off when it should be on; see section 6 |
 | URL changed after a restart | The Elastic IP is not associated; associate it again, then `SKIP_SEED=1 bash deploy/aws/start.sh` |
 | Disk full | `docker system df`; `docker builder prune -f` |
+| SSH or the website times out | The instance is stopped (it is stopped between sessions to save money). Start it in the EC2 console, wait 2 to 3 minutes, then `docker compose up -d && sleep 60 && npm run smoke` |
+| After a start, many services show "Exited (137)" | Expected: the containers have no restart policy and were stopped with the instance. `docker compose up -d` brings them back; `kafka-init` showing "Exited (0)" is normal, it only creates the topics |
+| Fewer than 59 topics in the list | `docker compose up -d kafka-init` creates the missing ones |
+| `demo:booking` stops with a foreign key error on `saved_properties` | Fixed in PR #39 (its cleanup also matched the `gst_demo_act` guests that `demo:activity` creates). Until that is merged, do not run `demo:booking` while the dashboard demo data exists; if it was run, rebuild the dashboard data with `npm run demo:activity -- --cleanup` and then `npm run demo:activity` |
+| `smoke:ai` or the AI page says a listing is missing | The 200-property pool is not loaded: `npm run gen:properties` |
+| `git status` shows `demo_faults.json` changed after `bench.demo faults` | The demo rewrites its own report. Put it back with `git checkout -- services/ai-service/bench/reports/demo_faults.json` |
+| `docker compose start <service>` hangs for minutes | It also starts the services that service depends on, which re-runs `kafka-init`; that takes about two minutes on this instance. Use `docker compose up -d --no-deps <service>` to start only that container |
+| Live updates (bell, "dates no longer available") do not arrive | Caddy sends `/ws*` to the notification gateway: `docker compose ps notification-gateway` and `docker compose logs --tail 50 notification-gateway` |
+
+## Before the demo: checklist
+
+Do this on the day, in this order, and post in the group chat when the instance is on.
+
+1. EC2 console: start the instance `staybook`, wait 2 to 3 minutes. Post in the chat that it is on.
+2. SSH in and bring everything up: `cd project_airbnb && docker compose up -d && sleep 60 && npm run smoke`.
+3. Check that 24 containers are running (`docker compose ps`); `kafka-init` is the one that has exited, and that is correct.
+4. Check the public address loads: the sslip.io URL shows the search page and the certificate is valid.
+5. Run `npm run smoke:ai`, then each command row of the run sheet that you present at least once. `demo:recovery` takes about 90 seconds once PR #40 is merged. Before that fix it took about 16 minutes on this instance, because every `docker compose start` re-ran `kafka-init` (59 topics).
+6. After the dashboard rows, leave the demo data in place; do not run `demo:booking` until PR #39 is merged.
+7. When everyone is done, stop the instance and post that it is off. Never `docker compose down`.
+
+## What to show in the AWS console
+
+When the TA asks to see AWS, these are the pages that show it:
+
+- EC2, Instances, `staybook`: Instance state is Running, the instance type is t3.xlarge, the region is us-east-1, and the public address is the Elastic IP behind the sslip.io URL.
+- The Security tab: inbound ports 22, 80 and 443 only. Every container port is bound to 127.0.0.1, so the databases and Kafka are not reachable from the internet.
+- The Monitoring tab: CPU utilization, network in and out, and disk, for the time of the JMeter runs. The CPU graph is the evidence for the bottleneck described in performance-aws.md.
+- Billing, Budgets: the monthly cost budget and its alerts.
+
+The console's basic metrics do not include memory or container logs, because the CloudWatch agent is not installed. Show those on the instance: `docker stats --no-stream`, `docker compose ps` and `docker compose logs --tail 50 <service>`, and Kafka UI through the SSH tunnel in section 4.
