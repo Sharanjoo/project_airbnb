@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="AI debate timings, rule-based parser (p50)">
+<rect width="760" height="400" fill="#ffffff"/>
+<text x="64" y="26" font-size="16" font-weight="600" fill="#1f2328">AI debate timings, rule-based parser (p50)</text>
+<text x="64" y="45" font-size="12" fill="#5d6670">From the task being queued; 3 concurrent debates is feature 13.11. 30/30 debates finished</text>
+<rect x="64" y="56" width="10" height="10" rx="2" fill="#2a78d6"/>
+<text x="79" y="65" font-size="12" fill="#1f2328">First agent update</text>
+<rect x="208.8" y="56" width="10" height="10" rx="2" fill="#eb6834"/>
+<text x="223.8" y="65" font-size="12" fill="#1f2328">First challenge</text>
+<rect x="333.8" y="56" width="10" height="10" rx="2" fill="#1baf7a"/>
+<text x="348.8" y="65" font-size="12" fill="#1f2328">Verdict</text>
+<line x1="64" x2="740" y1="344" y2="344" stroke="#e6e8eb" stroke-width="1"/>
+<text x="56" y="348" font-size="11" fill="#5d6670" text-anchor="end">0</text>
+<line x1="64" x2="740" y1="211" y2="211" stroke="#e6e8eb" stroke-width="1"/>
+<text x="56" y="215" font-size="11" fill="#5d6670" text-anchor="end">500</text>
+<line x1="64" x2="740" y1="78" y2="78" stroke="#e6e8eb" stroke-width="1"/>
+<text x="56" y="82" font-size="11" fill="#5d6670" text-anchor="end">1000</text>
+<text x="16" y="211" font-size="11" fill="#5d6670" text-anchor="middle" transform="rotate(-90 16 211)">milliseconds</text>
+<path d="M364,344 V295.598 Q364,291.598 368,291.598 H384 Q388,291.598 388,295.598 V344 Z" fill="#2a78d6"><title>First agent update, 3 at a time: 197 ms</title></path>
+<text x="376" y="287.598" font-size="10" fill="#1f2328" text-anchor="middle">197</text>
+<path d="M390,344 V279.106 Q390,275.106 394,275.106 H410 Q414,275.106 414,279.106 V344 Z" fill="#eb6834"><title>First challenge, 3 at a time: 259 ms</title></path>
+<text x="402" y="271.106" font-size="10" fill="#1f2328" text-anchor="middle">259</text>
+<path d="M416,344 V214.202 Q416,210.202 420,210.202 H436 Q440,210.202 440,214.202 V344 Z" fill="#1baf7a"><title>Verdict, 3 at a time: 503 ms</title></path>
+<text x="428" y="206.202" font-size="10" fill="#1f2328" text-anchor="middle">503</text>
+<text x="402" y="362" font-size="12" fill="#1f2328" text-anchor="middle">3 at a time</text>
+<line x1="64" x2="740" y1="344" y2="344" stroke="#c9ced3"/>
+</svg>

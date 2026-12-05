@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Property search throughput by concurrency">
+<rect width="760" height="400" fill="#ffffff"/>
+<text x="64" y="26" font-size="16" font-weight="600" fill="#1f2328">Property search throughput by concurrency</text>
+<text x="64" y="45" font-size="12" fill="#5d6670">10,003 listings, through the gateway on the AWS instance, 60 s per level, 0% errors in every run</text>
+<rect x="64" y="56" width="10" height="10" rx="2" fill="#2a78d6"/>
+<text x="79" y="65" font-size="12" fill="#1f2328">MySQL, with indexes</text>
+<rect x="215.39999999999998" y="56" width="10" height="10" rx="2" fill="#eb6834"/>
+<text x="230.39999999999998" y="65" font-size="12" fill="#1f2328">MySQL, without the search indexes</text>
+<rect x="459.19999999999993" y="56" width="10" height="10" rx="2" fill="#1baf7a"/>
+<text x="474.19999999999993" y="65" font-size="12" fill="#1f2328">With Redis cache</text>
+<line x1="64" x2="740" y1="344" y2="344" stroke="#e6e8eb" stroke-width="1"/>
+<text x="56" y="348" font-size="11" fill="#5d6670" text-anchor="end">0</text>
+<line x1="64" x2="740" y1="211" y2="211" stroke="#e6e8eb" stroke-width="1"/>
+<text x="56" y="215" font-size="11" fill="#5d6670" text-anchor="end">250</text>
+<line x1="64" x2="740" y1="78" y2="78" stroke="#e6e8eb" stroke-width="1"/>
+<text x="56" y="82" font-size="11" fill="#5d6670" text-anchor="end">500</text>
+<text x="16" y="211" font-size="11" fill="#5d6670" text-anchor="middle" transform="rotate(-90 16 211)">requests per second</text>
+<path d="M93.6,344 V323.262 Q93.6,319.262 97.6,319.262 H113.6 Q117.6,319.262 117.6,323.262 V344 Z" fill="#2a78d6"><title>MySQL, with indexes, 1 user: 46.5 req/s</title></path>
+<text x="105.6" y="315.262" font-size="10" fill="#1f2328" text-anchor="middle">46.5</text>
+<path d="M119.6,344 V328.7948 Q119.6,324.7948 123.6,324.7948 H139.6 Q143.6,324.7948 143.6,328.7948 V344 Z" fill="#eb6834"><title>MySQL, without the search indexes, 1 user: 36.1 req/s</title></path>
+<text x="131.6" y="320.7948" font-size="10" fill="#1f2328" text-anchor="middle">36.1</text>
+<path d="M145.6,344 V264.476 Q145.6,260.476 149.6,260.476 H165.6 Q169.6,260.476 169.6,264.476 V344 Z" fill="#1baf7a"><title>With Redis cache, 1 user: 157 req/s</title></path>
+<text x="157.6" y="256.476" font-size="10" fill="#1f2328" text-anchor="middle">157</text>
+<text x="131.6" y="362" font-size="12" fill="#1f2328" text-anchor="middle">1 user</text>
+<path d="M228.79999999999998,344 V297.726 Q228.79999999999998,293.726 232.79999999999998,293.726 H248.79999999999998 Q252.79999999999998,293.726 252.79999999999998,297.726 V344 Z" fill="#2a78d6"><title>MySQL, with indexes, 10 users: 94.5 req/s</title></path>
+<text x="240.79999999999998" y="289.726" font-size="10" fill="#1f2328" text-anchor="middle">94.5</text>
+<path d="M254.79999999999998,344 V310.494 Q254.79999999999998,306.494 258.79999999999995,306.494 H274.79999999999995 Q278.79999999999995,306.494 278.79999999999995,310.494 V344 Z" fill="#eb6834"><title>MySQL, without the search indexes, 10 users: 70.5 req/s</title></path>
+<text x="266.79999999999995" y="302.494" font-size="10" fill="#1f2328" text-anchor="middle">70.5</text>
+<path d="M280.79999999999995,344 V171.16320000000002 Q280.79999999999995,167.16320000000002 284.79999999999995,167.16320000000002 H300.79999999999995 Q304.79999999999995,167.16320000000002 304.79999999999995,171.16320000000002 V344 Z" fill="#1baf7a"><title>With Redis cache, 10 users: 332.4 req/s</title></path>
+<text x="292.79999999999995" y="163.16320000000002" font-size="10" fill="#1f2328" text-anchor="middle">332</text>
+<text x="266.79999999999995" y="362" font-size="12" fill="#1f2328" text-anchor="middle">10 users</text>
+<path d="M364,344 V295.2256 Q364,291.2256 368,291.2256 H384 Q388,291.2256 388,295.2256 V344 Z" fill="#2a78d6"><title>MySQL, with indexes, 25 users: 99.2 req/s</title></path>
+<text x="376" y="287.2256" font-size="10" fill="#1f2328" text-anchor="middle">99.2</text>
+<path d="M390,344 V309.43 Q390,305.43 394,305.43 H410 Q414,305.43 414,309.43 V344 Z" fill="#eb6834"><title>MySQL, without the search indexes, 25 users: 72.5 req/s</title></path>
+<text x="402" y="301.43" font-size="10" fill="#1f2328" text-anchor="middle">72.5</text>
+<path d="M416,344 V166.7476 Q416,162.7476 420,162.7476 H436 Q440,162.7476 440,166.7476 V344 Z" fill="#1baf7a"><title>With Redis cache, 25 users: 340.7 req/s</title></path>
+<text x="428" y="158.7476" font-size="10" fill="#1f2328" text-anchor="middle">341</text>
+<text x="402" y="362" font-size="12" fill="#1f2328" text-anchor="middle">25 users</text>
+<path d="M499.19999999999993,344 V293.6828 Q499.19999999999993,289.6828 503.19999999999993,289.6828 H519.1999999999999 Q523.1999999999999,289.6828 523.1999999999999,293.6828 V344 Z" fill="#2a78d6"><title>MySQL, with indexes, 50 users: 102.1 req/s</title></path>
+<text x="511.19999999999993" y="285.6828" font-size="10" fill="#1f2328" text-anchor="middle">102</text>
+<path d="M525.1999999999999,344 V310.0152 Q525.1999999999999,306.0152 529.1999999999999,306.0152 H545.1999999999999 Q549.1999999999999,306.0152 549.1999999999999,310.0152 V344 Z" fill="#eb6834"><title>MySQL, without the search indexes, 50 users: 71.4 req/s</title></path>
+<text x="537.1999999999999" y="302.0152" font-size="10" fill="#1f2328" text-anchor="middle">71.4</text>
+<path d="M551.1999999999999,344 V164.3004 Q551.1999999999999,160.3004 555.1999999999999,160.3004 H571.1999999999999 Q575.1999999999999,160.3004 575.1999999999999,164.3004 V344 Z" fill="#1baf7a"><title>With Redis cache, 50 users: 345.3 req/s</title></path>
+<text x="563.1999999999999" y="156.3004" font-size="10" fill="#1f2328" text-anchor="middle">345</text>
+<text x="537.1999999999999" y="362" font-size="12" fill="#1f2328" text-anchor="middle">50 users</text>
+<path d="M634.4,344 V292.5124 Q634.4,288.5124 638.4,288.5124 H654.4 Q658.4,288.5124 658.4,292.5124 V344 Z" fill="#2a78d6"><title>MySQL, with indexes, 100 users: 104.3 req/s</title></path>
+<text x="646.4" y="284.5124" font-size="10" fill="#1f2328" text-anchor="middle">104</text>
+<path d="M660.4,344 V309.2704 Q660.4,305.2704 664.4,305.2704 H680.4 Q684.4,305.2704 684.4,309.2704 V344 Z" fill="#eb6834"><title>MySQL, without the search indexes, 100 users: 72.8 req/s</title></path>
+<text x="672.4" y="301.2704" font-size="10" fill="#1f2328" text-anchor="middle">72.8</text>
+<path d="M686.4,344 V164.72600000000003 Q686.4,160.72600000000003 690.4,160.72600000000003 H706.4 Q710.4,160.72600000000003 710.4,164.72600000000003 V344 Z" fill="#1baf7a"><title>With Redis cache, 100 users: 344.5 req/s</title></path>
+<text x="698.4" y="156.72600000000003" font-size="10" fill="#1f2328" text-anchor="middle">345</text>
+<text x="672.4" y="362" font-size="12" fill="#1f2328" text-anchor="middle">100 users</text>
+<line x1="64" x2="740" y1="344" y2="344" stroke="#c9ced3"/>
+</svg>

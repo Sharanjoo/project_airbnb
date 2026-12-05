@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Property search latency (MySQL, with indexes)">
+<rect width="760" height="400" fill="#ffffff"/>
+<text x="64" y="26" font-size="16" font-weight="600" fill="#1f2328">Property search latency (MySQL, with indexes)</text>
+<text x="64" y="45" font-size="12" fill="#5d6670">Latency grows with users once throughput is saturated (~100 req/s)</text>
+<rect x="64" y="56" width="10" height="10" rx="2" fill="#2a78d6"/>
+<text x="79" y="65" font-size="12" fill="#1f2328">p50</text>
+<rect x="109.8" y="56" width="10" height="10" rx="2" fill="#eb6834"/>
+<text x="124.8" y="65" font-size="12" fill="#1f2328">p95</text>
+<rect x="155.6" y="56" width="10" height="10" rx="2" fill="#1baf7a"/>
+<text x="170.6" y="65" font-size="12" fill="#1f2328">p99</text>
+<line x1="64" x2="740" y1="344" y2="344" stroke="#e6e8eb" stroke-width="1"/>
+<text x="56" y="348" font-size="11" fill="#5d6670" text-anchor="end">0</text>
+<line x1="64" x2="740" y1="211" y2="211" stroke="#e6e8eb" stroke-width="1"/>
+<text x="56" y="215" font-size="11" fill="#5d6670" text-anchor="end">1000</text>
+<line x1="64" x2="740" y1="78" y2="78" stroke="#e6e8eb" stroke-width="1"/>
+<text x="56" y="82" font-size="11" fill="#5d6670" text-anchor="end">2000</text>
+<text x="16" y="211" font-size="11" fill="#5d6670" text-anchor="middle" transform="rotate(-90 16 211)">milliseconds</text>
+<path d="M93.6,344 V344 Q93.6,341.207 96.393,341.207 H114.80699999999999 Q117.6,341.207 117.6,344 V344 Z" fill="#2a78d6"><title>p50, 1 user: 21 ms</title></path>
+<text x="105.6" y="337.207" font-size="10" fill="#1f2328" text-anchor="middle">21</text>
+<path d="M119.6,344 V343.744 Q119.6,339.744 123.6,339.744 H139.6 Q143.6,339.744 143.6,343.744 V344 Z" fill="#eb6834"><title>p95, 1 user: 32 ms</title></path>
+<text x="131.6" y="335.744" font-size="10" fill="#1f2328" text-anchor="middle">32</text>
+<path d="M145.6,344 V342.946 Q145.6,338.946 149.6,338.946 H165.6 Q169.6,338.946 169.6,342.946 V344 Z" fill="#1baf7a"><title>p99, 1 user: 38 ms</title></path>
+<text x="157.6" y="334.946" font-size="10" fill="#1f2328" text-anchor="middle">38</text>
+<text x="131.6" y="362" font-size="12" fill="#1f2328" text-anchor="middle">1 user</text>
+<path d="M228.79999999999998,344 V335.23199999999997 Q228.79999999999998,331.23199999999997 232.79999999999998,331.23199999999997 H248.79999999999998 Q252.79999999999998,331.23199999999997 252.79999999999998,335.23199999999997 V344 Z" fill="#2a78d6"><title>p50, 10 users: 96 ms</title></path>
+<text x="240.79999999999998" y="327.23199999999997" font-size="10" fill="#1f2328" text-anchor="middle">96</text>
+<path d="M254.79999999999998,344 V322.597 Q254.79999999999998,318.597 258.79999999999995,318.597 H274.79999999999995 Q278.79999999999995,318.597 278.79999999999995,322.597 V344 Z" fill="#eb6834"><title>p95, 10 users: 191 ms</title></path>
+<text x="266.79999999999995" y="314.597" font-size="10" fill="#1f2328" text-anchor="middle">191</text>
+<path d="M280.79999999999995,344 V315.548 Q280.79999999999995,311.548 284.79999999999995,311.548 H300.79999999999995 Q304.79999999999995,311.548 304.79999999999995,315.548 V344 Z" fill="#1baf7a"><title>p99, 10 users: 244 ms</title></path>
+<text x="292.79999999999995" y="307.548" font-size="10" fill="#1f2328" text-anchor="middle">244</text>
+<text x="266.79999999999995" y="362" font-size="12" fill="#1f2328" text-anchor="middle">10 users</text>
+<path d="M364,344 V316.479 Q364,312.479 368,312.479 H384 Q388,312.479 388,316.479 V344 Z" fill="#2a78d6"><title>p50, 25 users: 237 ms</title></path>
+<text x="376" y="308.479" font-size="10" fill="#1f2328" text-anchor="middle">237</text>
+<path d="M390,344 V299.987 Q390,295.987 394,295.987 H410 Q414,295.987 414,299.987 V344 Z" fill="#eb6834"><title>p95, 25 users: 361 ms</title></path>
+<text x="402" y="291.987" font-size="10" fill="#1f2328" text-anchor="middle">361</text>
+<path d="M416,344 V289.081 Q416,285.081 420,285.081 H436 Q440,285.081 440,289.081 V344 Z" fill="#1baf7a"><title>p99, 25 users: 443 ms</title></path>
+<text x="428" y="281.081" font-size="10" fill="#1f2328" text-anchor="middle">443</text>
+<text x="402" y="362" font-size="12" fill="#1f2328" text-anchor="middle">25 users</text>
+<path d="M499.19999999999993,344 V286.687 Q499.19999999999993,282.687 503.19999999999993,282.687 H519.1999999999999 Q523.1999999999999,282.687 523.1999999999999,286.687 V344 Z" fill="#2a78d6"><title>p50, 50 users: 461 ms</title></path>
+<text x="511.19999999999993" y="278.687" font-size="10" fill="#1f2328" text-anchor="middle">461</text>
+<path d="M525.1999999999999,344 V263.146 Q525.1999999999999,259.146 529.1999999999999,259.146 H545.1999999999999 Q549.1999999999999,259.146 549.1999999999999,263.146 V344 Z" fill="#eb6834"><title>p95, 50 users: 638 ms</title></path>
+<text x="537.1999999999999" y="255.14600000000002" font-size="10" fill="#1f2328" text-anchor="middle">638</text>
+<path d="M551.1999999999999,344 V249.18099999999998 Q551.1999999999999,245.18099999999998 555.1999999999999,245.18099999999998 H571.1999999999999 Q575.1999999999999,245.18099999999998 575.1999999999999,249.18099999999998 V344 Z" fill="#1baf7a"><title>p99, 50 users: 743 ms</title></path>
+<text x="563.1999999999999" y="241.18099999999998" font-size="10" fill="#1f2328" text-anchor="middle">743</text>
+<text x="537.1999999999999" y="362" font-size="12" fill="#1f2328" text-anchor="middle">50 users</text>
+<path d="M634.4,344 V225.374 Q634.4,221.374 638.4,221.374 H654.4 Q658.4,221.374 658.4,225.374 V344 Z" fill="#2a78d6"><title>p50, 100 users: 922 ms</title></path>
+<text x="646.4" y="217.374" font-size="10" fill="#1f2328" text-anchor="middle">922</text>
+<path d="M660.4,344 V193.98600000000002 Q660.4,189.98600000000002 664.4,189.98600000000002 H680.4 Q684.4,189.98600000000002 684.4,193.98600000000002 V344 Z" fill="#eb6834"><title>p95, 100 users: 1158 ms</title></path>
+<text x="672.4" y="185.98600000000002" font-size="10" fill="#1f2328" text-anchor="middle">1158</text>
+<path d="M686.4,344 V181.35100000000003 Q686.4,177.35100000000003 690.4,177.35100000000003 H706.4 Q710.4,177.35100000000003 710.4,181.35100000000003 V344 Z" fill="#1baf7a"><title>p99, 100 users: 1253 ms</title></path>
+<text x="698.4" y="173.35100000000003" font-size="10" fill="#1f2328" text-anchor="middle">1253</text>
+<text x="672.4" y="362" font-size="12" fill="#1f2328" text-anchor="middle">100 users</text>
+<line x1="64" x2="740" y1="344" y2="344" stroke="#c9ced3"/>
+</svg>
