@@ -96,6 +96,22 @@ the same version number: exactly one wins, and the rest get `VERSION_CONFLICT` (
   cook, but not a tiny studio and not too pricey. Somewhere in San Jose, ideally with a pool,
   unless that pushes it over 300 dollars a night."* → routed to the frontier model (38 words,
   negations). *"a place to cook in Oakland"* → the small model (llama3.2:3b on the instance).
+- **Before the demo, empty the semantic cache** so the first run is a live model call (it only
+  clears the AI parser's cache, not bookings or listings; rehearsals fill it again):
+
+  ```bash
+  cd ~/project_airbnb && docker compose exec -T mongo mongosh airbnb --quiet --eval 'db.ai_semantic_cache.deleteMany({})'
+  ```
+
+- **Where to point:** the grey text at the end of the "Understood as" line (zoom the browser to
+  150%). First run of the family-of-four sentence (AWS, 5 Dec):
+  *"(parser: rules and gpt-4o-mini (amenities); routed to the frontier model: hard request: 38
+  words, negations or conditions)"*. Type the same sentence again: *"(parser: rules and a cached
+  model answer (amenities); routed to the frontier model: … (semantic cache hit))"*: no model
+  call, no cost.
+- If the label looks old (no "routed to" part), the browser has the old app: press Cmd+Shift+R.
+- Measured on AWS with the LLM on: the parking sentence 5 s, the Oakland one 15 s, the
+  family-of-four one 7 s, start to verdict.
 
 **Likely questions:**
 - *Why not let the LLM decide?* We measured it on the 50-request benchmark: precision@10 is
