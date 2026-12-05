@@ -28,6 +28,7 @@ Decision mode, formula: consensus 24, forced 5, majority 21; LLM: consensus 12, 
 
 - Whole replay per request (objection, three votes one after another, explanation): median 58 s, max 172 s. One agent's round 2: median 14.6 s.
 - Tokens: 132656 in, 27720 out over 50 requests (2653 and 554 per request). Local model: $0.
+- The same tokens on gpt-4o-mini: $0.73 per 1,000 requests (list price).
 - The same tokens on claude-haiku-5-5: $0.54 per 1,000 requests (list price).
 - The same tokens on claude-opus-5-5: $21.70 per 1,000 requests (list price).
 

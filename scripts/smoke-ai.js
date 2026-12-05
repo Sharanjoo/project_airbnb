@@ -12,6 +12,8 @@ const { createKafka, validateEnvelope } = require('@airbnb/common');
 
 const GATEWAY = process.env.GATEWAY_URL || 'http://localhost:8080';
 const WITH_TIMEOUT = process.argv.includes('--timeout');
+// With the LLM features on (deploy/aws/llm.sh) a debate takes longer: AI_STREAM_TIMEOUT_MS=300000 npm run smoke:ai
+const STREAM_MS = Number(process.env.AI_STREAM_TIMEOUT_MS || 60000);
 const TOPICS = ['ai.requests', 'debate.round.0', 'debate.round.1', 'debate.round.2', 'ai.results', 'ai.approvals', 'debate.round.0.dlq'];
 
 const ok = (m) => console.log(`  ok    ${m}`);
@@ -43,7 +45,7 @@ function stream(taskId, token, after = 0) {
   return new Promise((resolve) => {
     const frames = [];
     const ws = new WebSocket(`${GATEWAY.replace(/^http/, 'ws')}/api/v1/ai/ai/tasks/${taskId}/stream?token=${encodeURIComponent(token || '')}&after=${after}`);
-    const timer = setTimeout(() => ws.close(), 60000);
+    const timer = setTimeout(() => ws.close(), STREAM_MS);
     ws.onmessage = (e) => frames.push(JSON.parse(e.data));
     ws.onclose = (e) => { clearTimeout(timer); resolve({ frames, code: e.code }); };
     ws.onerror = () => {};
@@ -180,7 +182,9 @@ async function agentTimeout(guest) {
   compose('stop', 'ai-risk');
   try {
     const t = await debate(guest, { request_text: 'A stay in Oakland for two people' });
-    check(t.frames.some((f) => f.type === 'agent.timeout' && f.agent === 'risk' && f.deadline_ms === 20000), 'agent.timeout frame for risk after 20 s');
+    // 20 s by default, 60 s with LLM_DEBATE=on (the round-0 deadline the service is configured with)
+    const late = t.frames.find((f) => f.type === 'agent.timeout' && f.agent === 'risk');
+    check(late && late.deadline_ms >= 20000, `agent.timeout frame for risk after the round-0 deadline (${late ? late.deadline_ms / 1000 : '?'} s)`);
     check(t.result?.decision.votes.abstain === 0 && t.result.opinions.length === 2 && t.result.limitations.some((l) => l.startsWith('risk gave no valid')), 'the other two still decided, and the result says risk is missing', t.result?.limitations);
   } finally {
     compose('start', 'ai-risk');

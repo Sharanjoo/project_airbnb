@@ -4,7 +4,7 @@ With LLM_PROVIDER=none the system is fully deterministic.
 
 Two tiers (agents/routing.py picks one per request when LLM_ROUTING=on):
   small     LLM_PROVIDER / LLM_MODEL, a local Ollama model by default
-  frontier  LLM_FRONTIER_PROVIDER / LLM_FRONTIER_MODEL, Claude by default; off unless
+  frontier  LLM_FRONTIER_PROVIDER / LLM_FRONTIER_MODEL (anthropic or openai); off unless
             LLM_FRONTIER_PROVIDER is set and its credentials are available
 
 complete() returns (data, usage); usage has the provider's own token counts."""
@@ -26,6 +26,8 @@ PRICES = {
     "claude-opus-5-5": (4.00, 20.00),
     "claude-sonnet-5-5": (2.00, 10.00),
     "claude-haiku-5-5": (0.10, 0.50),
+    "gpt-4o-mini": (0.15, 0.60),
+    "gpt-4o": (2.50, 10.00),
     "llama3.2:3b": (0.0, 0.0),
     **{k: tuple(v) for k, v in json.loads(config.LLM_PRICES or "{}").items()},
 }
@@ -125,7 +127,53 @@ class AnthropicProvider:
         return (await self.complete(system, user, schema))[0]
 
 
-PROVIDERS = {"ollama": OllamaProvider, "anthropic": AnthropicProvider}
+class OpenAIProvider:
+    """OpenAI's Chat Completions API (gpt-4o-mini by default) over plain HTTP, so no extra
+    package is needed. The key comes from OPENAI_API_KEY in the environment; nothing is
+    stored here. OPENAI_BASE_URL points it at any OpenAI-compatible server instead (for
+    example Ollama's /v1, which is how the tests run it without a key or any cost)."""
+    name = "openai"
+
+    def __init__(self, model: str | None = None, timeout_s: float | None = None, *, transport=None):
+        self.model = model or config.OPENAI_MODEL
+        self.timeout_s = timeout_s or config.LLM_FRONTIER_TIMEOUT_S
+        self.base_url = config.OPENAI_BASE_URL.rstrip("/")
+        self.key = config.OPENAI_API_KEY
+        self.transport = transport  # tests only
+        if not self.key and self.base_url == config.OPENAI_DEFAULT_URL:
+            raise LLMError("OPENAI_API_KEY is not set")
+
+    async def complete(self, system: str, user: str, schema: dict) -> tuple[dict, dict]:
+        # strict stays off: strict mode would make every optional field required, and the
+        # reply is checked by the caller anyway (grounding, schema, allowed ids).
+        body = {"model": self.model, "temperature": 0, "seed": 42,
+                "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+                "response_format": {"type": "json_schema", "json_schema": {"name": "reply", "schema": schema, "strict": False}}}
+        headers = {"Authorization": f"Bearer {self.key}"} if self.key else {}
+        try:
+            async with httpx.AsyncClient(timeout=self.timeout_s, transport=self.transport) as client:
+                r = await client.post(f"{self.base_url}/chat/completions", json=body, headers=headers)
+                if r.status_code == 429:
+                    raise LLMError("rate limited or out of credit (HTTP 429)")
+                r.raise_for_status()
+                reply = r.json()
+                choice = reply["choices"][0]
+                if choice["message"].get("refusal"):
+                    raise LLMError("the model declined the request")
+                data = json.loads(choice["message"]["content"])
+        except (httpx.HTTPError, httpx.InvalidURL, ValueError, KeyError, TypeError, IndexError) as exc:
+            raise LLMError(f"{type(exc).__name__}: {exc}") from exc
+        if not isinstance(data, dict):
+            raise LLMError("response is not a JSON object")
+        u = reply.get("usage") or {}
+        # priced by the name we asked for: the reply says e.g. gpt-4o-mini-2024-07-18
+        return data, _usage(self.model, u.get("prompt_tokens"), u.get("completion_tokens"))
+
+    async def complete_json(self, system: str, user: str, schema: dict) -> dict:
+        return (await self.complete(system, user, schema))[0]
+
+
+PROVIDERS = {"ollama": OllamaProvider, "anthropic": AnthropicProvider, "openai": OpenAIProvider}
 OFF = ("", "none", "mock", "deterministic")
 
 
@@ -163,6 +211,12 @@ def get_debater():
         raise ValueError(f"unknown LLM_DEBATE_PROVIDER {name!r}, use one of {sorted(PROVIDERS)}")
     if name == "ollama":
         return OllamaProvider(config.LLM_DEBATE_MODEL, config.LLM_DEBATE_TIMEOUT_S)
+    if name == "openai":
+        try:
+            return OpenAIProvider(config.LLM_DEBATE_MODEL, config.LLM_DEBATE_TIMEOUT_S)
+        except LLMError as exc:  # no key: the agent still starts, with the formula debate
+            print(f"LLM_DEBATE=on but the openai provider cannot start ({exc}); using the formula debate", flush=True)
+            return None
     return PROVIDERS[name](config.LLM_DEBATE_MODEL)
 
 

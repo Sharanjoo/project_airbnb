@@ -164,9 +164,15 @@ The router then looks at what the text asks for that the rules could not read:
 - no gaps: no model call at all;
 - one or two gaps in a short request: the small model (`llama3.2:3b` on Ollama);
 - three or more gaps, or a long or twisted request (negations, "unless", several sentences):
-  the frontier model (`claude-opus-5-5` through the Anthropic SDK, `LLM_FRONTIER_PROVIDER=anthropic`
-  with `ANTHROPIC_API_KEY` set). Without a key that tier is off and those requests go to the
-  small model, and the parse record says so.
+  the frontier model: `gpt-4o-mini` through OpenAI (`LLM_FRONTIER_PROVIDER=openai` with
+  `OPENAI_API_KEY` set, `app/llm.py` `OpenAIProvider`), or `claude-opus-5-5` through the
+  Anthropic SDK (`LLM_FRONTIER_PROVIDER=anthropic` with `ANTHROPIC_API_KEY`). Without a key that
+  tier is off and those requests go to the small model, and the parse record says so. The key
+  is only read from the environment (`.env`, which git ignores).
+
+On AWS, `deploy/aws/llm.sh` turns all of this on: llama3.2:3b on Ollama on the instance for the
+small tier and the cache embeddings, gpt-4o-mini for the frontier tier and the debate
+(`docs/deploy-aws.md` section 7).
 
 **Semantic cache** (`SEMANTIC_CACHE=on`, `agents/semantic_cache.py`). What the LLM added is
 stored with an embedding (`nomic-embed-text` on Ollama). A new request reuses it if the cosine
@@ -176,15 +182,24 @@ under $200" and "for 4 under $200" embed almost the same.
 
 Results (`bench/reports/llm-routing-cache.md`, `bench/reports/demo_cache.json`):
 
-| | rules only (eval_det_1) | LLM on every request (eval_llm_2) | routed, cache cold (eval_route_1) | routed, cache warm (eval_route_2) |
-|---|---|---|---|---|
-| precision@10 / recall@10 | 0.411 / 0.966 | 0.411 / 0.966 | 0.411 / 0.966 | 0.411 / 0.966 |
-| parser exact | 0.96 | 0.96 | 0.96 | 0.96 |
-| requests sent to a model | 0 | 46 | 4 | 4 (3 cache hits) |
-| parse p50 / p95 (ms) | 32 / 88 | 7,447 / 15,169 | 26 / 10,561 | 20 / 2,280 |
+| | rules only (eval_det_1) | llama3.2:3b on every request (eval_llm_2) | gpt-4o-mini on every request (eval_gpt_1) | routed, cache cold (eval_route_1) | routed, cache warm (eval_route_2) |
+|---|---|---|---|---|---|
+| precision@10 / recall@10 | 0.411 / 0.966 | 0.411 / 0.966 | 0.411 / 0.966 | 0.411 / 0.966 | 0.411 / 0.966 |
+| parser exact | 0.96 | 0.96 | 0.96 | 0.96 | 0.96 |
+| requests sent to a model | 0 | 46 | 46 | 4 | 4 (3 cache hits) |
+| parse p50 / p95 (ms) | 32 / 88 | 7,447 / 15,169 | 1,408 / 2,114 | 26 / 10,561 | 20 / 2,280 |
+| fallbacks to rules (model error or timeout) | – | 3 | 0 | 1 | 1 |
+| model cost, measured | $0 | $0 (local) | $0.0038 (13,665 tokens in, 2,892 out) | $0 | $0 |
 
 - Routing sent 42 of the 46 text requests to rules only, 4 to the small model, 0 to the
   frontier model (the benchmark requests are short and plain, so this is the easy case).
+- The frontier model itself, measured (eval_gpt_1, 2026-12-05): gpt-4o-mini through the OpenAI
+  API on every one of the 46 text requests. Same accuracy as rules and as llama (it adds
+  nothing the rules missed on these requests), 5x faster than llama on the laptop at the median
+  and 7x at p95, no fallbacks, $0.0038 for the run ($0.08 per 1,000 requests). A hard request
+  outside the benchmark ("We are a family of four and we need somewhere to cook, but not a tiny
+  studio ... unless that pushes it over 300 dollars a night") is routed to it, answers in 3.6 s
+  for $0.0001, and reads the kitchen that llama missed on the same text.
 - Cache, benchmark repeated: 3 of 4 LLM-routed requests were hits (the 4th had no cached answer
   because its first LLM call timed out).
 - Cache, reworded requests (`python -m bench.demo cache`): 6 of 10 rewordings were hits (6 of 8
@@ -196,8 +211,8 @@ Results (`bench/reports/llm-routing-cache.md`, `bench/reports/demo_cache.json`):
   model $1.72; every request to a hosted small model $0.043 (40x cheaper); routed $0.0037
   (464x); routed with the warm cache $0.0009 (about 1,900x). These are estimates (Claude counts
   tokens differently) and they depend on the traffic mix: with more hard requests the frontier
-  tier gets used and the ratio drops. We did not call the frontier model in these runs; no API
-  key was used.
+  tier gets used and the ratio drops. The Claude prices are list-price estimates; the
+  gpt-4o-mini cost above is measured.
 - Slide 6 asks us to assume the frontier model costs **10x** the small one. Same traffic under
   that assumption (small at Haiku list price, frontier at 10x): all-frontier $0.43 per 1,000
   requests, all-small $0.043 (10x cheaper), routed $0.0037 (116x), routed with the warm cache
@@ -248,14 +263,29 @@ Results (`python -m bench.llm_eval --run eval_det_1`, `bench/reports/llm_debate_
 The same 50 debates replayed with the run's parsed requests, once with formula votes and once
 with the model; the stack is not needed, so Docker can be stopped on an 8 GB laptop.
 
-| | Formula votes | Votes written by llama3.2:3b |
-|---|---|---|
-| precision@10 / recall@10 | 0.411 / 0.966 | 0.411 / 0.966 |
-| top pick meets every requirement (45 requests) | 45/45 | 45/45 |
-| labellers' favourite, mean rank | 1.11 | 1.24 |
-| decision: consensus / majority / forced | 24 / 21 / 5 | 12 / 27 / 11 |
-| votes keep / switch / abstain | 135 / 15 / 0 | 120 / 9 / 3 (model) + 18 formula fallbacks |
-| time for round 2, one agent (median) | under 1 ms | 14 s |
+| | Formula votes | Votes written by llama3.2:3b (local) | Votes written by gpt-4o-mini (OpenAI) |
+|---|---|---|---|
+| precision@10 / recall@10 | 0.411 / 0.966 | 0.411 / 0.966 | 0.411 / 0.966 |
+| top pick meets every requirement (45 requests) | 45/45 | 45/45 | 45/45 |
+| labellers' favourite, mean rank | 1.11 | 1.24 | 1.13 |
+| decision: consensus / majority / forced | 24 / 21 / 5 | 12 / 27 / 11 | 14 / 19 / 17 |
+| votes keep / switch / abstain | 135 / 15 / 0 | 120 / 9 / 3 (model) + 18 formula fallbacks | 137 / 0 / 13, no fallbacks |
+| recommendations changed | – | 4 of 50 (3 ties, 1 worse) | 3 of 50 (1 tie, 1 worse, 1 unlabelled) |
+| explanations written by the model (passed the check) | – | 17 of 50 | 14 of 50 |
+| time for round 2, one agent (median) | under 1 ms | 14 s | 1.8 s |
+| whole replay per request (median) | – | 58 s | 8 s |
+| cost per 1,000 requests | $0 | $0 (local) | $0.71 (measured: $0.036 for the 50) |
+
+gpt-4o-mini (`bench/reports/llm_debate_eval_det_1_gpt-4o-mini.md`, 2026-12-05) wrote every
+vote and every objection, and the grounding check never had to send a reply back, against 18
+fallbacks and 7 revisions for llama. But it never switched: every vote is keep or abstain, so
+fewer debates reach consensus or a majority and more go to the Chair's tie-break rules (17
+forced decisions against 5). It changed 3 recommendations (R33 a tie by the labels; R41 and R42
+are impossible requests, one slightly worse and one unlabelled). It argues more reliably than
+llama, but like llama it does not pick better stays than the formula, so the default stays the
+formula; on AWS, gpt-4o-mini writes the debate when the LLM features are on (`deploy/aws/llm.sh`).
+
+The llama results:
 
 - The model wrote 132 of 150 votes (88%); 18 fell back (13 failed the check twice, 5 model
   errors or timeouts). 7 were fixed on the revision.
@@ -454,7 +484,9 @@ For a fresh benchmark number on demo day: `python -m bench.run --run eval_demo` 
   not fully independent of the system being judged.
 - Farzaan's half of the approval study (R01–R25) was decided on the review page of the recorded
   run, not in the app, so those 25 decisions are not stored as feedback or on `ai.approvals`.
-- The frontier model tier is built but was not called (no API key); its cost is estimated.
+- The frontier tier was measured with gpt-4o-mini, which is OpenAI's small, cheap model, not a
+  frontier model in the usual sense; the brief's "10x" cost ratio is an assumption either way.
+  None of the 50 benchmark requests is hard enough to be routed to it, so its routed share is 0.
 - LLM latency numbers come from one 8 GB laptop.
 - The LLM debate's checks catch invented numbers and stays, broken hard constraints and false
   agreement, but not every false sentence (a wrong comparison, a made-up description of how an

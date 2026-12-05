@@ -36,6 +36,17 @@ test('the parser label never credits a model that did not answer', () => {
   assert.equal(parserName({ provider: 'ollama', llm_fields: ['guests'] }), 'rules and ollama (guests)');
 });
 
+test('with routing on, the label names the tier, the reason, the model and a cache hit', () => {
+  const hard = { tier: 'frontier', reason: 'hard request: 38 words, negations or conditions' };
+  assert.equal(parserName({ provider: 'openai', llm_fields: ['amenities'], usage: { model: 'gpt-4o-mini' }, route: hard }),
+    'rules and gpt-4o-mini (amenities); routed to the frontier model: hard request: 38 words, negations or conditions');
+  assert.equal(parserName({ provider: 'deterministic', route: { tier: 'rules', reason: 'the rules read everything the text asks for' } }),
+    'rules; routed to rules only: the rules read everything the text asks for');
+  assert.equal(parserName({ provider: 'semantic-cache', llm_fields: ['amenities'], route: { tier: 'small', reason: 'short request, 1 gap(s): amenity:kitchen' }, cache: { status: 'hit' } }),
+    'rules and a cached model answer (amenities); routed to the small model: short request, 1 gap(s): amenity:kitchen (semantic cache hit)');
+  assert.equal(parserName({ provider: 'ollama', llm_fields: ['guests'], route: { tier: 'small', reason: 'routing off' } }), 'rules and ollama (guests)');
+});
+
 test('replayed frames change nothing', () => {
   const s = run(opened);
   assert.equal(applyFrame(s, { seq: 2, type: 'plan.created', steps: [] }), s);

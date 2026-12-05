@@ -250,7 +250,9 @@ def llm_summary(entries: list[dict]) -> dict:
     cache = Counter((e.get("cache") or {}).get("status") for e in entries if e.get("cache"))
     looked = cache["hit"] + cache["miss"]
     costs = [u["cost_usd"] for u in usage if u.get("cost_usd") is not None]
-    return {"tiers": dict(Counter((e.get("route") or {}).get("tier") for e in entries if e.get("route"))),
+    # a run with routing off still records a route ("routing off"): that is not a tier choice
+    routed = [e["route"] for e in entries if e.get("route") and e["route"].get("reason") != "routing off"]
+    return {"tiers": dict(Counter(r.get("tier") for r in routed)),
             "cache": dict(cache), "cache_hit_rate": round(cache["hit"] / looked, 3) if looked else None,
             "llm_calls": len(usage), "prompt_tokens": sum(u.get("prompt_tokens") or 0 for u in usage),
             "completion_tokens": sum(u.get("completion_tokens") or 0 for u in usage),
