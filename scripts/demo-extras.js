@@ -348,7 +348,9 @@ async function main() {
     check(photoB.status === 201 && photoB.data?.position === 1, 'a second photo goes after it');
     const listingNow = await api('property', '/properties/get', null, { property_id: PROPERTY });
     check(listingNow.data?.photos.length === 2, 'the listing page gets both photos');
-    const searchedNow = await api('property', '/properties/search', null, { location: { city: listingNow.data.address.city }, page_size: 50 });
+    // Filter on the listing's own price so it is on the first page even with the 10,000-listing dataset
+    const price = listingNow.data.nightly_price;
+    const searchedNow = await api('property', '/properties/search', null, { location: { city: listingNow.data.address.city }, price_min: price, price_max: price, page_size: 50 });
     const card = searchedNow.data?.items.find((i) => i.property_id === PROPERTY);
     check(card?.cover_photo_url === photoA.data.url, 'the search card shows the cover (the cached search was cleared)');
     const imgRes = await fetch(`${GATEWAY}${photoA.data.url}`);

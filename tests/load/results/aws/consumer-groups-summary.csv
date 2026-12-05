@@ -1,0 +1,5 @@
+label,groups_running,group,expected,handled,drain_s,per_s
+groups-1,1,booking,2503,2503,27.8,90
+groups-3,3,booking,2676,2676,32,84
+groups-3,3,messaging,2676,2676,10,268
+groups-3,3,analytics,2676,2676,9.1,294

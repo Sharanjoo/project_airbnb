@@ -1,0 +1,13 @@
+run: consumer-groups at 2026-12-05T07:37:37Z
+backlog: 15s of bookings at up to 500/s per run; one worker per group; trace steps on
+machine: x86_64,  cores
+A. 2503 bookings waiting; starting booking-worker only
+groups-1: booking   handled 2503/2503 in 27.8 s = 90/s
+B. 2676 bookings waiting; starting booking-worker, messaging-worker and analytics-worker together
+groups-3: booking   handled 2676/2676 in 32 s = 84/s
+groups-3: messaging handled 2676/2676 in 10 s = 268/s
+groups-3: analytics handled 2676/2676 in 9.1 s = 294/s
+   lag after run B, booking-worker-cg: 0
+   lag after run B, messaging-cg: 0
+   lag after run B, analytics-cg: 0
+   lag after run B, notify-cg: 0

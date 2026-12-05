@@ -135,6 +135,7 @@ measured on a laptop.
 | Symptom | Check |
 |---|---|
 | Browser shows a certificate error | Ports 80 and 443 open in the security group? `sudo journalctl -u caddy --since "10 min ago"` |
+| Login or booking gives 503 "Cannot verify the account", logs say `caching_sha2_password` | MySQL forgot the cached login after a restart. The mysql healthcheck in docker-compose.yml logs in once to fix this; with an older compose file run `docker compose exec mysql mysql -uairbnb -pairbnb -e "SELECT 1"` |
 | Page loads, API calls fail | `docker compose ps` (all "running"?), `curl -s localhost:8080/health` |
 | A container keeps restarting | `docker compose logs <name>`; `free -h` (memory); restart it with `docker compose up -d <name>` |
 | Booking or AI page says 429 | The load-test override is still on, or off when it should be on; see section 6 |
