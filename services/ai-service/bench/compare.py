@@ -159,7 +159,7 @@ def report(runs: list[dict], pool) -> str:
         for q in ("p50", "p95"):
             lines.append(row(f"{phase} {q}", [x["latency_ms"][phase][q] for x in s]))
 
-    llm = [x.get("llm") or metrics.llm_summary(list(d["entries"].values())) for x, d in zip(s, runs)]
+    llm = [metrics.llm_summary(list(d["entries"].values())) for d in runs]  # recomputed, so old runs follow today's rules
     if any(m["tiers"] or m["llm_calls"] for m in llm):
         lines += ["", "## Parser LLM: routing, cache, tokens"] + head
         for t in ("rules", "small", "frontier"):

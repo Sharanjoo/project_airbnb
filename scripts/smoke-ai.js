@@ -182,7 +182,9 @@ async function agentTimeout(guest) {
   compose('stop', 'ai-risk');
   try {
     const t = await debate(guest, { request_text: 'A stay in Oakland for two people' });
-    check(t.frames.some((f) => f.type === 'agent.timeout' && f.agent === 'risk' && f.deadline_ms === 20000), 'agent.timeout frame for risk after 20 s');
+    // 20 s by default, 60 s with LLM_DEBATE=on (the round-0 deadline the service is configured with)
+    const late = t.frames.find((f) => f.type === 'agent.timeout' && f.agent === 'risk');
+    check(late && late.deadline_ms >= 20000, `agent.timeout frame for risk after the round-0 deadline (${late ? late.deadline_ms / 1000 : '?'} s)`);
     check(t.result?.decision.votes.abstain === 0 && t.result.opinions.length === 2 && t.result.limitations.some((l) => l.startsWith('risk gave no valid')), 'the other two still decided, and the result says risk is missing', t.result?.limitations);
   } finally {
     compose('start', 'ai-risk');

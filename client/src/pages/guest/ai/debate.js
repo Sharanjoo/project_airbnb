@@ -20,9 +20,23 @@ export function emptyDebate() {
 
 /** Which parser really did the work: a configured model may have failed or added nothing. */
 export function parserName(f) {
+  return whoParsed(f) + routeNote(f);
+}
+
+function whoParsed(f) {
+  const model = f.usage?.model || f.provider; // the model's own name when it answered, e.g. gpt-4o-mini
   if (f.provider === 'deterministic') return 'rules';
+  if (f.provider === 'semantic-cache') return f.llm_fields?.length ? `rules and a cached model answer (${f.llm_fields.join(', ')})` : 'rules and a cached model answer';
   if (f.fallback) return `rules, ${f.provider} was not available`;
-  return f.llm_fields?.length ? `rules and ${f.provider} (${f.llm_fields.join(', ')})` : `rules, checked with ${f.provider}`;
+  return f.llm_fields?.length ? `rules and ${model} (${f.llm_fields.join(', ')})` : `rules, checked with ${model}`;
+}
+
+/** Model routing (LLM_ROUTING=on): which tier the request went to, and why. */
+function routeNote(f) {
+  const r = f.route;
+  if (!r || r.reason === 'routing off') return '';
+  const tier = { rules: 'rules only', small: 'the small model', frontier: 'the frontier model' }[r.tier] || r.tier;
+  return `; routed to ${tier}: ${r.reason}${f.cache?.status === 'hit' ? ' (semantic cache hit)' : ''}`;
 }
 
 const updateAgent = (s, name, change) => ({ ...s, agents: { ...s.agents, [name]: { ...s.agents[name], ...change } } });
