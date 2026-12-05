@@ -54,6 +54,9 @@ function sh(cmd) {
   }
 }
 const compose = (args) => sh(`docker compose ${args}`);
+// Start a stopped container on its own. `docker compose start <service>` also starts the services it
+// depends on, which re-runs kafka-init (59 topics): seconds on a laptop, minutes on the small AWS instance.
+const start = (service) => compose(`up -d --no-deps ${service}`);
 const kafkaBin = (tool, args) => compose(`exec -T kafka /opt/kafka/bin/${tool} --bootstrap-server localhost:9092 ${args}`);
 
 let failed = 0;
@@ -190,7 +193,7 @@ async function main() {
 
     step('Step 3: start the worker again');
     const restartedAt = Date.now();
-    compose('start booking-worker');
+    start('booking-worker');
     const written = await waitFor(async () => (await counts(reservationId)).reservations === 1, 90, 'the worker to write the reservation');
     if (written) ok(`the worker caught up and wrote the reservation ${Math.round((Date.now() - restartedAt) / 1000)} s after starting`);
     c = await counts(reservationId);
@@ -214,7 +217,7 @@ async function main() {
     }
     printOffsets('consumer group after moving the offset back');
     const replayStart = new Date().toISOString();
-    compose('start booking-worker');
+    start('booking-worker');
     await waitFor(() => groupOffsets().lag === 0, 90, 'the worker to consume the replayed event');
     await sleep(1500);
     const dupLines = workerLines(replayStart, reservationId).filter((l) => l.includes('"outcome":"duplicate"'));
@@ -279,14 +282,14 @@ async function main() {
     const downBody = await down.json();
     check(down.status === 503 && downBody.error.code === 'DEPENDENCY_UNAVAILABLE', `the gateway answers ${down.status} ${downBody.error?.code}`);
     check(downBody.error.retryable === true, 'the error says retryable is true, so a client knows it can try again');
-    compose('start booking-service');
+    start('booking-service');
     await waitFor(() => fetch('http://localhost:8003/health').then((r) => r.ok).catch(() => false), 60, 'the booking API to come back');
     const back = await readBooking();
     check(back.status === 200, `after the restart the same request works again: ${back.status}`);
   } finally {
     // leave the system the way we found it: worker and API running, demo data removed
-    try { compose('start booking-service'); } catch { /* already running */ }
-    try { compose('start booking-worker'); } catch { /* already running */ }
+    try { start('booking-service'); } catch { /* already running */ }
+    try { start('booking-worker'); } catch { /* already running */ }
     if (reservationId && !process.env.KEEP_DEMO_DATA) {
       await db.execute('DELETE FROM reservation_status_history WHERE reservation_id = ?', [reservationId]);
       await db.execute('DELETE FROM reservations WHERE reservation_id = ?', [reservationId]);
@@ -304,6 +307,6 @@ main()
   })
   .catch((err) => {
     console.error(`\nThe demo stopped: ${err.message}`);
-    try { compose('start booking-worker'); compose('start booking-service'); } catch { /* ignore */ }
+    try { start('booking-worker'); start('booking-service'); } catch { /* ignore */ }
     process.exit(1);
   });
