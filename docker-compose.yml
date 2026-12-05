@@ -83,8 +83,11 @@ services:
     volumes:
       - mysql-data:/var/lib/mysql
       - ./infra/mysql/init:/docker-entrypoint-initdb.d:ro
+    # The second command logs in as airbnb over the socket. MySQL 8.4 (caching_sha2_password) forgets
+    # cached logins on every restart, and until the user has logged in once over a secure channel the
+    # services' TCP logins are refused. Services wait for this check, so they always find the login cached.
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -proot && mysql -h localhost -uairbnb -pairbnb -e 'SELECT 1' airbnb"]
       interval: 5s
       retries: 30
 

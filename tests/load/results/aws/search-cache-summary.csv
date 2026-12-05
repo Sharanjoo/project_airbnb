@@ -1,0 +1,6 @@
+label,threads,samples,duration_s,throughput_per_s,avg_ms,p50_ms,p95_ms,p99_ms,error_rate
+search-cache-1,1,9390,59.8,157,6,6,9,13,0
+search-cache-10,10,19890,59.8,332.4,29,27,43,60,0
+search-cache-25,25,20389,59.8,340.7,70,65,111,153,0
+search-cache-50,50,20686,59.9,345.3,139,128,224,285,0
+search-cache-100,100,20675,60,344.5,279,260,423,507,0

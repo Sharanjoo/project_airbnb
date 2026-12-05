@@ -1,0 +1,4 @@
+label,requests,send_rate_per_s,accepted,non_202,written,missing,api_p50_ms,api_p95_ms,api_p99_ms,pipeline_measured,pipeline_avg_ms,pipeline_p50_ms,pipeline_p95_ms,pipeline_p99_ms,pipeline_max_ms,drain_ms,client_e2e_p50_ms,client_e2e_p95_ms,clock_offset_ms
+booking-10per_s,634,10.8,634,0,634,0,25,109,270,634,30,15,104,185,289,106,16,156,12
+booking-50per_s,2975,50.7,2974,1,2974,0,30,79,228,2974,532,76,2471,3177,3770,126,78,2478,16
+booking-200per_s,8049,137.1,8041,8,8041,0,347,491,557,8041,48558,51821,79636,87349,90525,70716,51909,79714,24

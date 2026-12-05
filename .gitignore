@@ -22,3 +22,8 @@ tests/load/results/*
 !tests/load/results/*-summary.csv
 !tests/load/results/*-run-info.txt
 tests/load/results/smoke-summary.csv
+# the same files from the AWS EC2 runs (docs/performance-aws.md)
+!tests/load/results/aws/
+tests/load/results/aws/*
+!tests/load/results/aws/*-summary.csv
+!tests/load/results/aws/*-run-info.txt

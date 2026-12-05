@@ -1,0 +1,28 @@
+# Caddy in front of Staybook on EC2. start.sh replaces __SITE__ with <public-ip-with-dashes>.sslip.io
+# and Caddy fetches a free HTTPS certificate for it. HTTPS is required: the client creates
+# idempotency keys with crypto.randomUUID(), which browsers only allow on HTTPS.
+# Only Caddy listens publicly (80, 443); every container port is bound to 127.0.0.1.
+__SITE__ {
+	encode gzip
+
+	# REST calls and the AI task stream (WebSocket) go to the API gateway
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8080
+	}
+
+	# Live updates go to the notification gateway
+	handle /ws* {
+		reverse_proxy 127.0.0.1:8009
+	}
+
+	# The built React app; unknown paths fall back to index.html for client-side routes
+	handle {
+		root * /srv/staybook
+		try_files {path} /index.html
+		file_server
+	}
+
+	log {
+		output file /var/log/caddy/staybook-access.log
+	}
+}

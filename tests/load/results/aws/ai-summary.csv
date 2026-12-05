@@ -1,0 +1,2 @@
+label,tasks,concurrency,completed,failed,parser,parse_p50_ms,parse_p95_ms,first_agent_p50_ms,first_agent_p95_ms,first_challenge_p50_ms,first_challenge_p95_ms,verdict_p50_ms,verdict_p95_ms,ws_delivery_avg_ms,ws_delivery_p50_ms,ws_delivery_p95_ms,wall_s,clock_offset_ms
+det-c3,30,3,30,0,deterministic,87,204,197,373,259,410,503,913,152,149,260,7,11

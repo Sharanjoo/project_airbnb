@@ -1,0 +1,10 @@
+run: recovery at 2026-12-05T07:47:58Z, machine x86_64
+A. crash: 2732 bookings waiting in Kafka; starting the worker
+   killed the worker with SIGKILL after 993 rows
+crash: 2732/2732 reservations (lost 0, extra 0) | history: 2732 exactly one, 0 duplicated | processed_events 2732 | nights mismatched 0 | last row 136212 ms after the restart | CONSISTENT
+   redelivered after the restart and skipped as duplicates: 1 | dead-letter messages added: 0
+B. outage: 2868 bookings waiting; starting the worker, stopping MySQL for 8s
+   MySQL stopped after 956+ rows
+   MySQL back
+outage: 2866/2866 reservations (lost 0, extra 0) | history: 2866 exactly one, 0 duplicated | processed_events 2866 | nights mismatched 0 | last row 21817 ms after the restart | CONSISTENT
+   retries logged: 8 | gave up and sent to the dead-letter topic: 2 (DLQ grew by 2) | retry delays (ms): 290 326 396 489 499 509 881 993 
