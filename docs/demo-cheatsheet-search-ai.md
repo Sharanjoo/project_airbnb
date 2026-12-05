@@ -8,7 +8,7 @@ cd ~/project_airbnb && set -a; . ./.env; set +a
 ```
 
 Browser rows use https://54-167-173-36.sslip.io. The Python commands use `~/ai-venv/bin/python`.
-Times below are from AWS where noted, otherwise from a laptop.
+All outputs below were measured on AWS on 5 Dec (LLM off), except the 13.8 table in row 4.
 
 ---
 
@@ -25,15 +25,15 @@ are never served.
 ## Row 3: 13.9 cache invalidation
 
 **Run:** `npm run demo:cache`
-**You see (laptop run):**
+**You see (AWS, 5 Dec):**
 
 ```
-1. search                          cache=MISS     326.0 ms   first: prp_gen_00133 $72
-2. same search again               cache=HIT       38.2 ms   first: prp_gen_00133 $72
-3. host sets prp_gen_00133 to $65   HTTP 200     98.8 ms   (update + cache invalidation)
-4. same search after the update    cache=MISS      19.0 ms   first: prp_gen_00133 $65
-   OK: new price $65 served, stale $72 not returned.
-   price put back to $72 (HTTP 200), so the demo can be run again.
+1. search                          cache=MISS      80.0 ms   first: prp_gen_03002 $25
+2. same search again               cache=HIT       10.5 ms   first: prp_gen_03002 $25
+3. host sets prp_gen_03002 to $18   HTTP 200     17.1 ms   (update + cache invalidation)
+4. same search after the update    cache=MISS      11.3 ms   first: prp_gen_03002 $18
+   OK: new price $18 served, stale $25 not returned.
+   price put back to $25 (HTTP 200), so the demo can be run again.
 ```
 
 **Point at:** MISS → HIT (faster) → the host changes the price → MISS with the new price. The
@@ -54,15 +54,19 @@ for s in mysql mongo; do curl -s -X POST localhost:8080/api/v1/property/properti
   -d '{"location":{"city":"San Jose"},"guests":2}' | jq '.data | {strategy, cache, took_ms, total}'; done
 ```
 
+**You see (AWS):** both say `"total":775`. Warm, MySQL takes about 9–10 ms and MongoDB 11–17 ms.
+The very first call after a quiet spell is slower for whichever runs first (132 ms once), so run
+the loop once before showing it.
 **Point at:** the same search, the same results (`total`), answered by each strategy. `took_ms`
-shows the time. MongoDB needs two round trips (the read model, then availability), which is why
+shows the time. One request is not a benchmark: the table above is the measured comparison under load. MongoDB needs two round trips (the read model, then availability), which is why
 MySQL stays the default.
 
 ## Row 5: 13.3 availability conflicts
 
 **Run once as a warm-up before the demo, then again live:**
 `npm run test:db -w services/property-service`
-**You see:** `ℹ tests 15  ℹ pass 15  ℹ fail 0`, and the line
+**You see:** `tests 15  pass 15  fail 0` (about 1 s on AWS; it prints `ℹ` or `#` in front depending
+on the terminal), and the line
 `✔ 13.3: concurrent blocks on the same version -> exactly one wins, the rest get VERSION_CONFLICT`.
 **Point at:** that line. Several requests to block dates on the same listing arrive at once with
 the same version number: exactly one wins, and the rest get `VERSION_CONFLICT` (optimistic locking). A booking and a block can never both take the same night.
@@ -109,7 +113,8 @@ the same version number: exactly one wins, and the rest get `VERSION_CONFLICT` (
 
 ## Row 14: 13.11 three debates at once
 
-**Run:** `npm run smoke:ai` (with the LLM on: `AI_STREAM_TIMEOUT_MS=300000 npm run smoke:ai`)
+**Run:** `npm run smoke:ai` (with the LLM on: `AI_STREAM_TIMEOUT_MS=300000 npm run smoke:ai`).
+About 11 s on AWS with the LLM off; it ends `AI smoke test passed`.
 **Point at** the section "Three debates at once": three separate traces; Napa, Oakland and
 Monterey each get their own request and only their own frames. Then the "Kafka" section: every AI
 topic's messages have a valid envelope and key = trace_id, and a malformed message goes to
@@ -123,13 +128,17 @@ state in MongoDB under its task id.
 **Point at:** the "Agent timeout" section:
 `ok agent.timeout frame for risk after the round-0 deadline (20 s)` – 60 s if the LLM is on – and
 `ok the other two still decided, and the result says risk is missing`.
+**Ignore:** two kafkajs lines at the end (`Response without match`, `LeaveGroup ... The coordinator
+is not aware of this member`). They are the smoke test's own Kafka client leaving its group as it
+exits; the test has already passed.
 **If asked:** the Chair continues with 2 of 3 agents and writes in the result's limitations which
 agent is missing. With fewer than 2 it stops safely.
 
 ## Row 16: invalid reply and delayed agent (7.5.5)
 
-**Run:** `cd services/ai-service && ~/ai-venv/bin/python -m bench.demo faults` (about 30 s; over a minute with the LLM on)
-**You see (laptop run):**
+**Run:** `cd services/ai-service && ~/ai-venv/bin/python -m bench.demo faults` (about 30 s; over a minute with the LLM on).
+Afterwards run `git checkout -- bench/reports/demo_faults.json` so the next `git pull` is clean.
+**You see (laptop run; on AWS the same checks, verdict at 20.6 s, 27 s in all):**
 
 ```
 pausing ai-risk and ai-fairness
