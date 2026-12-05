@@ -22,7 +22,7 @@ checked against those files.
 ![AI debate timings on AWS](performance/aws/ai-debate.svg)
 
 Not charted on AWS: the cache probe at the property service and the slide 5 AI throughput
-runs, which were only measured on the laptop (see the end of this page).
+runs, which were only measured on the laptop (see §3).
 
 ## Test setup
 
@@ -58,6 +58,7 @@ laptop report, the comparisons between configurations on the same machine are wh
 | 6. Recovery | Crash and MySQL outage: 0 lost, 0 duplicated; consistent | same |
 | Rejected messages | 20 bad messages → 80 DLQ records (20 per group), 0 valid bookings lost | same |
 | 3. AI debate (rule-based, 3 at once) | verdict p50 503 ms, p95 913 ms, 30/30 | p50 87 ms, p95 102 ms |
+| 13.4 Real-time push (event → viewer) | p50 10–12 ms, p95 13–21 ms (2 runs, 20 pushes each); 47 ms on the listing page in a browser over the internet | p50 1 ms, p95 2 ms |
 
 ## 1. Property search throughput and latency
 
@@ -188,7 +189,7 @@ Laptop, same test: API p95 14 / 6 / 8 ms and pipeline p95 9 / 5 / 13 ms at 10 / 
 
 | Failure | Bookings | Reservations | Lost | Duplicated | Nights wrong | Finished after | Laptop |
 |---|---:|---:|---:|---:|---:|---:|---|
-| A. Worker killed (SIGKILL) after 993 rows, restarted | 2,732 | 2,732 | 0 | 0 | 0 | 136.2 s after the restart | 0 lost, 48.6 s |
+| A. Worker killed (SIGKILL) after 993 rows, restarted | 2,732 | 2,732 | 0 | 0 | 0 | 136.2 s after the restart (upper bound, see below) | 0 lost, 48.6 s |
 | B. MySQL stopped for 8 s after 956+ rows | 2,868 (2 to the DLQ) | 2,866 | 0 | 0 | 0 | 21.8 s after MySQL came back | 0 lost, 11.7 s, 6 to the DLQ |
 
 - Both end states were exactly consistent: one reservation, one history row and one
@@ -202,6 +203,9 @@ Laptop, same test: API p95 14 / 6 / 8 ms and pipeline p95 9 / 5 / 13 ms at 10 / 
   (about 1,700 at ~75/s) take about 23 s. Experiment 6A should be rerun with the restart changed to
   `docker compose up -d --no-deps booking-worker` before the recovery time is quoted. The Kafka scaling
   and consumer-group scripts use the same restart command and were not re-checked for this effect.
+  **Decision for the demo (2026-12-05):** 6A was not rerun, to keep the instance unchanged before the
+  demo. The slides quote the result that does not depend on the restart (0 lost, 0 duplicated, state
+  consistent) and not the 136 s.
 - B: the worker retried 8 times (delays 290–993 ms); 2 bookings used up their retries and
   went to `booking.requested.dlq`, as designed (laptop: 6). They are accepted but need a
   replay from the DLQ (see performance-report.md §6).
@@ -241,9 +245,34 @@ envelopes published straight to `booking.requested`.
   with the slower CPU; still well under a second, far inside the 20 s agent deadline.
 - WebSocket delivery is about the same as on the laptop (p95 260 against 253 ms): it is
   bounded by the 250 ms MongoDB poll of the stream, not by the machine.
-- Slide 5 (`run-ai-configs.sh`, local LLM) was not run on AWS: it needs a local LLM, which
-  this CPU-only instance cannot run at a useful speed. Slide 5 stays labelled as measured
-  on the laptop.
+- Slide 5 (`run-ai-configs.sh`, AI throughput with a local LLM) was measured on the laptop
+  only. When the AWS runs were made the instance had no language model. Since PR #42 it runs
+  llama3.2:3b through Ollama (CPU) plus gpt-4o-mini for hard requests, so the AI features work
+  on AWS (rows 13–17 of the run sheet pass there), but the throughput comparison was not
+  repeated: `run-ai-configs.sh` starts its own Ollama on the Mac and on 4 shared vCPUs the
+  numbers would mostly measure CPU contention. Slide 5 stays labelled as measured on the laptop.
+
+## Live checks on AWS (run sheet rows 10–12, 2026-12-05)
+
+Run once on the instance through the public HTTPS address, in a browser and over SSH, after
+`npm run smoke` passed (9 services healthy, one booking API → Kafka → MySQL in 9 ms).
+
+| Row | What was done | Result on AWS |
+|---|---|---|
+| 10. 13.4 real-time | `WAIT_S=5 npm run demo:realtime` with the listing `prp_0002` open, logged in as a guest | "Your dates are no longer available (shown 47 ms after the change)" without a reload; the stale request was still rejected by the worker (DATE_CONFLICT); script latency p50 10 / p95 13 ms over 20 pushes |
+| 11. Reviews | `gst_demo_act06`, My trips, Past, a 5-star review | `prp_0002` went from 4.50 (2 reviews) to 4.67 (3); property-worker log `rating recomputed … 4.67, review_count 3`. Reset afterwards with `npm run demo:activity` (back to 4.50 from 2, the review stay is waiting again) |
+| 12. Dashboards | guest, host, then admin `/dashboards/platform` and a trace | All three show the fresh `demo:activity` numbers. The smoke booking's trace: 4 steps in 31 ms, `booking.requested` published by the booking service and handled by the notification gateway (+12 ms), messaging worker (+14 ms) and booking worker (+31 ms) |
+
+Points on the platform dashboard that need explaining when shown:
+
+- `property.searched` is about 137K events: almost all from the JMeter search runs.
+- Average booking latency (about 580 s) is first to last step of a trace, so it includes the
+  wait for the host's approval and the JMeter backlogs; it is not the API time (about 25 ms).
+- 147 dead-letter messages and 24 errors come from the rejected-messages and recovery
+  experiments (deliberate).
+- Consumer lag shows leftover one-off `smoke-ai-*` groups (73 to 915) from `npm run smoke:ai`.
+  They no longer consume, so their lag only grows. Every real group (`booking-worker-cg`,
+  `analytics-cg`, `notify-cg`, `messaging-cg`, the agents) is at 0.
 
 ## Bottlenecks on AWS
 
