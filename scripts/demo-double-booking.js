@@ -62,13 +62,16 @@ async function main() {
   const guests = Array.from({ length: RACERS }, (_, i) => `gst_demo${String(i + 1).padStart(2, '0')}`);
   const hash = (await q("SELECT password_hash FROM guests WHERE guest_id = 'gst_0001'"))[0].password_hash;
   const cleanup = async () => {
-    for (const r of await q('SELECT reservation_id FROM reservations WHERE guest_id LIKE ?', ['gst_demo%'])) {
+    // Only this demo's own ten guests (gst_demo01 to gst_demo10). A wider match such as 'gst_demo%' also
+    // catches the gst_demo_act guests that npm run demo:activity makes for the dashboards, and would delete
+    // their stays and fail on their saved listings.
+    for (const r of await q('SELECT reservation_id FROM reservations WHERE guest_id IN (?)', [guests])) {
       await q('DELETE FROM reservation_status_history WHERE reservation_id = ?', [r.reservation_id]);
       await q('DELETE FROM reservations WHERE reservation_id = ?', [r.reservation_id]);
     }
-    await q("DELETE FROM guests WHERE guest_id LIKE 'gst_demo%'");
+    await q('DELETE FROM guests WHERE guest_id IN (?)', [guests]);
     // the inbox entries these requests made, for the guests and for the host
-    await (await getMongo()).collection('notifications').deleteMany({ $or: [{ user_id: /^gst_demo/ }, { trace_id: { $in: traces } }] });
+    await (await getMongo()).collection('notifications').deleteMany({ $or: [{ user_id: { $in: guests } }, { trace_id: { $in: traces } }] });
   };
 
   try {
