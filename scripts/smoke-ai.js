@@ -12,6 +12,8 @@ const { createKafka, validateEnvelope } = require('@airbnb/common');
 
 const GATEWAY = process.env.GATEWAY_URL || 'http://localhost:8080';
 const WITH_TIMEOUT = process.argv.includes('--timeout');
+// With the LLM features on (deploy/aws/llm.sh) a debate takes longer: AI_STREAM_TIMEOUT_MS=300000 npm run smoke:ai
+const STREAM_MS = Number(process.env.AI_STREAM_TIMEOUT_MS || 60000);
 const TOPICS = ['ai.requests', 'debate.round.0', 'debate.round.1', 'debate.round.2', 'ai.results', 'ai.approvals', 'debate.round.0.dlq'];
 
 const ok = (m) => console.log(`  ok    ${m}`);
@@ -43,7 +45,7 @@ function stream(taskId, token, after = 0) {
   return new Promise((resolve) => {
     const frames = [];
     const ws = new WebSocket(`${GATEWAY.replace(/^http/, 'ws')}/api/v1/ai/ai/tasks/${taskId}/stream?token=${encodeURIComponent(token || '')}&after=${after}`);
-    const timer = setTimeout(() => ws.close(), 60000);
+    const timer = setTimeout(() => ws.close(), STREAM_MS);
     ws.onmessage = (e) => frames.push(JSON.parse(e.data));
     ws.onclose = (e) => { clearTimeout(timer); resolve({ frames, code: e.code }); };
     ws.onerror = () => {};

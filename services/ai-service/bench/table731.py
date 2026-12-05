@@ -156,7 +156,7 @@ def main(argv=None):
             CONFIGS[1]: "Matching agent's round-0 ranking alone.",
             CONFIGS[2]: "Replayed debate, Matching + Risk.",
             CONFIGS[3]: f"Live run {args.run}; the replay reproduces {reproduced}/{n} of its top 10s.",
-        }.get(c) or (f"Replayed debate; a local model wrote the votes and answers (bench.llm_eval), "
+        }.get(c) or (f"Replayed debate; the model named in the row wrote the votes and answers (bench.llm_eval), "
                      f"{rows[c]['scored_requests']} scored requests.")
 
     lines = [f"# Spec 7.3.1 comparison, run {args.run}", "",

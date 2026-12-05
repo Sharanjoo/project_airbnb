@@ -131,8 +131,25 @@ python -m bench.compare eval_det_1 eval_llm_2 eval_route_1 eval_route_2 --out ll
 docker compose up -d --no-deps ai-parser                                   # back to the default
 ```
 
-The frontier tier needs `LLM_FRONTIER_PROVIDER=anthropic` and `ANTHROPIC_API_KEY` in your shell
-(never in a file you commit). Without them, hard requests go to the small model.
+The frontier tier needs a provider and its key in your shell or in `.env` (never in a file you
+commit): `LLM_FRONTIER_PROVIDER=openai LLM_FRONTIER_MODEL=gpt-4o-mini` with `OPENAI_API_KEY`, or
+`LLM_FRONTIER_PROVIDER=anthropic` with `ANTHROPIC_API_KEY`. Without them, hard requests go to
+the small model.
+
+The benchmark requests are short, so routing sends none of them to the frontier tier. To measure
+gpt-4o-mini itself, run it on every request and in the debate, next to the llama runs:
+
+```bash
+LLM_PROVIDER=openai OPENAI_MODEL=gpt-4o-mini docker compose up -d --no-deps ai-parser
+python -m bench.run --run eval_gpt_1 --note "LLM_PROVIDER=openai gpt-4o-mini on every request"
+docker compose up -d --no-deps ai-parser                                   # back to the default
+python -m bench.compare eval_det_1 eval_llm_2 eval_gpt_1 eval_route_1 eval_route_2 --out llm-routing-cache
+python -m bench.llm_eval --run eval_det_1 --provider openai --model gpt-4o-mini   # reports/llm_debate_eval_det_1_gpt-4o-mini.md
+python -m bench.table731 --run eval_det_1                                  # adds the gpt-4o-mini row
+```
+
+`OPENAI_BASE_URL=http://localhost:11434/v1` points the openai provider at Ollama's
+OpenAI-compatible endpoint: a free way to check the wiring, not a measurement of gpt.
 
 ### Cases, fairness, demos
 

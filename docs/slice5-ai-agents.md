@@ -164,9 +164,15 @@ The router then looks at what the text asks for that the rules could not read:
 - no gaps: no model call at all;
 - one or two gaps in a short request: the small model (`llama3.2:3b` on Ollama);
 - three or more gaps, or a long or twisted request (negations, "unless", several sentences):
-  the frontier model (`claude-opus-5-5` through the Anthropic SDK, `LLM_FRONTIER_PROVIDER=anthropic`
-  with `ANTHROPIC_API_KEY` set). Without a key that tier is off and those requests go to the
-  small model, and the parse record says so.
+  the frontier model: `gpt-4o-mini` through OpenAI (`LLM_FRONTIER_PROVIDER=openai` with
+  `OPENAI_API_KEY` set, `app/llm.py` `OpenAIProvider`), or `claude-opus-5-5` through the
+  Anthropic SDK (`LLM_FRONTIER_PROVIDER=anthropic` with `ANTHROPIC_API_KEY`). Without a key that
+  tier is off and those requests go to the small model, and the parse record says so. The key
+  is only read from the environment (`.env`, which git ignores).
+
+On AWS, `deploy/aws/llm.sh` turns all of this on: llama3.2:3b on Ollama on the instance for the
+small tier and the cache embeddings, gpt-4o-mini for the frontier tier and the debate
+(`docs/deploy-aws.md` section 7).
 
 **Semantic cache** (`SEMANTIC_CACHE=on`, `agents/semantic_cache.py`). What the LLM added is
 stored with an embedding (`nomic-embed-text` on Ollama). A new request reuses it if the cosine

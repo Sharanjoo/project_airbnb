@@ -47,6 +47,12 @@ LLM_ROUTING = os.getenv("LLM_ROUTING", "off").strip().lower() == "on"
 LLM_FRONTIER_PROVIDER = os.getenv("LLM_FRONTIER_PROVIDER", "none").strip().lower()
 LLM_FRONTIER_MODEL = os.getenv("LLM_FRONTIER_MODEL", "claude-opus-5-5")
 LLM_FRONTIER_TIMEOUT_S = float(os.getenv("LLM_FRONTIER_TIMEOUT_S", "25"))
+# OpenAI (provider "openai", for the frontier tier or the debate). The key is only read
+# from the environment: never put it in a committed file.
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
+OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+OPENAI_DEFAULT_URL = "https://api.openai.com/v1"
+OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "") or OPENAI_DEFAULT_URL
 
 # Semantic cache of LLM parses (agents/semantic_cache.py). Only used when an LLM is on.
 SEMANTIC_CACHE = os.getenv("SEMANTIC_CACHE", "off").strip().lower() == "on"

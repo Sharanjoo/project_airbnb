@@ -219,13 +219,19 @@ services:
       LLM_ROUTING: ${LLM_ROUTING:-off}
       LLM_FRONTIER_PROVIDER: ${LLM_FRONTIER_PROVIDER:-none}
       LLM_FRONTIER_MODEL: ${LLM_FRONTIER_MODEL:-claude-opus-5-5}
+      LLM_FRONTIER_TIMEOUT_S: ${LLM_FRONTIER_TIMEOUT_S:-25}
+      PARSE_DEADLINE_S: ${PARSE_DEADLINE_S:-30} # the Chair's wait for the parser; raise it when a CPU-only model loads slowly (AWS: 90)
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-} # only read when LLM_FRONTIER_PROVIDER=anthropic; never commit it
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-} # only read when a provider is "openai"; keep it in .env (git-ignored), never commit it
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-} # empty = api.openai.com; http://host.docker.internal:11434/v1 = test it free against Ollama
       SEMANTIC_CACHE: ${SEMANTIC_CACHE:-off}
       SEMANTIC_CACHE_THRESHOLD: ${SEMANTIC_CACHE_THRESHOLD:-0.9}
       SEMANTIC_CACHE_EMBED_MODEL: ${SEMANTIC_CACHE_EMBED_MODEL:-nomic-embed-text} # ollama pull nomic-embed-text; if missing, a word-hash vector is used
       # LLM-written debate (agents/llm_debate.py): round-2 answers and votes, the Auditor's objection, the explanation.
       # Off = the formula debate. On = Ollama on your machine (ollama pull llama3.2:3b); rounds get longer deadlines.
       LLM_DEBATE: ${LLM_DEBATE:-off}
+      LLM_DEBATE_PROVIDER: ${LLM_DEBATE_PROVIDER:-ollama} # ollama (local llama) or openai (needs OPENAI_API_KEY)
       LLM_DEBATE_MODEL: ${LLM_DEBATE_MODEL:-llama3.2:3b}
       LLM_DEBATE_TIMEOUT_S: ${LLM_DEBATE_TIMEOUT_S:-120}
     depends_on: *depends-infra
@@ -241,24 +247,28 @@ services:
     build: { context: ., dockerfile: services/ai-service/Dockerfile }
     command: ["python", "-m", "agents", "chair"]
     environment: *ai-env
+    extra_hosts: ["host.docker.internal:host-gateway"] # the LLM debate reaches Ollama on the host; only needed on Linux (EC2)
     depends_on: *depends-infra
 
   ai-matching:
     build: { context: ., dockerfile: services/ai-service/Dockerfile }
     command: ["python", "-m", "agents", "matching"]
     environment: *ai-env
+    extra_hosts: ["host.docker.internal:host-gateway"] # the LLM debate reaches Ollama on the host; only needed on Linux (EC2)
     depends_on: *depends-infra
 
   ai-risk:
     build: { context: ., dockerfile: services/ai-service/Dockerfile }
     command: ["python", "-m", "agents", "risk"]
     environment: *ai-env
+    extra_hosts: ["host.docker.internal:host-gateway"] # the LLM debate reaches Ollama on the host; only needed on Linux (EC2)
     depends_on: *depends-infra
 
   ai-fairness:
     build: { context: ., dockerfile: services/ai-service/Dockerfile }
     command: ["python", "-m", "agents", "fairness"]
     environment: *ai-env
+    extra_hosts: ["host.docker.internal:host-gateway"] # the LLM debate reaches Ollama on the host; only needed on Linux (EC2)
     depends_on: *depends-infra
 
 volumes:

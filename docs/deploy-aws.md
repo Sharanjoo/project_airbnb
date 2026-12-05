@@ -130,6 +130,49 @@ The slide 5 AI configurations (`run-ai-configs.sh`) need a local LLM. On a CPU-o
 instance it is slow; run it only if time allows, and otherwise say clearly that slide 5 was
 measured on a laptop.
 
+## 7. LLM features on AWS (Slice 5)
+
+By default the AI runs rule-based. `deploy/aws/llm.sh` switches on every LLM feature:
+
+| Part | Model | Where it runs |
+|---|---|---|
+| Parser, small tier (requests with 1–2 gaps) | llama3.2:3b | Ollama on this instance (CPU) |
+| Parser, frontier tier (hard requests) | gpt-4o-mini | OpenAI API |
+| Semantic cache embeddings | nomic-embed-text | Ollama on this instance |
+| Debate: the Auditor's objection, round-2 answers and votes, the explanation | gpt-4o-mini (`DEBATE=ollama` for llama) | OpenAI API |
+
+Rankings, the decision rules and the availability check stay in code either way, and every
+model answer passes the same checks as on the laptop (grounding, one rewrite, then the formula).
+
+**Before:** an OpenAI API key with a few dollars of prepaid credit (platform.openai.com →
+Billing; auto-recharge off). Never put the key in a committed file, a slide or a chat: the
+script asks for it once, hidden, and keeps it in `~/project_airbnb/.env`, which git ignores.
+
+```bash
+cd ~/project_airbnb
+git pull
+SKIP_SEED=1 bash deploy/aws/start.sh       # rebuild with the new code (no re-seed)
+bash deploy/aws/llm.sh                     # Ollama + models, the key, the settings, restart the AI containers
+AI_STREAM_TIMEOUT_MS=300000 npm run smoke:ai
+```
+
+What the script does: installs Ollama, makes it listen for the containers (port 11434 stays
+closed in the security group, do not open it) and keep its models loaded, pulls llama3.2:3b and
+nomic-embed-text (about 2.3 GB), checks the key with a free call, writes the settings into
+`.env` (parse timeout 60 s and parse deadline 90 s, because llama on this CPU is slower than on
+a laptop), warms the models and restarts the six AI containers. `bash deploy/aws/llm.sh off`
+goes back to rule-based.
+
+Cost: gpt-4o-mini at $0.15 / $0.60 per million tokens in / out. One LLM-written debate is about
+2,650 tokens in and 550 out, under $0.001; the whole 50-request benchmark costs a few cents.
+After a stop and start of the instance Ollama starts by itself (systemd); the first request
+after that may fall back to rules while llama loads.
+
+A request that routes to the frontier tier (gpt-4o-mini), for the demo: *"We are a family of
+four and we need somewhere to cook, but not a tiny studio and not too pricey. Somewhere in San
+Jose, ideally with a pool, unless that pushes it over 300 dollars a night."* A short one with
+one gap goes to llama: *"a place to cook in Oakland"*. The task shows the tier and the reason.
+
 ## Troubleshooting
 
 | Symptom | Check |
