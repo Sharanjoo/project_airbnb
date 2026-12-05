@@ -156,6 +156,9 @@ Do this on the day, in this order, and post in the group chat when the instance 
 
 1. EC2 console: start the instance `staybook`, wait 2 to 3 minutes. Post in the chat that it is on.
 2. SSH in and bring everything up: `cd project_airbnb && docker compose up -d && sleep 60 && npm run smoke`.
+   Once the language model deployment is on the instance (llama3.2:3b through Ollama, plus the hosted model for hard requests), add a second line:
+   `AI_STREAM_TIMEOUT_MS=300000 npm run smoke:ai`. The first AI request after a restart may report "rules" while llama loads; that is expected, so run it once before presenting.
+   Ollama is for the containers only: never open port 11434 in the security group, and never show `.env` on screen or in a screenshot (it holds the model key).
 3. Check that 24 containers are running (`docker compose ps`); `kafka-init` is the one that has exited, and that is correct.
 4. Check the public address loads: the sslip.io URL shows the search page and the certificate is valid.
 5. Run `npm run smoke:ai`, then each command row of the run sheet that you present at least once. `demo:recovery` takes about 90 seconds once PR #40 is merged. Before that fix it took about 16 minutes on this instance, because every `docker compose start` re-ran `kafka-init` (59 topics).
