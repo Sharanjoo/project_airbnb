@@ -1,4 +1,4 @@
-# Cheat sheet: rows 10–12 (real-time, reviews, dashboards) and JMeter
+# Cheat sheet: rows 10–12 (real-time, reviews, dashboards) and row 19 (JMeter on AWS)
 
 For Farzaan, presenting on AWS. Command rows run over SSH on the instance:
 
@@ -115,7 +115,7 @@ printed by `npm run smoke` or `npm run demo:booking`. Measured on AWS:
 
 ---
 
-## JMeter on AWS (Deliverable D)
+## Row 19: JMeter on AWS (Deliverable D)
 
 **Where things are:**
 - Test plans: `tests/load/search.jmx`, `booking.jmx`, `ai.jmx`
