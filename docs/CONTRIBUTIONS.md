@@ -63,7 +63,7 @@ the slice rows:
 | 2 | [slice2-properties-search.md](slice2-properties-search.md) |
 | 3 | [slice3-bookings.md](slice3-bookings.md) |
 | 4 | [slice4-reviews-analytics-realtime.md](slice4-reviews-analytics-realtime.md), [performance-report.md](performance-report.md) |
-| 5 | not yet (planned) |
+| 5 | [slice5-ai-agents.md](slice5-ai-agents.md) |
 
 ## Not in the repository
 

@@ -11,12 +11,12 @@ for every endpoint and event in this repo.
 | 2. Properties, search, availability, cache | Sharan | [docs/slice2-properties-search.md](docs/slice2-properties-search.md) |
 | 3. Bookings and reliability | Prajeet | [docs/slice3-bookings.md](docs/slice3-bookings.md) |
 | 4. Reviews, analytics, real time, load tests | Timothy | [docs/slice4-reviews-analytics-realtime.md](docs/slice4-reviews-analytics-realtime.md) |
-| 5. AI agent service | Kavan | pending; code in [services/ai-service](services/ai-service) |
+| 5. AI agent service | Kavan | [docs/slice5-ai-agents.md](docs/slice5-ai-agents.md); code in [services/ai-service](services/ai-service) |
 
 - Architecture diagram (client, services, Kafka topics, databases, workers, AI agents): [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - Database schema diagrams, indexes and sample records: [docs/SCHEMA.md](docs/SCHEMA.md)
 - Everyday features (notification centre, reviews both ways, date changes, blocking a guest, saved stays, account, forgot password): [docs/everyday-features.md](docs/everyday-features.md)
-- Performance report (spec §9, Deliverable D): [docs/performance-report.md](docs/performance-report.md)
+- Performance report (spec §9, Deliverable D): measured on the AWS instance in [docs/performance-aws.md](docs/performance-aws.md); the laptop run is in [docs/performance-report.md](docs/performance-report.md) for comparison
 - Who built what, with commits and reviews (spec §12): [docs/CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md)
 - Demo order, commands and what to point at: [docs/demo-run-sheet.md](docs/demo-run-sheet.md)
 - Team working rules: [TEAM.md](TEAM.md)
@@ -214,4 +214,4 @@ Every endpoint in the API doc is implemented; none answers `501` any more.
 - **AI match ranks the fixed 200-property pool**, so run `npm run gen:properties` first: without those rows in MySQL, listing links and booking answer 404 and availability stays unverified.
 - **The AI task stream checks the token but not account deletion** (the API gateway and the notification gateway do).
 - **AI tests run offline**; set `TEST_MONGO_URL=mongodb://localhost:27018` to also run the MongoDB store tests.
-- **AI benchmark human labels:** two labellers rated the full debate's top 3 for all 50 requests (relevance kappa 0.73; `services/ai-service/bench/labels/eval_det_1/agreement.md`). The ground truth for precision@10 is a constraint answer key, not pre-run picks (spec 7.3.1 deviation), so the 7.3.1 table has no precision@10 for the human ceiling. Adjudication and the 7.3.2 approval study are still open (docs/slice5-ai-agents.md).
+- **AI benchmark human labels:** two labellers rated the full debate's top 3 for all 50 requests (relevance kappa 0.73; `services/ai-service/bench/labels/eval_det_1/agreement.md`). The ground truth for precision@10 is a constraint answer key, not pre-run picks (spec 7.3.1 deviation), so the 7.3.1 table has no precision@10 for the human ceiling. Adjudication (Kavan settled all 57 disagreements) and the 7.3.2 approval study (50 decisions, 0.68 approved as-is) are done; see docs/slice5-ai-agents.md.
